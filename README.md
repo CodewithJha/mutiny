@@ -463,6 +463,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/RupeshMaster">
+                    <img src="https://github.com/RupeshMaster.png?size=100" width="100" height="100" alt="RupeshMaster"/>
+                    <br />
+                    <sub><b>RupeshMaster</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/slsgzs-cloud">
                     <img src="https://github.com/slsgzs-cloud.png?size=100" width="100" height="100" alt="slsgzs-cloud"/>
                     <br />
