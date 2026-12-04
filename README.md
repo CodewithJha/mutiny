@@ -447,26 +447,26 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/RupeshMaster">
+                    <img src="https://github.com/RupeshMaster.png?size=100" width="100" height="100" alt="RupeshMaster"/>
+                    <br />
+                    <sub><b>RupeshMaster</b></sub>
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
                 <a href="https://github.com/adity982">
                     <img src="https://github.com/adity982.png?size=100" width="100" height="100" alt="adity982"/>
                     <br />
                     <sub><b>adity982</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/littfed">
                     <img src="https://github.com/littfed.png?size=100" width="100" height="100" alt="littfed"/>
                     <br />
                     <sub><b>littfed</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/RupeshMaster">
-                    <img src="https://github.com/RupeshMaster.png?size=100" width="100" height="100" alt="RupeshMaster"/>
-                    <br />
-                    <sub><b>RupeshMaster</b></sub>
                 </a>
             </td>
             <td align="center">
