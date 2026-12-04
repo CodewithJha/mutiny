@@ -29,6 +29,9 @@ source checkout for these changes until maintainers publish another release.
 
 ### Changed
 
+- Hosted regressions no longer default to the refund demo's name: the API
+  default is `discovered_violation` and the UI suggests `<rule id>_regression`
+  for the violated rule (#36).
 - Bound `openai-agents` dependency to `>=0.23,<0.25` (tested against 0.24.0).
 - Policy files are validated strictly: unknown keys (a misspelled `when`, an
   unsupported operator, a stray top-level field) and duplicate or empty rule ids
