@@ -7,7 +7,12 @@ Mutiny is under active development. Security fixes land on `main` first. There i
 | Version / branch | Supported |
 |---|---|
 | `main` (latest) | Yes |
-| Older commits / forks | Best-effort |
+| Latest PyPI release (`mutiny-ai` / `mutiny-core` / `mutiny-openai-agents` 0.2.x) | Yes — fixes ship in the next release |
+| Older releases, commits, forks | Best-effort |
+
+Dependabot opens weekly updates for the uv lockfile, `apps/web` npm packages
+and GitHub Actions. Workflow actions are pinned to full commit SHAs and run
+with read-only tokens unless a job needs more.
 
 ## What Mutiny is (and isn’t)
 

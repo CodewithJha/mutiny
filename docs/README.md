@@ -34,6 +34,8 @@ with sandboxed mock tools for demos.
 | What's next / readiness | [ROADMAP.md](./ROADMAP.md) · [PRODUCTION_READINESS.md](./PRODUCTION_READINESS.md) |
 | Why we chose X | [DECISION_LOG.md](./DECISION_LOG.md) (esp. ADR-017, ADR-018) |
 | Support / Windows / security | [SUPPORT.md](../SUPPORT.md) · [SECURITY.md](../SECURITY.md) |
+| Governance / who maintains what | [GOVERNANCE.md](../GOVERNANCE.md) · [MAINTAINERS.md](../MAINTAINERS.md) |
+| Citing Mutiny | [CITATION.cff](../CITATION.cff) |
 
 ---
 

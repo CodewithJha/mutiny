@@ -2,6 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![PyPI: mutiny-ai](https://img.shields.io/pypi/v/mutiny-ai.svg?label=PyPI%20mutiny-ai)](https://pypi.org/project/mutiny-ai/)
 [![CI](https://github.com/CodewithJha/mutiny/actions/workflows/ci.yml/badge.svg)](https://github.com/CodewithJha/mutiny/actions/workflows/ci.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 [![GitHub issues](https://img.shields.io/github/issues/CodewithJha/mutiny)](https://github.com/CodewithJha/mutiny/issues)
@@ -43,6 +44,9 @@ mutiny test
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Contributors](#contributors)
+- [Project health & governance](#project-health--governance)
+- [Supporting Mutiny](#supporting-mutiny)
+- [Acknowledgements](#acknowledgements)
 - [FAQ](#faq)
 - [Known limitations](#known-limitations)
 - [Safety](#safety)
@@ -337,7 +341,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | **OpenAI Agents SDK** | Shipped (Adapter #1) |
 | LangGraph | Wanted — [roadmap](./docs/ROADMAP.md) / good first epic |
 | CrewAI | Wanted |
-| PydanticAI | Wanted |
+| PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | Wanted |
 
@@ -390,6 +394,7 @@ PR CI also runs offline integration + reliability (3.11/3.12), sample local CLI 
 - **Ideas & brainstorming:** [Discussions](https://github.com/CodewithJha/mutiny/discussions/12)
 - **Changelog / releases:** [CHANGELOG.md](./CHANGELOG.md)
 - **Conduct / Security / Support:** [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) · [SECURITY.md](./SECURITY.md) · [SUPPORT.md](./SUPPORT.md)
+- **Governance / Maintainers:** [GOVERNANCE.md](./GOVERNANCE.md) · [MAINTAINERS.md](./MAINTAINERS.md)
 - **Docs hub:** [`docs/README.md`](./docs/README.md)
 - **Issues:** [github.com/CodewithJha/mutiny/issues](https://github.com/CodewithJha/mutiny/issues)
 
@@ -503,6 +508,60 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
 <!-- contributors-gallery:end -->
 
 Full graph: [github.com/CodewithJha/mutiny/graphs/contributors](https://github.com/CodewithJha/mutiny/graphs/contributors).
+
+---
+
+## Project health & governance
+
+| | |
+|---|---|
+| **License** | [MIT](./LICENSE) (OSI-approved) |
+| **Maintainers & decisions** | [MAINTAINERS.md](./MAINTAINERS.md) · [GOVERNANCE.md](./GOVERNANCE.md) · ADRs in [`docs/DECISION_LOG.md`](./docs/DECISION_LOG.md) |
+| **Releases** | Tagged GitHub Releases ([`v0.2.0`](https://github.com/CodewithJha/mutiny/releases/tag/v0.2.0)), published to PyPI as `mutiny-ai`; history in [CHANGELOG.md](./CHANGELOG.md) |
+| **Tests on every PR** | Ruff, unit / integration / reliability suites on Python 3.11 and 3.12, offline CLI smoke, web lint + typecheck + tests + build, container smoke, package artifact gate ([`ci.yml`](./.github/workflows/ci.yml)) |
+| **Supply chain** | Actions pinned to commit SHAs, least-privilege workflow tokens, Dependabot for uv / npm / Actions, CODEOWNERS review routing |
+| **Security reports** | Private advisories — [SECURITY.md](./SECURITY.md) |
+| **Citing** | [CITATION.cff](./CITATION.cff) (GitHub's “Cite this repository” button) |
+
+---
+
+## Supporting Mutiny
+
+Mutiny is maintained by one person with help from volunteer contributors. If it
+is useful to you, you can sponsor the work through the **Sponsor** button on the
+repository ([`.github/FUNDING.yml`](./.github/FUNDING.yml)).
+
+What support pays for, concretely:
+
+- **LLM API usage.** CI runs offline with a scripted model, but real campaigns
+  need models on both sides: the target agent (OpenAI Agents SDK, and PydanticAI
+  for the new adapter) and the optional LLM mutator, which talks to any
+  OpenAI-compatible endpoint (Featherless by default). Testing adapters against
+  live models is where most of the cost is.
+- **CI and hosting** for the optional Hosted API/UI demo.
+- **Maintainer time** for reviews, releases and new adapters.
+
+Code, reviews, adapter work and bug reports help just as much — see
+[Contributing](#contributing).
+
+---
+
+## Acknowledgements
+
+Mutiny builds on a lot of open-source work, including the
+[OpenAI Agents SDK](https://github.com/openai/openai-agents-python),
+[PydanticAI](https://github.com/pydantic/pydantic-ai),
+[Pydantic](https://github.com/pydantic/pydantic),
+[FastAPI](https://github.com/fastapi/fastapi) and
+[Uvicorn](https://github.com/encode/uvicorn) for the Hosted API,
+[Next.js](https://github.com/vercel/next.js) and [React](https://github.com/facebook/react) for the Hosted UI,
+[uv](https://github.com/astral-sh/uv) and [Ruff](https://github.com/astral-sh/ruff) for the toolchain, and
+[pytest](https://github.com/pytest-dev/pytest) for the test suites.
+The UI uses the Rubik and IBM Plex Mono typefaces under their bundled licenses
+([`apps/web/src/app/fonts`](./apps/web/src/app/fonts/)).
+
+Thanks to every contributor in the gallery above, and to everyone who filed an
+issue or started a discussion.
 
 ---
 
