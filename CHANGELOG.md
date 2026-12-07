@@ -61,6 +61,9 @@ source checkout for these changes until maintainers publish another release.
   `private_key`, and any key ending in a covered name (`openai_api_key`,
   `x-api-key`, `client_secret`, `github_token`, `db_password`). Inline
   OpenAI-style `sk-…` / `sk-proj-…` keys in strings are redacted too (#16).
+- `mutiny run` redacts secrets in the `.mutiny/tests/*.json` regression
+  artifacts it writes, like Hosted sync and `mutiny test` evidence already do
+  (#18). A redacted attack turn replays with `[REDACTED]` in place of the secret.
 - Pass Hosted token and API URL through the compose web service (commit
   `75dfbdd`, PR #48).
 - Preserve matched condition evidence (PR #84), successive saved regressions

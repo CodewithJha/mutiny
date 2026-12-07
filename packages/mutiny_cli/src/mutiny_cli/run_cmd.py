@@ -558,7 +558,7 @@ def _maybe_minimize_and_save(
         try:
             # Exclusive creation also protects concurrent CLI runs from overwrites.
             with out_path.open("x", encoding="utf-8") as stream:
-                json.dump(artifact_dict, stream, indent=2)
+                json.dump(redact_secrets(artifact_dict), stream, indent=2)
             break
         except FileExistsError:
             suffix += 1
