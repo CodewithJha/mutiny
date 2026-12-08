@@ -112,7 +112,7 @@ Mutiny applies a **small, deterministic, local** redactor (`mutiny_core.redact.r
 | Inline Authorization headers | `Authorization: Bearer …` inside strings |
 | Inline OpenAI-style API keys | `sk-…` / `sk-proj-…` inside strings (20+ key characters including a digit, so prose like `sk-learn` is kept) |
 
-**Where:** campaign event dumps (trace/hits), Hosted SQLite persistence (traces, hits, event payloads, test-run evidence), Hosted API responses fed from those stores, CLI `mutiny test` evidence / reports.
+**Where:** campaign event dumps (trace/hits), Hosted SQLite persistence (traces, hits, event payloads, test-run evidence), Hosted API responses fed from those stores, CLI `mutiny test` evidence / reports, `.mutiny/tests/*.json` regression artifacts written by `mutiny run`.
 
 **Boundary:** raw runtime traces remain available in-memory for `PolicyEvaluator` / fitness / minimize. Redaction runs on serialized persist/display copies. Marker: `[REDACTED]`.
 
