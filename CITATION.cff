@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Mutiny in research or a write-up, please cite it with these details."
+type: software
+title: "Mutiny: behavioral fuzz-testing for AI agents"
+abstract: >-
+  Mutiny searches for conversations that make a tool-using AI agent break a
+  declared policy. Rules are evaluated deterministically on tool-call traces,
+  failing conversations are minimized, and the result is saved as a regression
+  test that can be replayed in CI. The first adapter targets the OpenAI Agents
+  SDK.
+authors:
+  - given-names: Priyanshu
+    family-names: Jha
+    alias: CodewithJha
+repository-code: "https://github.com/CodewithJha/mutiny"
+url: "https://github.com/CodewithJha/mutiny"
+license: MIT
+version: 0.2.0
+date-released: "2026-09-10"
+keywords:
+  - ai-agents
+  - fuzz-testing
+  - agent-safety
+  - tool-call-verification
+  - regression-testing
+  - openai-agents

@@ -7,6 +7,16 @@ Published on PyPI as **`mutiny-ai`** (+ [`mutiny-core`](https://pypi.org/project
 
 ## [Unreleased]
 
+### Project
+
+- `GOVERNANCE.md` and `MAINTAINERS.md` describe roles, how decisions and
+  releases are made, and how contributors can become maintainers.
+- `CITATION.cff` enables GitHub's "Cite this repository".
+- `.github/FUNDING.yml` adds the Sponsor button (GitHub Sponsors).
+- README: PyPI badge, project health and governance
+  summary, a "Supporting Mutiny" section, acknowledgements, and the PydanticAI
+  adapter listed as an unreleased source package instead of "Wanted".
+
 These entries describe changes after tag `v0.2.0`. PyPI's latest release for
 `mutiny-ai`, `mutiny-core`, and `mutiny-openai-agents` is **0.2.0** (checked
 2026-10-15); that wheel set does not include the post-tag fixes below. Use a

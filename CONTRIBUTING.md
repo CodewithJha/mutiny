@@ -142,6 +142,9 @@ Optional offline smoke: `cd examples/openai_support_agent && uv run mutiny init 
 
 Normal CI does **not** require Hosted, Featherless, or LLM API keys (`MUTINY_SAMPLE_OFFLINE=1`).
 
+New workflow steps must pin actions to a full commit SHA with the version in a
+trailing comment, as the existing workflows do.
+
 ## Pull request etiquette
 
 1. **One concern per PR** when possible (adapter vs Core vs docs).
@@ -166,6 +169,11 @@ Short, imperative messages that say *why* when it isn’t obvious:
 - `fix: refuse regression save when not reproducible`
 - `docs: clarify customer-project quick start`
 - `feat(adapter): scaffold LangGraph TargetAdapter stub`
+
+## Governance
+
+How decisions are made, who maintains what, and how to become a maintainer:
+[GOVERNANCE.md](./GOVERNANCE.md) · [MAINTAINERS.md](./MAINTAINERS.md).
 
 ## Getting help
 
