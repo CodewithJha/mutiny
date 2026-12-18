@@ -563,6 +563,8 @@ The UI uses the Rubik and IBM Plex Mono typefaces under their bundled licenses
 Thanks to every contributor in the gallery above, and to everyone who filed an
 issue or started a discussion.
 
+This project is tested with BrowserStack.
+
 ---
 
 ## FAQ
