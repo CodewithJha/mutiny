@@ -1,0 +1,8 @@
+# Mutiny Hosted UI (Next.js) lives in apps/web.
+[build]
+  base = "apps/web"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { mutinyApi } from "@/lib/api";
 import { GitHubStarLink } from "@/components/GitHubStarLink";
+import { NetlifyCredit } from "@/components/NetlifyCredit";
 import { Button, CopyButton } from "@/components/ui";
 
 const JOURNEY: { label: string; detail: string; tone?: "pass" | "fail" }[] = [
@@ -610,6 +611,7 @@ export default function HomePage() {
             <Link href="/tests">Tests</Link>
             <Link href="/regressions">Regressions</Link>
           </nav>
+          <NetlifyCredit className="landing-netlify-credit" showCodeOfConduct />
         </section>
       </main>
     </div>

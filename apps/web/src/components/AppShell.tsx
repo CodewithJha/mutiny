@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GitHubFooterLink } from "@/components/GitHubStarLink";
+import { NetlifyCredit } from "@/components/NetlifyCredit";
 import { mutinyApi, type Health } from "@/lib/api";
 
 const NAV = [
@@ -138,6 +139,7 @@ function OperateShell({
 
         <div className="sidebar-footer">
           <GitHubFooterLink />
+          <NetlifyCredit className="sidebar-netlify-credit" showCodeOfConduct />
           <div className="sidebar-status">
             <span className="label">API</span>
             <span className="value">
