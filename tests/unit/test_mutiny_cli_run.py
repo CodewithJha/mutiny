@@ -313,3 +313,59 @@ def test_finding_text_is_kept_to_one_bounded_line() -> None:
     shortened = _one_line("x" * 1000)
     assert len(shortened) == 300
     assert shortened.endswith("…")
+
+
+@pytest.mark.parametrize(
+    ("agent_ref", "expected_error"),
+    [
+        ("no_colon_here", "expected 'module:attribute'"),
+        ("broken_agent_mod:missing_attr", "has no attribute 'missing_attr'"),
+        ("broken_agent_mod:NOT_AN_AGENT", "did not resolve to an OpenAI Agents SDK Agent"),
+        ("no_such_agent_module_xyz:support_agent", "no_such_agent_module_xyz"),
+    ],
+)
+def test_bad_agent_ref_exits_2_with_agent_ref_hint(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    agent_ref: str,
+    expected_error: str,
+) -> None:
+    root = _scaffold(tmp_path)
+    (root / "broken_agent_mod.py").write_text("NOT_AN_AGENT = 123\n", encoding="utf-8")
+    (root / ".mutiny" / "adapter.py").write_text(
+        f"""\
+from mutiny_openai_agents.loader import load_agent_from_ref
+
+AGENT_REF = {agent_ref!r}
+
+class StubAdapter:
+    def _get_agent(self):
+        return load_agent_from_ref(AGENT_REF)
+
+def create_adapter():
+    return StubAdapter()
+""",
+        encoding="utf-8",
+    )
+
+    assert main(["run", "--path", str(root)]) == 2
+    captured = capsys.readouterr()
+    assert expected_error in captured.err
+    assert "AGENT_REF" in captured.err
+    assert ".mutiny/adapter.py" in captured.err
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
+
+
+def test_missing_adapter_file_exits_2_with_init_hint(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _scaffold(tmp_path)
+    (root / ".mutiny" / "adapter.py").unlink()
+
+    assert main(["run", "--path", str(root)]) == 2
+    captured = capsys.readouterr()
+    assert "mutiny init" in captured.err
+    assert ".mutiny/adapter.py" in captured.err
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
