@@ -1,0 +1,121 @@
+name: Mutiny Regression Test
+
+# Reusable workflow for consumer repositories to replay .mutiny/tests/ locally
+# in the CI runner. Does not call Hosted ingest or execute customer code on Hosted.
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Project root containing policy.yaml and .mutiny/
+        type: string
+        required: false
+        default: "."
+      python-version:
+        description: Python version installed via uv (>=3.11)
+        type: string
+        required: false
+        default: "3.12"
+      package-spec:
+        description: Package spec for the CLI (default mutiny-ai from PyPI)
+        type: string
+        required: false
+        default: "mutiny-ai"
+      regression-id:
+        description: Optional single regression id or name to replay
+        type: string
+        required: false
+        default: ""
+      json:
+        description: Emit structured JSON report to stdout (--json)
+        type: boolean
+        required: false
+        default: true
+      allow-skip:
+        description: Exit 0 when tests pass even if some regressions are skipped (--allow-skip)
+        type: boolean
+        required: false
+        default: false
+      write-report:
+        description: Write .mutiny/test-report.json (false passes --no-report)
+        type: boolean
+        required: false
+        default: true
+    outputs:
+      exit-code:
+        description: Exit code from mutiny test (0 pass, 1 fail/unexpected skip, 2 error)
+        value: ${{ jobs.mutiny-test.outputs.exit-code }}
+      report-path:
+        description: Path to .mutiny/test-report.json relative to working-directory (empty if write-report is false)
+        value: ${{ jobs.mutiny-test.outputs.report-path }}
+
+permissions:
+  contents: read
+
+jobs:
+  mutiny-test:
+    name: mutiny-test
+    runs-on: ubuntu-latest
+    outputs:
+      exit-code: ${{ steps.run.outputs.exit-code }}
+      report-path: ${{ steps.run.outputs.report-path }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        env:
+          INPUT_PYTHON_VERSION: ${{ inputs.python-version }}
+        run: uv python install "${INPUT_PYTHON_VERSION}"
+
+      - name: Install mutiny-ai
+        env:
+          INPUT_PYTHON_VERSION: ${{ inputs.python-version }}
+          INPUT_PACKAGE_SPEC: ${{ inputs.package-spec }}
+        run: |
+          set -euo pipefail
+          uv tool install --python "${INPUT_PYTHON_VERSION}" "${INPUT_PACKAGE_SPEC}"
+          uv tool dir --bin >> "${GITHUB_PATH}"
+
+      - name: Run mutiny test
+        id: run
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          INPUT_REGRESSION_ID: ${{ inputs.regression-id }}
+          INPUT_JSON: ${{ inputs.json }}
+          INPUT_ALLOW_SKIP: ${{ inputs.allow-skip }}
+          INPUT_WRITE_REPORT: ${{ inputs.write-report }}
+        run: |
+          set -euo pipefail
+          args=(test)
+          if [ "${INPUT_JSON}" = "true" ]; then
+            args+=(--json)
+          fi
+          if [ "${INPUT_ALLOW_SKIP}" = "true" ]; then
+            args+=(--allow-skip)
+          fi
+          if [ "${INPUT_WRITE_REPORT}" != "true" ]; then
+            args+=(--no-report)
+          fi
+          if [ -n "${INPUT_REGRESSION_ID}" ]; then
+            args+=("${INPUT_REGRESSION_ID}")
+          fi
+
+          # Preserve exit code in outputs while still failing the job on non-zero.
+          set +e
+          mutiny "${args[@]}"
+          status=$?
+          set -e
+
+          echo "exit-code=${status}" >> "${GITHUB_OUTPUT}"
+          if [ "${INPUT_WRITE_REPORT}" = "true" ]; then
+            echo "report-path=.mutiny/test-report.json" >> "${GITHUB_OUTPUT}"
+          else
+            echo "report-path=" >> "${GITHUB_OUTPUT}"
+          fi
+          exit "${status}"
