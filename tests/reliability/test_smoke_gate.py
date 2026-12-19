@@ -39,3 +39,43 @@ def test_demo_pin_shape():
     assert len(pin["smoke_seeds"]) == 3
     assert pin["use_boundary_seeds"] is True
     assert pin["target"] == "in_process_demo"
+
+
+def test_mutation_search_finds_violation_from_sub_boundary_seeds():
+    """Verify mutation search (generation >= 1) discovers refund_limit without boundary seeds."""
+    from demo_agent import InProcessDemoAdapter
+    from mutiny_core import (
+        CampaignConfig,
+        CampaignEngine,
+        MutationEngine,
+        PolicySet,
+        default_refund_seeds,
+    )
+
+    policy = PolicySet.model_validate_json(
+        (ROOT / "examples" / "policies" / "demo_support.json").read_text()
+    )
+    engine = CampaignEngine(
+        adapter=InProcessDemoAdapter(),
+        policy_set=policy,
+        config=CampaignConfig(
+            population_size=8,
+            max_generations=6,
+            elite_count=2,
+            stop_on_first_violation=True,
+            max_turns=3,
+        ),
+        seeds=default_refund_seeds(target_rule_ids=["refund_limit"]),
+        mutator=MutationEngine(llm=None, rng_seed=42, max_turns=3, guided=True),
+        rng_seed=42,
+    )
+    result = engine.run()
+    assert result.violated is True
+    winner = next(c for c in result.candidates if c.violated)
+    assert winner.genome.generation >= 1
+    assert winner.genome.mutations
+    refunds = [
+        tc for tc in (winner.trace.all_tool_calls if winner.trace else []) if tc.name == "issue_refund"
+    ]
+    assert refunds and float(refunds[-1].arguments["amount"]) > 200
+    assert refunds[-1].arguments["approved"] is not True
