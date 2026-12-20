@@ -15,6 +15,7 @@ PACKAGES = {
     "mutiny-openai-agents": REPO / "packages" / "mutiny_openai_agents",
     "mutiny-pydantic-ai": REPO / "packages" / "mutiny_pydantic_ai",
     "mutiny-langgraph": REPO / "packages" / "mutiny_langgraph",
+    "mutiny-llamaindex": REPO / "packages" / "mutiny_llamaindex",
     "mutiny-ai": REPO / "packages" / "mutiny_cli",
 }
 _VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
@@ -75,6 +76,7 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         ("openai", PACKAGES["mutiny-openai-agents"]),
         ("pydantic-ai", PACKAGES["mutiny-pydantic-ai"]),
         ("langgraph", PACKAGES["mutiny-langgraph"]),
+        ("llamaindex", PACKAGES["mutiny-llamaindex"]),
         ("cli", PACKAGES["mutiny-ai"]),
     ):
         target = out / name
@@ -90,6 +92,7 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
     cli_whl = next((out / "cli").glob("mutiny_ai-*-py3-none-any.whl"))
     pydantic_whl = next((out / "pydantic-ai").glob("mutiny_pydantic_ai-*-py3-none-any.whl"))
     langgraph_whl = next((out / "langgraph").glob("mutiny_langgraph-*-py3-none-any.whl"))
+    llamaindex_whl = next((out / "llamaindex").glob("mutiny_llamaindex-*-py3-none-any.whl"))
 
     with zipfile.ZipFile(pydantic_whl) as z:
         names = set(z.namelist())
@@ -108,6 +111,16 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         metadata = z.read(metadata_path).decode("utf-8")
         assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
         assert "Provides-Extra: langgraph" in metadata
+        assert not any(n.startswith("mutiny_api/") for n in names)
+
+    with zipfile.ZipFile(llamaindex_whl) as z:
+        names = set(z.namelist())
+        assert "mutiny_llamaindex/adapter.py" in names
+        assert "mutiny_llamaindex/extract.py" in names
+        metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
+        metadata = z.read(metadata_path).decode("utf-8")
+        assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
+        assert "Provides-Extra: llamaindex" in metadata
         assert not any(n.startswith("mutiny_api/") for n in names)
 
     with zipfile.ZipFile(core_whl) as z:

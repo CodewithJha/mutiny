@@ -35,6 +35,10 @@ examples/langgraph_support_agent/.mutiny/*
 examples/crewai_support_agent/.mutiny/*
 !examples/crewai_support_agent/.mutiny/__init__.py
 !examples/crewai_support_agent/.mutiny/adapter.py
+!examples/llamaindex_agent/.mutiny/
+examples/llamaindex_agent/.mutiny/*
+!examples/llamaindex_agent/.mutiny/__init__.py
+!examples/llamaindex_agent/.mutiny/adapter.py
 
 
 .vscode/

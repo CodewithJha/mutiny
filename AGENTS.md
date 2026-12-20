@@ -13,6 +13,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `packages/mutiny_pydantic_ai/` | `mutiny-pydantic-ai` | Unreleased adapter in source (not on PyPI yet) |
 | `packages/mutiny_langgraph/` | `mutiny-langgraph` | Unreleased LangGraph adapter in source (not on PyPI yet) |
 | `packages/mutiny_crewai/` | `mutiny-crewai` | Unreleased CrewAI adapter in source (not on PyPI yet) |
+| `packages/mutiny_llamaindex/` | `mutiny-llamaindex` | Unreleased LlamaIndex adapter in source (not on PyPI yet) |
 | `packages/mutiny_cli/` | `mutiny-ai` (import: `mutiny_cli`) | Console script `mutiny` (`init`, `run`, `test`, `db`) |
 | `apps/api/` | `mutiny-api` (unreleased) | Hosted FastAPI + SQLite control plane (`python -m mutiny_api`) |
 | `apps/demo_agent/` | `demo-agent` | Mock-tool demo support agent for local Hosted demo |
@@ -20,6 +21,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `examples/openai_support_agent/` | Sample project | Offline scripted model when `OPENAI_API_KEY` is unset |
 | `examples/langgraph_support_agent/` | Sample project | Offline scripted LangGraph-style runnable; no API key |
 | `examples/crewai_support_agent/` | Sample project | Offline scripted CrewAI-style crew; no API key |
+| `examples/llamaindex_agent/` | Sample project | Offline scripted LlamaIndex-style FunctionAgent; no API key |
 | `tests/` | `unit/`, `integration/`, `reliability/` | Pytest suite (`asyncio_mode = "auto"`, paths in `pyproject.toml`) |
 | `scripts/` | Dev & release scripts | `dev.sh`, `verify_release_artifacts.sh`, `smoke_reliability.py`, `publish_pypi.sh` |
 | `docs/` | Reference docs | Start at `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/CLI.md` |

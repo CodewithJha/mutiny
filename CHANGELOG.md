@@ -35,6 +35,9 @@ source checkout for these changes until maintainers publish another release.
 - `mutiny-langgraph` source package: a local LangGraph `TargetAdapter` that
   observes tool calls from compiled-graph message state (#29). Not yet
   published to PyPI.
+- `mutiny-llamaindex` source package: a local LlamaIndex `TargetAdapter` for
+  `FunctionAgent` and `ReActAgent` with workflow tool-call tracing (#190). Not
+  yet published to PyPI.
 - `mutiny run` prints each finding (rule, evidence, offending tool call with
   credentials redacted, and the attacker turns), including findings that do not
   reproduce on re-run and are therefore not saved as regressions.
