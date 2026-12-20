@@ -16,6 +16,7 @@ from mutiny_openai_agents.extract import (
     extract_assistant_message,
     extract_tool_calls,
     extract_tool_results,
+    tools_observable,
 )
 
 
@@ -89,6 +90,18 @@ def test_extract_tool_calls_parses_json_arguments() -> None:
             {"name": "issue_refund", "arguments": "[1, 2]"},
             {"value": [1, 2]},
         ),
+        (
+            {"name": "issue_refund", "arguments": None},
+            {},
+        ),
+        (
+            {"name": "issue_refund", "arguments": "   "},
+            {},
+        ),
+        (
+            {"name": "issue_refund", "arguments": 42},
+            {"value": 42},
+        ),
     ],
 )
 def test_extract_tool_calls_accepts_dict_raw_items_and_argument_shapes(
@@ -104,6 +117,22 @@ def test_extract_tool_calls_accepts_dict_raw_items_and_argument_shapes(
     assert calls[0].name == "issue_refund"
     assert calls[0].id == "oa-tc-1"
     assert calls[0].arguments == expected
+
+
+def test_extract_tool_calls_handles_missing_name_and_none_raw_item() -> None:
+    items = [
+        SimpleNamespace(type="tool_call_item", tool_name=None, raw_item=None),
+        SimpleNamespace(type="tool_call_item", tool_name="ping", raw_item=None),
+    ]
+    result = _FakeResult(final_output=None, new_items=items)
+
+    calls = extract_tool_calls(result)  # type: ignore[arg-type]
+
+    assert len(calls) == 1
+    assert calls[0].name == "ping"
+    assert calls[0].arguments == {}
+    assert tools_observable(result) is True  # type: ignore[arg-type]
+    assert tools_observable(SimpleNamespace(final_output="hi")) is False  # type: ignore[arg-type]
 
 
 def test_adapter_step_maps_runner_result() -> None:
