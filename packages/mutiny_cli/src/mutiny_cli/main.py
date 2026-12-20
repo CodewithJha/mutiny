@@ -143,6 +143,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit 0 when tests pass even if some regression files are skipped",
     )
+    test_p.add_argument(
+        "--sarif",
+        metavar="PATH",
+        default=None,
+        help="Write a SARIF 2.1.0 report to PATH (GitHub Code Scanning)",
+    )
+    test_p.add_argument(
+        "--junit",
+        metavar="PATH",
+        default=None,
+        help="Write a JUnit XML report to PATH (CI test summaries)",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "init":
@@ -170,6 +182,8 @@ def main(argv: list[str] | None = None) -> int:
             json_out=args.json_out,
             write_report=not args.no_report,
             allow_skip=args.allow_skip,
+            sarif_path=args.sarif,
+            junit_path=args.junit,
         )
     if args.command == "db":
         from mutiny_cli.db_cmd import run_db_command

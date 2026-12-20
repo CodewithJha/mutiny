@@ -355,7 +355,7 @@ Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port 
 |---|---|
 | `mutiny init [--path] [--force]` | Scaffold `.mutiny/adapter.py` + `policy.yaml` + `mutiny.yaml` |
 | `mutiny run [--path] [--hosted] [--hosted-url] [--no-hosted] [--attestation]` | Local campaign by default; Hosted only with `--hosted` / `--hosted-url` |
-| `mutiny test [id] [--path] [--failed] [--json] [--no-report]` | Replay `.mutiny/tests/` (PASS / FAIL / SKIPPED); optional single id |
+| `mutiny test [id] [--path] [--failed] [--json] [--no-report] [--sarif PATH] [--junit PATH]` | Replay `.mutiny/tests/` (PASS / FAIL / SKIPPED); optional single id; SARIF / JUnit export for CI |
 | `mutiny db backup --out … [--db] [--overwrite]` | Consistent Hosted SQLite backup (operator; WAL-aware; needs Hosted `mutiny-api` / workspace — not required for Local CLI) |
 | `mutiny db restore --from … [--db] [--force]` | Destructive restore into an explicit DB path (requires `--force` if dest exists; same Hosted/`mutiny-api` note) |
 
