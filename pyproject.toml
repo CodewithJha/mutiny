@@ -5,6 +5,8 @@ dev = [
     "mutiny-openai-agents",
     "mutiny-pydantic-ai",
     "mutiny-http",
+    "mutiny-langgraph",
+    "langgraph>=1.3,<2",
     "mutiny-crewai",
     "mutiny-ai",
     "demo-agent",
@@ -22,6 +24,7 @@ mutiny-core = { workspace = true }
 mutiny-openai-agents = { workspace = true }
 mutiny-pydantic-ai = { workspace = true }
 mutiny-http = { workspace = true }
+mutiny-langgraph = { workspace = true }
 mutiny-crewai = { workspace = true }
 mutiny-ai = { workspace = true }
 demo-agent = { workspace = true }
@@ -33,6 +36,7 @@ members = [
     "packages/mutiny_openai_agents",
     "packages/mutiny_pydantic_ai",
     "packages/mutiny_http",
+    "packages/mutiny_langgraph",
     "packages/mutiny_crewai",
     "packages/mutiny_cli",
     "apps/demo_agent",
@@ -54,6 +58,7 @@ pythonpath = [
     "packages/mutiny_openai_agents/src",
     "packages/mutiny_pydantic_ai/src",
     "packages/mutiny_http/src",
+    "packages/mutiny_langgraph/src",
     "packages/mutiny_crewai/src",
     "packages/mutiny_cli/src",
     "apps/demo_agent/src",

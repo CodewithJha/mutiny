@@ -39,6 +39,9 @@ source checkout for these changes until maintainers publish another release.
   `MUTINY_LLM_API_KEY` / `MUTINY_LLM_BASE_URL` / `MUTINY_LLM_MODEL`. Existing
   Featherless env vars and `/api/health` `mutator_mode=featherless` semantics
   are unchanged (#21).
+- `mutiny-langgraph` source package: a local LangGraph `TargetAdapter` that
+  observes tool calls from compiled-graph message state (#29). Not yet
+  published to PyPI.
 - `mutiny run` prints each finding (rule, evidence, offending tool call with
   credentials redacted, and the attacker turns), including findings that do not
   reproduce on re-run and are therefore not saved as regressions.
