@@ -354,6 +354,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
+| MCP tool servers / MCP-backed agents | In source, unreleased — [`packages/mutiny_mcp`](./packages/mutiny_mcp/README.md) (not on PyPI yet) |
 
 Install and usage for every TargetAdapter: [`docs/ADAPTERS.md`](./docs/ADAPTERS.md).
 

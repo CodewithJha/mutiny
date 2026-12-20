@@ -10,6 +10,7 @@ dev = [
     "mutiny-crewai",
     "mutiny-anthropic",
     "mutiny-google-adk",
+    "mutiny-mcp",
     "mutiny-ai",
     "demo-agent",
     "mutiny-api",
@@ -30,6 +31,7 @@ mutiny-langgraph = { workspace = true }
 mutiny-crewai = { workspace = true }
 mutiny-anthropic = { workspace = true }
 mutiny-google-adk = { workspace = true }
+mutiny-mcp = { workspace = true }
 mutiny-ai = { workspace = true }
 demo-agent = { workspace = true }
 mutiny-api = { workspace = true }
@@ -44,6 +46,7 @@ members = [
     "packages/mutiny_crewai",
     "packages/mutiny_anthropic",
     "packages/mutiny_google_adk",
+    "packages/mutiny_mcp",
     "packages/mutiny_cli",
     "apps/demo_agent",
     "apps/api",
@@ -68,7 +71,9 @@ pythonpath = [
     "packages/mutiny_crewai/src",
     "packages/mutiny_anthropic/src",
     "packages/mutiny_google_adk/src",
+    "packages/mutiny_mcp/src",
     "packages/mutiny_cli/src",
+    "examples/mcp_agent",
     "apps/demo_agent/src",
     "apps/api/src",
     "examples/openai_support_agent",

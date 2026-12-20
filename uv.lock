@@ -22,6 +22,7 @@ members = [
     "mutiny-google-adk",
     "mutiny-http",
     "mutiny-langgraph",
+    "mutiny-mcp",
     "mutiny-openai-agents",
     "mutiny-pydantic-ai",
 ]
@@ -38,6 +39,7 @@ dev = [
     { name = "mutiny-google-adk", editable = "packages/mutiny_google_adk" },
     { name = "mutiny-http", editable = "packages/mutiny_http" },
     { name = "mutiny-langgraph", editable = "packages/mutiny_langgraph" },
+    { name = "mutiny-mcp", editable = "packages/mutiny_mcp" },
     { name = "mutiny-openai-agents", editable = "packages/mutiny_openai_agents" },
     { name = "mutiny-pydantic-ai", editable = "packages/mutiny_pydantic_ai" },
     { name = "pytest", specifier = ">=8.0" },
@@ -1077,6 +1079,26 @@ requires-dist = [
     { name = "mutiny-core", editable = "packages/mutiny_core" },
 ]
 provides-extras = ["langgraph"]
+
+[[package]]
+name = "mutiny-mcp"
+version = "0.2.0"
+source = { editable = "packages/mutiny_mcp" }
+dependencies = [
+    { name = "mutiny-core" },
+]
+
+[package.optional-dependencies]
+mcp = [
+    { name = "mcp" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.0" },
+    { name = "mutiny-core", editable = "packages/mutiny_core" },
+]
+provides-extras = ["mcp"]
 
 [[package]]
 name = "mutiny-openai-agents"
