@@ -18,6 +18,7 @@ members = [
     "mutiny-api",
     "mutiny-core",
     "mutiny-crewai",
+    "mutiny-google-adk",
     "mutiny-langgraph",
     "mutiny-openai-agents",
     "mutiny-pydantic-ai",
@@ -31,6 +32,7 @@ dev = [
     { name = "mutiny-api", editable = "apps/api" },
     { name = "mutiny-core", editable = "packages/mutiny_core" },
     { name = "mutiny-crewai", editable = "packages/mutiny_crewai" },
+    { name = "mutiny-google-adk", editable = "packages/mutiny_google_adk" },
     { name = "mutiny-langgraph", editable = "packages/mutiny_langgraph" },
     { name = "mutiny-openai-agents", editable = "packages/mutiny_openai_agents" },
     { name = "mutiny-pydantic-ai", editable = "packages/mutiny_pydantic_ai" },
@@ -970,6 +972,17 @@ provides-extras = ["dev", "llm"]
 name = "mutiny-crewai"
 version = "0.2.0"
 source = { editable = "packages/mutiny_crewai" }
+dependencies = [
+    { name = "mutiny-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mutiny-core", editable = "packages/mutiny_core" }]
+
+[[package]]
+name = "mutiny-google-adk"
+version = "0.2.0"
+source = { editable = "packages/mutiny_google_adk" }
 dependencies = [
     { name = "mutiny-core" },
 ]
