@@ -7,6 +7,10 @@ from mutiny_core.llm.config import (
     load_llm_config_from_env,
 )
 from mutiny_core.llm.featherless import FeatherlessClient, try_featherless_from_env
+from mutiny_core.llm.openai_compatible import (
+    OpenAICompatibleClient,
+    try_openai_compatible_from_env,
+)
 from mutiny_core.llm.port import LLMClient, LLMError, LLMResponse
 
 __all__ = [
@@ -17,6 +21,8 @@ __all__ = [
     "LLMConfig",
     "LLMError",
     "LLMResponse",
+    "OpenAICompatibleClient",
     "load_llm_config_from_env",
     "try_featherless_from_env",
+    "try_openai_compatible_from_env",
 ]

@@ -9,12 +9,15 @@ from fastapi.testclient import TestClient
 
 from mutiny_api.app import create_app
 from mutiny_cli.main import main
-from mutiny_core.llm import FeatherlessClient
+from mutiny_core.llm import FeatherlessClient, OpenAICompatibleClient
 
 
 @pytest.fixture(autouse=True)
 def isolated_mutation_env(monkeypatch):
     for name in (
+        "MUTINY_LLM_API_KEY",
+        "MUTINY_LLM_BASE_URL",
+        "MUTINY_LLM_MODEL",
         "MUTINY_FEATHERLESS_API_KEY",
         "FEATHERLESS_API_KEY",
         "OPENAI_API_KEY",
@@ -30,6 +33,7 @@ def isolated_mutation_env(monkeypatch):
         pytest.fail("these tests must never create a remote LLM client")
 
     monkeypatch.setattr(FeatherlessClient, "_get_client", unexpected_client)
+    monkeypatch.setattr(OpenAICompatibleClient, "_get_client", unexpected_client)
 
 
 @pytest.mark.parametrize(

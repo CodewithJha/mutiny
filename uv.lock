@@ -19,6 +19,7 @@ members = [
     "mutiny-api",
     "mutiny-core",
     "mutiny-crewai",
+    "mutiny-http",
     "mutiny-langgraph",
     "mutiny-openai-agents",
     "mutiny-pydantic-ai",
@@ -33,6 +34,7 @@ dev = [
     { name = "mutiny-api", editable = "apps/api" },
     { name = "mutiny-core", editable = "packages/mutiny_core" },
     { name = "mutiny-crewai", editable = "packages/mutiny_crewai" },
+    { name = "mutiny-http", editable = "packages/mutiny_http" },
     { name = "mutiny-langgraph", editable = "packages/mutiny_langgraph" },
     { name = "mutiny-openai-agents", editable = "packages/mutiny_openai_agents" },
     { name = "mutiny-pydantic-ai", editable = "packages/mutiny_pydantic_ai" },
@@ -1027,6 +1029,21 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "mutiny-core", editable = "packages/mutiny_core" }]
+
+[[package]]
+name = "mutiny-http"
+version = "0.2.0"
+source = { editable = "packages/mutiny_http" }
+dependencies = [
+    { name = "httpx" },
+    { name = "mutiny-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "mutiny-core", editable = "packages/mutiny_core" },
+]
 
 [[package]]
 name = "mutiny-langgraph"
