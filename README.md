@@ -240,6 +240,8 @@ uv run mutiny test    # replay saved regressions after a finding is saved
 
 The sample agent uses a scripted offline model when `OPENAI_API_KEY` is unset — good for local smoke and CI. More detail: [`examples/openai_support_agent/`](./examples/openai_support_agent/).
 
+Starter `policy.yaml` packs (FinTech, DevOps, Support/PII, Healthcare) live in [`examples/policy_packs/`](./examples/policy_packs/). Operator reference: [`docs/POLICY_CHEATSHEET.md`](./docs/POLICY_CHEATSHEET.md).
+
 **Target credentials and mutation credentials are separate.** `OPENAI_API_KEY`
 alone does not enable the Featherless mutator. To enable LLM mutations, set
 `MUTINY_FEATHERLESS_API_KEY` (or `FEATHERLESS_API_KEY`). A non-empty
@@ -339,7 +341,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | Adapter | Status |
 |---|---|
 | **OpenAI Agents SDK** | Shipped (Adapter #1) |
-| LangGraph | Wanted — [roadmap](./docs/ROADMAP.md) / good first epic |
+| LangGraph | In source, unreleased — [`packages/mutiny_langgraph`](./packages/mutiny_langgraph/README.md) (not on PyPI yet) |
 | CrewAI | In source, unreleased — [`packages/mutiny_crewai`](./packages/mutiny_crewai/README.md) (not on PyPI yet) |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
