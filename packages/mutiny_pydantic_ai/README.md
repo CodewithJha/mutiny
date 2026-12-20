@@ -16,7 +16,7 @@ For an existing environment, install the local Core and adapter packages:
 pip install -e packages/mutiny_core -e packages/mutiny_pydantic_ai
 ```
 
-This package uses `pydantic-ai-slim>=2.61.0,<3` (tested with 2.61.0). Install your
+This package uses `pydantic-ai-slim>=2.61.0,<3` (tested with 2.82.0). Install your
 chosen PydanticAI provider extra separately for live models. The offline example
 below needs no provider, credentials, or network access. This package is not yet
 advertised as available on PyPI.
@@ -36,11 +36,13 @@ def create_adapter():
     )
 ```
 
-Run `mutiny init` if needed, then edit `policy.yaml` for the actual tools your
-agent exposes. Keep the custom adapter factory when scaffolding. Run
-`mutiny run`, minimize findings through the existing local campaign flow, and
-replay saved findings with `mutiny test`. No CLI target enum or Hosted execution
-path is added; the CLI already loads any local `TargetAdapter` factory.
+Scaffold a starter project with `mutiny init --adapter pydantic-ai`, then edit
+`policy.yaml` for the actual tools your agent exposes. Keep the custom adapter
+factory when scaffolding. Run `mutiny run`, minimize findings through the
+existing local campaign flow, and replay saved findings with `mutiny test`.
+The CLI loads any local `TargetAdapter` factory; Hosted stays observe-only.
+
+See the offline sample: [`examples/pydantic_ai_agent/`](../../examples/pydantic_ai_agent/).
 
 ## Offline tool observation
 
@@ -69,13 +71,16 @@ unpaired executed calls, or provider-side built-in tool calls raise
 `ToolsNotObservableError`. Tool evidence is never inferred from assistant text.
 
 History is isolated per session. `reset(session_id)` clears that conversation;
-use `on_reset` to reset mock tools or other external state. `deps` is passed to
-the agent separately from the deterministic policy facts returned by `context`.
-`context_provider` can supply fresh policy facts; returned facts are copied.
-`request_limit` bounds model requests per turn (default 10). SDK failures
-propagate to the existing candidate error handling. The SDK runs synchronously
-inside the local runner; share neither an adapter nor stateful tools between
-concurrent campaigns.
+use `on_reset` to reset mock tools or other external state. Pass `agent=` or
+`agent_factory=` (not both). `deps` is passed to the agent separately from the
+deterministic policy facts returned by `context`. `context_provider` can supply
+fresh policy facts; returned facts are copied. `request_limit` bounds model
+requests per turn (default 10). Tool arguments may be a mapping or a JSON
+object string. Models that cannot stream (for example a `FunctionModel` without
+`stream_function`) fall back to message-based observation of executed function
+tools. SDK failures propagate to the existing candidate error handling. The SDK
+runs synchronously inside the local runner; share neither an adapter nor
+stateful tools between concurrent campaigns.
 
 Public SDK references: [agent execution](https://pydantic.dev/docs/ai/api/pydantic-ai/agent/),
 [tool events](https://pydantic.dev/docs/ai/api/pydantic-ai/messages/), and

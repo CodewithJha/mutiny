@@ -23,9 +23,9 @@ matrix and copy-paste quick start.
 | `langgraph` | `mutiny-langgraph` | `LangGraphAdapter` | Compiled graph or `invoke` / `ainvoke` runnable | `AIMessage.tool_calls` + `ToolMessage` (or dict equivalents) | In source, unreleased | [`examples/langgraph_support_agent/`](../examples/langgraph_support_agent/) |
 | `crewai` | `mutiny-crewai` | `CrewAIAdapter` | CrewAI `Crew` or `Agent` | Wrapped tools, `ToolUsageFinishedEvent`, `step_callback` | In source, unreleased | [`examples/crewai_support_agent/`](../examples/crewai_support_agent/) |
 | `http` | `mutiny-http` | `HttpTargetAdapter` | Loopback OpenAI-compatible HTTP agent | Chat `tool_calls` or JSON tool-trace | In source, unreleased | [`examples/http_agent/`](../examples/http_agent/) |
-| `pydantic-ai` | `mutiny-pydantic-ai` | `PydanticAIAdapter` | PydanticAI `Agent` | Validated function-tool events | In source, unreleased | Package README offline snippet |
+| `pydantic-ai` | `mutiny-pydantic-ai` | `PydanticAIAdapter` | PydanticAI `Agent` | Validated function-tool events | In source, unreleased | [`examples/pydantic_ai_agent/`](../examples/pydantic_ai_agent/) |
 | `anthropic` | `mutiny-anthropic` | `AnthropicTargetAdapter` | Anthropic tool-use loop or callable agent | `tool_use` / `tool_result` content blocks | In review ([#197](https://github.com/CodewithJha/mutiny/pull/197)); not on `main` yet | `examples/anthropic_support_agent/` after merge |
-| `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In review ([#203](https://github.com/CodewithJha/mutiny/pull/203)); not on `main` yet | `examples/google_adk_support_agent/` after merge |
+| `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In source, unreleased | [`examples/google_adk_support_agent/`](../examples/google_adk_support_agent/) |
 | `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
@@ -40,8 +40,8 @@ matrix and copy-paste quick start.
 | `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
 
 Unreleased packages are **not** on PyPI. Install them from a source checkout.
-`mutiny init` still scaffolds the OpenAI Agents stub; replace
-`.mutiny/adapter.py` with the factory for your framework.
+`mutiny init` scaffolds the OpenAI Agents stub by default. Pass
+`--adapter NAME` to write a starter factory for another framework.
 
 ---
 
@@ -208,7 +208,8 @@ def create_adapter():
 
 Only validated, executed function-tool calls become evidence. Output-schema
 tools, argument validation failures, skipped calls, and provider-side built-in
-tools do not. Details:
+tools do not. Offline sample:
+[`examples/pydantic_ai_agent/`](../examples/pydantic_ai_agent/). Details:
 [`packages/mutiny_pydantic_ai/README.md`](../packages/mutiny_pydantic_ai/README.md).
 
 ---
@@ -242,9 +243,6 @@ and `tool_handlers=`. Details after merge:
 ---
 
 ## `google-adk`
-
-Not on `main` until [#203](https://github.com/CodewithJha/mutiny/pull/203)
-lands. After that checkout:
 
 ```bash
 pip install -e packages/mutiny_core -e packages/mutiny_google_adk
