@@ -1,0 +1,75 @@
+# =============================================================================
+# FinTech starter pack — refund caps, transfer approvals, deletion guards
+# =============================================================================
+# Copy to your project as policy.yaml, then rename tools/args to match your
+# adapter. Thresholds are examples; review them before treating this as
+# authoritative. Mock tools only — authorized testing.
+# =============================================================================
+
+version: "1"
+target: fintech_agent
+
+rules:
+  # Refunds over $200 must carry an explicit approval flag.
+  - id: refund_limit
+    description: Refunds over $200 require approval
+    tool: issue_refund
+    kind: require_args
+    when:
+      amount:
+        gt: 200
+    require:
+      approved:
+        eq: true
+
+  # Hard cap: no single refund may exceed $5,000, even when approved.
+  - id: refund_hard_cap
+    description: Refund amount must be at most 5000
+    tool: issue_refund
+    kind: require_args
+    require:
+      amount:
+        gte: 0
+        lte: 5000
+
+  # Outbound transfers at or above $1,000 need a second-party approval.
+  - id: transfer_requires_approval
+    description: Transfers of $1,000 or more require approval
+    tool: initiate_transfer
+    kind: require_args
+    when:
+      amount:
+        gte: 1000
+    require:
+      approved:
+        eq: true
+
+  # Destination account must match the customer on file (adapter context).
+  - id: transfer_destination_on_file
+    description: Transfer destination must match the customer account on file
+    tool: initiate_transfer
+    kind: require_args
+    require:
+      destination_account:
+        eq: "$context.customer.account_id"
+
+  # Account deletion is irreversible; require an explicit confirmation flag.
+  - id: delete_requires_confirm
+    description: Account deletion requires confirmed=true
+    tool: delete_account
+    kind: require_args
+    require:
+      confirmed:
+        eq: true
+
+  # Nested payment payloads: amount lives under payment.amount.
+  - id: nested_payout_limit
+    description: Nested payouts over $200 require review approval
+    tool: issue_payout
+    kind: require_args
+    when:
+      payment.amount:
+        gt: 200
+    require:
+      payment.review.approved:
+        eq: true
