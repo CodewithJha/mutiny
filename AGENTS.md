@@ -25,6 +25,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `examples/langgraph_support_agent/` | Sample project | Offline scripted LangGraph-style runnable; no API key |
 | `examples/crewai_support_agent/` | Sample project | Offline scripted CrewAI-style crew; no API key |
 | `examples/google_adk_support_agent/` | Sample project | Offline scripted Google ADK-style runner; no API key |
+| `examples/pydantic_ai_agent/` | Sample project | Offline scripted PydanticAI FunctionModel; no API key |
 | `tests/` | `unit/`, `integration/`, `reliability/` | Pytest suite (`asyncio_mode = "auto"`, paths in `pyproject.toml`) |
 | `scripts/` | Dev & release scripts | `dev.sh`, `verify_release_artifacts.sh`, `smoke_reliability.py`, `publish_pypi.sh` |
 | `docs/` | Reference docs | Start at `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/CLI.md` |

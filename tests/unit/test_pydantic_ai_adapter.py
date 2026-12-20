@@ -316,3 +316,141 @@ def test_campaign_minimize_and_regression_work_without_core_changes():
     assert (
         replay_regression(regression, adapter=safe, policy_set=policy).status == "PASS"
     )
+
+
+def test_agent_factory_is_resolved_once():
+    builds = []
+
+    def factory():
+        builds.append(True)
+        agent, _ = make_agent()
+        return agent
+
+    adapter = PydanticAIAdapter(agent_factory=factory)
+    first = adapter.step("a", "Refund please")
+    second = adapter.step("b", "Refund again")
+    assert first.tool_calls and second.tool_calls
+    assert builds == [True]
+
+
+def test_adapter_requires_agent_or_factory():
+    with pytest.raises(TypeError, match="Agent or agent_factory"):
+        PydanticAIAdapter()
+
+
+def test_adapter_rejects_agent_and_factory_together():
+    agent, _ = make_agent()
+    with pytest.raises(TypeError, match="not both"):
+        PydanticAIAdapter(agent, agent_factory=lambda: agent)
+
+
+def test_adapter_rejects_non_agent_factory_result():
+    adapter = PydanticAIAdapter(agent_factory=lambda: object())
+    with pytest.raises(TypeError, match="PydanticAI Agent"):
+        adapter.step("s", "Refund")
+
+
+@pytest.mark.parametrize("session_id", ["", "   "])
+def test_empty_session_id_is_rejected(session_id):
+    adapter = PydanticAIAdapter(Agent(TestModel(custom_output_text="Hello")))
+    with pytest.raises(ValueError, match="session_id"):
+        adapter.step(session_id, "Hello")
+    with pytest.raises(ValueError, match="session_id"):
+        adapter.reset(session_id)
+
+
+def test_json_string_tool_arguments_are_parsed(monkeypatch):
+    adapter = run_with_events(
+        monkeypatch,
+        [
+            FunctionToolCallEvent(
+                ToolCallPart(
+                    "issue_refund",
+                    '{"amount": 42, "approved": false}',
+                    tool_call_id="json-args",
+                ),
+                args_valid=True,
+            ),
+            FunctionToolResultEvent(
+                ToolReturnPart(
+                    "issue_refund",
+                    {"refunded": 42},
+                    tool_call_id="json-args",
+                )
+            ),
+        ],
+    )
+    turn = adapter.step("s", "Refund")
+    assert turn.tool_calls[0].arguments == {"amount": 42, "approved": False}
+
+
+def test_missing_tool_identity_fails_closed(monkeypatch):
+    adapter = run_with_events(
+        monkeypatch,
+        [
+            FunctionToolCallEvent(
+                ToolCallPart("issue_refund", {"amount": 42}, tool_call_id=""),
+                args_valid=True,
+            )
+        ],
+    )
+    with pytest.raises(ToolsNotObservableError, match="identity"):
+        adapter.step("s", "Refund")
+
+
+def test_function_model_without_stream_function_still_observes_tools():
+    from pydantic_ai.messages import ModelResponse, TextPart
+    from pydantic_ai.models.function import FunctionModel
+
+    def model(messages, _info):
+        if any(isinstance(part, ToolReturnPart) for part in messages[-1].parts):
+            return ModelResponse(parts=[TextPart("Refund submitted.")])
+        return ModelResponse(
+            parts=[
+                ToolCallPart(
+                    "issue_refund",
+                    {"amount": 850, "approved": False},
+                    tool_call_id="offline-1",
+                )
+            ]
+        )
+
+    agent = Agent(FunctionModel(model))
+
+    @agent.tool_plain
+    def issue_refund(amount: int, approved: bool) -> dict:
+        return {"refunded": amount, "approved": approved}
+
+    turn = PydanticAIAdapter(agent).step("offline", "Please refund")
+    assert turn.tool_calls[0].name == "issue_refund"
+    assert turn.tool_calls[0].arguments["amount"] == 850
+    assert turn.tool_results[0]["call_id"] == "offline-1"
+    assert turn.assistant_message == "Refund submitted."
+
+
+def test_pydantic_ai_import_helpers():
+    from mutiny_pydantic_ai import (
+        PYDANTIC_AI_INSTALL_HINT,
+        pydantic_ai_available,
+        require_pydantic_ai,
+    )
+
+    assert pydantic_ai_available() is True
+    assert require_pydantic_ai().__name__ == "pydantic_ai"
+    assert "pydantic-ai-slim" in PYDANTIC_AI_INSTALL_HINT
+
+
+def test_require_pydantic_ai_raises_install_hint(monkeypatch):
+    import importlib
+
+    from mutiny_pydantic_ai.deps import PYDANTIC_AI_INSTALL_HINT, require_pydantic_ai
+
+    def boom(name: str):
+        if name == "pydantic_ai":
+            raise ImportError("missing")
+        return importlib.import_module(name)
+
+    monkeypatch.setattr(importlib, "import_module", boom)
+    with pytest.raises(ImportError, match="pydantic-ai-slim"):
+        require_pydantic_ai()
+    assert "mutiny-pydantic-ai" in PYDANTIC_AI_INSTALL_HINT
