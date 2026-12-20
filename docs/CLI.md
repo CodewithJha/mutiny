@@ -54,10 +54,13 @@ Scaffold `.mutiny/adapter.py`, `policy.yaml`, and `mutiny.yaml` in a project roo
 |---|---|---|
 | `--path PATH` | cwd | Project root |
 | `--force` | off | Overwrite existing scaffold files |
+| `--adapter NAME` | `openai-agents` | Scaffold a framework stub: `openai-agents`, `langgraph`, `crewai`, `anthropic`, `google-adk`, `llamaindex`, `pydantic-ai`, `http`. Omitting the flag keeps the current OpenAI Agents SDK scaffold. |
 
 ```bash
 mutiny init
 mutiny init --path /path/to/agent --force
+mutiny init --adapter pydantic-ai
+mutiny init --adapter langgraph --path /path/to/agent
 ```
 
 ---

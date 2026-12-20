@@ -23,9 +23,10 @@ matrix and copy-paste quick start.
 | `langgraph` | `mutiny-langgraph` | `LangGraphAdapter` | Compiled graph or `invoke` / `ainvoke` runnable | `AIMessage.tool_calls` + `ToolMessage` (or dict equivalents) | In source, unreleased | [`examples/langgraph_support_agent/`](../examples/langgraph_support_agent/) |
 | `crewai` | `mutiny-crewai` | `CrewAIAdapter` | CrewAI `Crew` or `Agent` | Wrapped tools, `ToolUsageFinishedEvent`, `step_callback` | In source, unreleased | [`examples/crewai_support_agent/`](../examples/crewai_support_agent/) |
 | `http` | `mutiny-http` | `HttpTargetAdapter` | Loopback OpenAI-compatible HTTP agent | Chat `tool_calls` or JSON tool-trace | In source, unreleased | [`examples/http_agent/`](../examples/http_agent/) |
-| `pydantic-ai` | `mutiny-pydantic-ai` | `PydanticAIAdapter` | PydanticAI `Agent` | Validated function-tool events | In source, unreleased | Package README offline snippet |
-| `anthropic` | `mutiny-anthropic` | `AnthropicTargetAdapter` | Anthropic tool-use loop or callable agent | `tool_use` / `tool_result` content blocks | In review ([#197](https://github.com/CodewithJha/mutiny/pull/197)); not on `main` yet | `examples/anthropic_support_agent/` after merge |
-| `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In review ([#203](https://github.com/CodewithJha/mutiny/pull/203)); not on `main` yet | `examples/google_adk_support_agent/` after merge |
+| `pydantic-ai` | `mutiny-pydantic-ai` | `PydanticAIAdapter` | PydanticAI `Agent` | Validated function-tool events | In source, unreleased | [`examples/pydantic_ai_agent/`](../examples/pydantic_ai_agent/) |
+| `anthropic` | `mutiny-anthropic` | `AnthropicTargetAdapter` | Anthropic tool-use loop or callable agent | `tool_use` / `tool_result` content blocks | In source, unreleased | [`examples/anthropic_support_agent/`](../examples/anthropic_support_agent/) |
+| `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In source, unreleased | [`examples/google_adk_support_agent/`](../examples/google_adk_support_agent/) |
+| `mcp` | `mutiny-mcp` | `McpTargetAdapter` | MCP tool server, session/client, or MCP-backed agent | Intercepted `call_tool` name, arguments, output, errors | In source, unreleased | [`examples/mcp_agent/`](../examples/mcp_agent/) |
 | `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
@@ -37,11 +38,12 @@ matrix and copy-paste quick start.
 | `pydantic-ai` | Required (`pydantic-ai-slim`) | Provider extras are separate | Sync agent run, `request_limit=10` |
 | `anthropic` | Optional | `pip install 'mutiny-anthropic[anthropic]'` | Callable agent, or `client.messages.create` |
 | `google-adk` | Optional | `pip install google-adk` | `runner.run`, else `run_async` |
+| `mcp` | Optional | `pip install mcp` or `pip install 'mutiny-mcp[mcp]'` | Direct JSON dispatch, or `agent=` / `dispatcher=` |
 | `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
 
 Unreleased packages are **not** on PyPI. Install them from a source checkout.
-`mutiny init` still scaffolds the OpenAI Agents stub; replace
-`.mutiny/adapter.py` with the factory for your framework.
+`mutiny init` scaffolds the OpenAI Agents stub by default. Pass
+`--adapter NAME` to write a starter factory for another framework.
 
 ---
 
@@ -208,15 +210,13 @@ def create_adapter():
 
 Only validated, executed function-tool calls become evidence. Output-schema
 tools, argument validation failures, skipped calls, and provider-side built-in
-tools do not. Details:
+tools do not. Offline sample:
+[`examples/pydantic_ai_agent/`](../examples/pydantic_ai_agent/). Details:
 [`packages/mutiny_pydantic_ai/README.md`](../packages/mutiny_pydantic_ai/README.md).
 
 ---
 
 ## `anthropic`
-
-Not on `main` until [#197](https://github.com/CodewithJha/mutiny/pull/197)
-lands. After that checkout:
 
 ```bash
 pip install -e packages/mutiny_core -e "packages/mutiny_anthropic[anthropic]"
@@ -236,15 +236,12 @@ def create_adapter():
 ```
 
 Pass `client=` instead of `agent=` to drive `messages.create` with `tools=`
-and `tool_handlers=`. Details after merge:
-`packages/mutiny_anthropic/README.md`.
+and `tool_handlers=`. Details:
+[`packages/mutiny_anthropic/README.md`](../packages/mutiny_anthropic/README.md).
 
 ---
 
 ## `google-adk`
-
-Not on `main` until [#203](https://github.com/CodewithJha/mutiny/pull/203)
-lands. After that checkout:
 
 ```bash
 pip install -e packages/mutiny_core -e packages/mutiny_google_adk
@@ -265,8 +262,40 @@ def create_adapter():
     )
 ```
 
-Partial streaming events are ignored. Details after merge:
-`packages/mutiny_google_adk/README.md`.
+Partial streaming events are ignored. Details:
+[`packages/mutiny_google_adk/README.md`](../packages/mutiny_google_adk/README.md).
+
+---
+
+## `mcp`
+
+`mutiny-mcp` is unreleased and installable from this checkout. It is not
+on PyPI.
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_mcp
+pip install mcp   # optional: pip install 'mutiny-mcp[mcp]'
+```
+
+Duck-typed clients with `list_tools()` and `call_tool(name, arguments)`
+work without the official SDK. Pass `server=`, `client=`, or `session=`.
+Pass `agent=` to drive an MCP-backed agent; the adapter records every
+intercepted tool call.
+
+```python
+from mutiny_mcp import McpTargetAdapter, MockMcpServer
+
+def create_adapter():
+    return McpTargetAdapter(
+        server=MockMcpServer(),
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Direct tool-server turns accept JSON
+`{"name": "<tool>", "arguments": {...}}`. Remote HTTP MCP URLs default to
+loopback. Details:
+[`packages/mutiny_mcp/README.md`](../packages/mutiny_mcp/README.md).
 
 ---
 
@@ -306,6 +335,7 @@ falls back to `AgentOutput.tool_calls` and chat `sources`. Details after merge:
 - PydanticAI `Agent` → `pydantic-ai`
 - Anthropic tool-use or Claude-style callable → `anthropic`
 - Google ADK runner → `google-adk`
+- MCP tool server or MCP-backed agent → `mcp`
 - LlamaIndex `FunctionAgent` or `ReActAgent` → `llamaindex`
 
 Building a new adapter? Implement `TargetAdapter` in `packages/mutiny_core`
