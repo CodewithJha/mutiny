@@ -62,6 +62,8 @@ MUTINY_SAMPLE_OFFLINE=1 uv run pytest tests/reliability -q --tb=short
 MUTINY_SAMPLE_OFFLINE=1 OPENAI_API_KEY="" FEATHERLESS_API_KEY="" uv run mutiny --help
 MUTINY_SAMPLE_OFFLINE=1 OPENAI_API_KEY="" FEATHERLESS_API_KEY="" uv run mutiny init
 MUTINY_SAMPLE_OFFLINE=1 OPENAI_API_KEY="" FEATHERLESS_API_KEY="" uv run mutiny run
+# After a finding is saved under .mutiny/tests/, replay it (unfixed sample FAILs):
+MUTINY_SAMPLE_OFFLINE=1 OPENAI_API_KEY="" FEATHERLESS_API_KEY="" uv run mutiny test
 
 # Web (CI uses Node 20; run from apps/web)
 npm ci && npm run lint && npx tsc --noEmit && npm test && npm run build

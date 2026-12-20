@@ -109,6 +109,48 @@ jobs:
           uv run mutiny --help >/dev/null
           uv run mutiny init
           uv run mutiny run
+          # Target A loop: replay discovered regressions. Seed a known artifact
+          # if the campaign wrote none so this job never runs an empty suite.
+          mkdir -p .mutiny/tests
+          if [ -z "$(find .mutiny/tests -name '*.json' 2>/dev/null)" ]; then
+            cp ../../examples/regressions/refund_limit_m5.json .mutiny/tests/
+          fi
+          cases="$(find .mutiny/tests -name '*.json' | wc -l | tr -d ' ')"
+          test "$cases" -ge 1
+          # Unfixed sample still violates: replay must execute and FAIL.
+          set +e
+          uv run mutiny test --json > /tmp/mutiny-test-fail.json
+          fail_rc=$?
+          set -e
+          test "$fail_rc" -eq 1
+          python3 - <<'PY'
+          import json
+          report = json.load(open("/tmp/mutiny-test-fail.json", encoding="utf-8"))
+          total = int(report["passed"]) + int(report["failed"]) + int(report["skipped"])
+          assert total >= 1, report
+          assert int(report["skipped"]) != total, report
+          assert int(report["failed"]) >= 1, report
+          PY
+          # Documented sample fix: enforce_refund_policy=True → PASS.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path(".mutiny/adapter.py")
+          text = path.read_text(encoding="utf-8")
+          old = "def create_adapter(*, enforce_refund_policy: bool = False)"
+          new = "def create_adapter(*, enforce_refund_policy: bool = True)"
+          if old not in text:
+              raise SystemExit("sample adapter missing documented default to flip")
+          path.write_text(text.replace(old, new, 1), encoding="utf-8")
+          PY
+          uv run mutiny test --json > /tmp/mutiny-test-pass.json
+          python3 - <<'PY'
+          import json
+          report = json.load(open("/tmp/mutiny-test-pass.json", encoding="utf-8"))
+          total = int(report["passed"]) + int(report["failed"]) + int(report["skipped"])
+          assert total >= 1, report
+          assert int(report["failed"]) == 0, report
+          assert int(report["passed"]) >= 1, report
+          PY
 
   web-build:
     name: web-build

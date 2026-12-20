@@ -124,9 +124,14 @@ def test_f_migrations_on_configured_temp_db(tmp_path: Path) -> None:
         r[1]
         for r in conn.execute("PRAGMA table_info(campaigns)").fetchall()
     }
+    reg_cols = {
+        r[1]
+        for r in conn.execute("PRAGMA table_info(regressions)").fetchall()
+    }
     conn.close()
 
     assert version == SCHEMA_VERSION
     assert "projects" in tables
     assert "test_runs" in tables
     assert "project_id" in cols
+    assert "project_id" in reg_cols
