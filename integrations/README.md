@@ -29,6 +29,8 @@ jobs:
       working-directory: "."
       python-version: "3.12"
       json: true
+      sarif: mutiny.sarif
+      junit: mutiny.xml
 ```
 
 The step preserves and exits with `mutiny test`'s exit code, so any `FAIL`
@@ -51,9 +53,15 @@ The step preserves and exits with `mutiny test`'s exit code, so any `FAIL`
 | `json` | boolean | `true` | Pass `--json` to print structured output |
 | `allow-skip` | boolean | `false` | Pass `--allow-skip` (exit `0` if passing cases exist and some skip) |
 | `write-report` | boolean | `true` | Write `.mutiny/test-report.json` (`false` passes `--no-report`) |
+| `sarif` | string | `""` | Write SARIF 2.1.0 to this path (`--sarif`); empty skips export |
+| `junit` | string | `""` | Write JUnit XML to this path (`--junit`); empty skips export |
 
-Outputs: `exit-code` and `report-path` (relative to `working-directory`, empty
-when `write-report` is `false`).
+Outputs: `exit-code`, `report-path` (relative to `working-directory`, empty
+when `write-report` is `false`), `sarif-path`, and `junit-path` (empty when the
+matching input is unset). Upload the SARIF file with
+`github/codeql-action/upload-sarif` if you want GitHub Code Scanning alerts.
+
+
 
 ### Execution boundaries & package notes
 
@@ -84,6 +92,7 @@ To smoke-test the CLI flags end to end in a project with saved regressions:
 
 ```bash
 mutiny test --json
+mutiny test --sarif mutiny.sarif --junit mutiny.xml
 ```
 
 ---
