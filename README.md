@@ -342,6 +342,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | LangGraph | Wanted — [roadmap](./docs/ROADMAP.md) / good first epic |
 | CrewAI | Wanted |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
+| Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | Wanted |
 

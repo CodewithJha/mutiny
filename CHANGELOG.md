@@ -32,6 +32,8 @@ source checkout for these changes until maintainers publish another release.
   paths resolve to `None` (#22).
 - `mutiny-pydantic-ai` source package: a local PydanticAI `TargetAdapter` with
   fail-closed tool observation (#45, PR #139). Not yet published to PyPI.
+- `mutiny-anthropic` source package: an Anthropic tool-use `TargetAdapter` with
+  offline mocked traces (#186). Not yet published to PyPI.
 - `mutiny run` prints each finding (rule, evidence, offending tool call with
   credentials redacted, and the attacker turns), including findings that do not
   reproduce on re-run and are therefore not saved as regressions.

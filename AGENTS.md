@@ -11,6 +11,8 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `packages/mutiny_core/` | `mutiny-core` | Policy oracle, genome, mutate, campaign, fitness, minimize, regress, redact. **No framework SDK imports.** |
 | `packages/mutiny_openai_agents/` | `mutiny-openai-agents` | Shipped Adapter #1 (OpenAI Agents SDK) on `TargetAdapter` |
 | `packages/mutiny_pydantic_ai/` | `mutiny-pydantic-ai` | Unreleased adapter in source (not on PyPI yet) |
+| `packages/mutiny_anthropic/` | `mutiny-anthropic` | Unreleased Anthropic tool-use adapter (not on PyPI yet) |
+| `examples/anthropic_support_agent/` | Sample project | Offline scripted Anthropic agent; no `ANTHROPIC_API_KEY` |
 | `packages/mutiny_cli/` | `mutiny-ai` (import: `mutiny_cli`) | Console script `mutiny` (`init`, `run`, `test`, `db`) |
 | `apps/api/` | `mutiny-api` (unreleased) | Hosted FastAPI + SQLite control plane (`python -m mutiny_api`) |
 | `apps/demo_agent/` | `demo-agent` | Mock-tool demo support agent for local Hosted demo |
