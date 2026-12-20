@@ -354,6 +354,8 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 
+Install and usage for every TargetAdapter: [`docs/ADAPTERS.md`](./docs/ADAPTERS.md).
+
 Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port and open an issue so we can align on the interface. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ---
