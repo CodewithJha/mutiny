@@ -14,6 +14,7 @@ PACKAGES = {
     "mutiny-core": REPO / "packages" / "mutiny_core",
     "mutiny-openai-agents": REPO / "packages" / "mutiny_openai_agents",
     "mutiny-pydantic-ai": REPO / "packages" / "mutiny_pydantic_ai",
+    "mutiny-langgraph": REPO / "packages" / "mutiny_langgraph",
     "mutiny-ai": REPO / "packages" / "mutiny_cli",
 }
 _VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
@@ -73,6 +74,7 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         ("core", PACKAGES["mutiny-core"]),
         ("openai", PACKAGES["mutiny-openai-agents"]),
         ("pydantic-ai", PACKAGES["mutiny-pydantic-ai"]),
+        ("langgraph", PACKAGES["mutiny-langgraph"]),
         ("cli", PACKAGES["mutiny-ai"]),
     ):
         target = out / name
@@ -87,6 +89,7 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
     openai_whl = next((out / "openai").glob("mutiny_openai_agents-*-py3-none-any.whl"))
     cli_whl = next((out / "cli").glob("mutiny_ai-*-py3-none-any.whl"))
     pydantic_whl = next((out / "pydantic-ai").glob("mutiny_pydantic_ai-*-py3-none-any.whl"))
+    langgraph_whl = next((out / "langgraph").glob("mutiny_langgraph-*-py3-none-any.whl"))
 
     with zipfile.ZipFile(pydantic_whl) as z:
         names = set(z.namelist())
@@ -95,6 +98,16 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         metadata = z.read(metadata_path).decode("utf-8")
         assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
         assert "Requires-Dist: pydantic-ai-slim" in metadata
+        assert not any(n.startswith("mutiny_api/") for n in names)
+
+    with zipfile.ZipFile(langgraph_whl) as z:
+        names = set(z.namelist())
+        assert "mutiny_langgraph/adapter.py" in names
+        assert "mutiny_langgraph/extract.py" in names
+        metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
+        metadata = z.read(metadata_path).decode("utf-8")
+        assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
+        assert "Provides-Extra: langgraph" in metadata
         assert not any(n.startswith("mutiny_api/") for n in names)
 
     with zipfile.ZipFile(core_whl) as z:

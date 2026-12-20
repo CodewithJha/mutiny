@@ -339,7 +339,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | Adapter | Status |
 |---|---|
 | **OpenAI Agents SDK** | Shipped (Adapter #1) |
-| LangGraph | Wanted — [roadmap](./docs/ROADMAP.md) / good first epic |
+| LangGraph | In source, unreleased — [`packages/mutiny_langgraph`](./packages/mutiny_langgraph/README.md) (not on PyPI yet) |
 | CrewAI | Wanted |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
