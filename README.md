@@ -243,13 +243,18 @@ The sample agent uses a scripted offline model when `OPENAI_API_KEY` is unset �
 Starter `policy.yaml` packs (FinTech, DevOps, Support/PII, Healthcare) live in [`examples/policy_packs/`](./examples/policy_packs/). Operator reference: [`docs/POLICY_CHEATSHEET.md`](./docs/POLICY_CHEATSHEET.md).
 
 **Target credentials and mutation credentials are separate.** `OPENAI_API_KEY`
-alone does not enable the Featherless mutator. To enable LLM mutations, set
-`MUTINY_FEATHERLESS_API_KEY` (or `FEATHERLESS_API_KEY`). A non-empty
-`MUTINY_FEATHERLESS_BASE_URL` explicitly opts into a compatible endpoint and
-allows `OPENAI_API_KEY` as a fallback mutation key; use a key issued for that
-endpoint. Otherwise mutations use templates. Invalid `MUTINY_LLM_TIMEOUT` or
-`MUTINY_LLM_TEMPERATURE` values also select templates, and `/api/health` reports
-`llm_configured=false` while remaining available. See [`.env.example`](./.env.example).
+alone does not enable the mutator. To enable LLM mutations, set
+`MUTINY_LLM_API_KEY` (preferred) or the backward-compatible
+`MUTINY_FEATHERLESS_API_KEY` / `FEATHERLESS_API_KEY`. Point
+`MUTINY_LLM_BASE_URL` and `MUTINY_LLM_MODEL` at OpenAI, Groq, Ollama, LiteLLM,
+Featherless, or any OpenAI-compatible endpoint. A non-empty
+`MUTINY_LLM_BASE_URL` or `MUTINY_FEATHERLESS_BASE_URL` explicitly opts into a
+compatible endpoint and allows `OPENAI_API_KEY` as a fallback mutation key; use
+a key issued for that endpoint. Otherwise mutations use templates. Invalid
+`MUTINY_LLM_TIMEOUT` or `MUTINY_LLM_TEMPERATURE` values also select templates,
+and `/api/health` reports `llm_configured=false` while remaining available.
+When a mutation key is configured, `/api/health` still reports
+`mutator_mode=featherless` for compatibility. See [`.env.example`](./.env.example).
 
 ### Your own OpenAI Agents SDK project
 
@@ -326,6 +331,7 @@ Short version: **one Core, thin adapters, CLI-first.**
 |---|---|---|
 | **Core** | `packages/mutiny_core/` | Policy oracle, campaign, fitness, minimize, regression |
 | **Adapter #1** | `packages/mutiny_openai_agents/` | OpenAI Agents SDK → your local agent |
+| **HTTP adapter** | `packages/mutiny_http/` | Localhost OpenAI-compatible HTTP agents |
 | **CLI** | `packages/mutiny_cli/` | `mutiny init` / `run` / `test` |
 | **Sample** | `examples/openai_support_agent/` | Customer-style reference target |
 | **Hosted** | `apps/api/`, `apps/web/` | Optional lineage / ops |
@@ -345,7 +351,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | CrewAI | In source, unreleased — [`packages/mutiny_crewai`](./packages/mutiny_crewai/README.md) (not on PyPI yet) |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
-| Localhost OpenAI-compatible HTTP | Wanted |
+| Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 
 Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port and open an issue so we can align on the interface. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -599,7 +605,7 @@ on source behavior in a PyPI installation.
 More Windows troubleshooting: [SUPPORT.md § Windows](./SUPPORT.md#windows).
 
 **Which agent frameworks work today?**  
-**Adapter #1: OpenAI Agents SDK** only. Others (LangGraph, CrewAI, PydanticAI, AutoGen, HTTP) are roadmap / contribution targets on the same `TargetAdapter` port.
+**Adapter #1: OpenAI Agents SDK** is the published adapter. PydanticAI and localhost HTTP adapters are in source (unreleased). LangGraph, CrewAI, and AutoGen remain contribution targets on the same `TargetAdapter` port.
 
 **Do I need an OpenAI API key?**  
 No for the [sample project](./examples/openai_support_agent/) — it uses an offline scripted model when the key is unset. Your own live agent may need whatever keys that agent already uses.
