@@ -314,9 +314,18 @@ def _run_local(
             if hasattr(adapter, "_get_agent"):
                 adapter._get_agent()
         except Exception as exc:  # noqa: BLE001
+            if isinstance(exc, FileNotFoundError) and not (
+                root / ".mutiny" / "adapter.py"
+            ).exists():
+                hint = "run `mutiny init` to scaffold .mutiny/adapter.py"
+            else:
+                hint = (
+                    "edit AGENT_REF ('module:attr') in .mutiny/adapter.py "
+                    "or re-run `mutiny init`"
+                )
             print(
                 f"error: could not load adapter from .mutiny/adapter.py — {exc}\n"
-                "  hint: run `mutiny init` or ensure create_adapter() imports cleanly",
+                f"  hint: {hint}",
                 file=sys.stderr,
             )
             return LocalRunOutcome(exit_code=2, campaign_id=cid)
