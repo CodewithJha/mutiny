@@ -24,6 +24,8 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny test --sarif PATH` and `--junit PATH` write SARIF 2.1.0 and JUnit XML
+  reports for CI annotations and GitHub Code Scanning (#188).
 - `mutiny --version` / `-V` from installed metadata (#26, PR #52).
 - String `contains`, `startswith`, and `endswith` policy constraints (#23, PR #51).
 - Clear PASS/FAIL/SKIPPED replay summary (#39, PR #53).
