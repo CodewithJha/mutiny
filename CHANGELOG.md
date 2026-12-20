@@ -44,6 +44,8 @@ source checkout for these changes until maintainers publish another release.
 - `mutiny-langgraph` source package: a local LangGraph `TargetAdapter` that
   observes tool calls from compiled-graph message state (#29). Not yet
   published to PyPI.
+- `mutiny-anthropic` source package: an Anthropic tool-use `TargetAdapter` with
+  offline mocked traces (#186). Not yet published to PyPI.
 - `mutiny-google-adk` source package: a local Google ADK `TargetAdapter` that
   observes tool calls from runner events, function calls, and function
   responses (#185). Not yet published to PyPI.
