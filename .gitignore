@@ -51,6 +51,10 @@ examples/google_adk_support_agent/.mutiny/*
 examples/mcp_agent/.mutiny/*
 !examples/mcp_agent/.mutiny/__init__.py
 !examples/mcp_agent/.mutiny/adapter.py
+!examples/pydantic_ai_agent/.mutiny/
+examples/pydantic_ai_agent/.mutiny/*
+!examples/pydantic_ai_agent/.mutiny/__init__.py
+!examples/pydantic_ai_agent/.mutiny/adapter.py
 
 
 .vscode/

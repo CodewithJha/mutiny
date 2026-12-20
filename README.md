@@ -350,7 +350,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | LangGraph | In source, unreleased — [`packages/mutiny_langgraph`](./packages/mutiny_langgraph/README.md) (not on PyPI yet) |
 | CrewAI | In source, unreleased — [`packages/mutiny_crewai`](./packages/mutiny_crewai/README.md) (not on PyPI yet) |
 | Google ADK | In source, unreleased — [`packages/mutiny_google_adk`](./packages/mutiny_google_adk/README.md) (not on PyPI yet) |
-| PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
+| PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) and [`examples/pydantic_ai_agent`](./examples/pydantic_ai_agent/) (not on PyPI yet) |
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
@@ -366,7 +366,7 @@ Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port 
 
 | Command | What it does |
 |---|---|
-| `mutiny init [--path] [--force]` | Scaffold `.mutiny/adapter.py` + `policy.yaml` + `mutiny.yaml` |
+| `mutiny init [--path] [--force] [--adapter NAME]` | Scaffold `.mutiny/adapter.py` + `policy.yaml` + `mutiny.yaml` (`--adapter` selects the framework stub; default remains OpenAI Agents SDK) |
 | `mutiny run [--path] [--hosted] [--hosted-url] [--no-hosted] [--attestation]` | Local campaign by default; Hosted only with `--hosted` / `--hosted-url` |
 | `mutiny test [id] [--path] [--failed] [--json] [--no-report] [--sarif PATH] [--junit PATH]` | Replay `.mutiny/tests/` (PASS / FAIL / SKIPPED); optional single id; SARIF / JUnit export for CI |
 | `mutiny db backup --out … [--db] [--overwrite]` | Consistent Hosted SQLite backup (operator; WAL-aware; needs Hosted `mutiny-api` / workspace — not required for Local CLI) |

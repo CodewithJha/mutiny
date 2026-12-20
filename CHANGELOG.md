@@ -24,6 +24,12 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny init --adapter NAME` scaffolds a ready-to-run `mutiny.yaml`,
+  `policy.yaml`, and starter adapter stub for `openai-agents`, `langgraph`,
+  `crewai`, `anthropic`, `google-adk`, `llamaindex`, `pydantic-ai`, or `http`.
+  Omitting `--adapter` keeps the existing OpenAI Agents SDK scaffold.
+- Offline PydanticAI sample at `examples/pydantic_ai_agent/` with scripted
+  `FunctionModel` tool calls and no provider credentials.
 - `mutiny test --sarif PATH` and `--junit PATH` write SARIF 2.1.0 and JUnit XML
   reports for CI annotations and GitHub Code Scanning (#188).
 - `mutiny --version` / `-V` from installed metadata (#26, PR #52).
