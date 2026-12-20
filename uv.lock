@@ -17,6 +17,7 @@ members = [
     "mutiny-ai",
     "mutiny-api",
     "mutiny-core",
+    "mutiny-http",
     "mutiny-openai-agents",
     "mutiny-pydantic-ai",
 ]
@@ -27,6 +28,7 @@ dev = [
     { name = "mutiny-ai", editable = "packages/mutiny_cli" },
     { name = "mutiny-api", editable = "apps/api" },
     { name = "mutiny-core", editable = "packages/mutiny_core" },
+    { name = "mutiny-http", editable = "packages/mutiny_http" },
     { name = "mutiny-openai-agents", editable = "packages/mutiny_openai_agents" },
     { name = "mutiny-pydantic-ai", editable = "packages/mutiny_pydantic_ai" },
     { name = "pytest", specifier = ">=8.0" },
@@ -748,6 +750,21 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
 ]
 provides-extras = ["dev", "llm"]
+
+[[package]]
+name = "mutiny-http"
+version = "0.2.0"
+source = { editable = "packages/mutiny_http" }
+dependencies = [
+    { name = "httpx" },
+    { name = "mutiny-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "mutiny-core", editable = "packages/mutiny_core" },
+]
 
 [[package]]
 name = "mutiny-openai-agents"

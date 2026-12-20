@@ -26,7 +26,7 @@ from mutiny_core import (
     load_project_policy,
     minimize_genome,
     save_regression,
-    try_featherless_from_env,
+    try_openai_compatible_from_env,
 )
 from mutiny_core.campaign.engine import CampaignResult, ScoredCandidate
 from mutiny_core.redact import redact_secrets
@@ -347,7 +347,7 @@ def _run_local(
     if campaign_id is None:
         print("→ Local campaign (Core + .mutiny/adapter.py)")
 
-    llm = try_featherless_from_env()
+    llm = try_openai_compatible_from_env()
     mutator = "featherless" if llm else "template"
     print(f"  mutator: {mutator}")
 

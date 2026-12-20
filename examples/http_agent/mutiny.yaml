@@ -1,0 +1,7 @@
+# Local CLI loads .mutiny/adapter.py. Start server.py before mutiny run.
+population_size: 4
+max_generations: 2
+elite_count: 1
+max_turns: 2
+stop_on_first_violation: true
+rng_seed: 5

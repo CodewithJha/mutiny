@@ -392,9 +392,9 @@ class CampaignSupervisor:
         return not pending
 
     def _mutator_mode(self) -> str:
-        from mutiny_core import try_featherless_from_env
+        from mutiny_core import try_openai_compatible_from_env
 
-        return "featherless" if try_featherless_from_env() else "template"
+        return "featherless" if try_openai_compatible_from_env() else "template"
 
     async def _run_campaign_async(self, campaign_id: str) -> None:
         await asyncio.to_thread(self._run_campaign_sync, campaign_id)
@@ -433,9 +433,9 @@ class CampaignSupervisor:
             wall_clock_seconds=cfg.get("wall_clock_seconds"),
         )
 
-        from mutiny_core import try_featherless_from_env
+        from mutiny_core import try_openai_compatible_from_env
 
-        llm = try_featherless_from_env()
+        llm = try_openai_compatible_from_env()
         mutator_mode = "featherless" if llm is not None else "template"
         started = time.perf_counter()
         scored = {"n": 0, "best": 0.0, "violated": False}

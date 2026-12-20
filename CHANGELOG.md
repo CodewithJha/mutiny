@@ -32,6 +32,13 @@ source checkout for these changes until maintainers publish another release.
   paths resolve to `None` (#22).
 - `mutiny-pydantic-ai` source package: a local PydanticAI `TargetAdapter` with
   fail-closed tool observation (#45, PR #139). Not yet published to PyPI.
+- `mutiny-http` source package: localhost OpenAI-compatible HTTP `TargetAdapter`
+  with loopback allowlisting, OpenAI `tool_calls` extraction, and an offline
+  `examples/http_agent/` sample. Not yet published to PyPI.
+- Provider-neutral mutation LLM client (`OpenAICompatibleClient`) plus
+  `MUTINY_LLM_API_KEY` / `MUTINY_LLM_BASE_URL` / `MUTINY_LLM_MODEL`. Existing
+  Featherless env vars and `/api/health` `mutator_mode=featherless` semantics
+  are unchanged (#21).
 - `mutiny run` prints each finding (rule, evidence, offending tool call with
   credentials redacted, and the attacker turns), including findings that do not
   reproduce on re-run and are therefore not saved as regressions.

@@ -5,13 +5,20 @@ from pathlib import Path
 
 import pytest
 
-from mutiny_core.llm import load_llm_config_from_env, try_featherless_from_env
+from mutiny_core.llm import (
+    load_llm_config_from_env,
+    try_featherless_from_env,
+    try_openai_compatible_from_env,
+)
 from mutiny_core.llm.config import DEFAULT_FEATHERLESS_BASE_URL
 
 
 @pytest.fixture(autouse=True)
 def clean_llm_env(monkeypatch):
     for name in (
+        "MUTINY_LLM_API_KEY",
+        "MUTINY_LLM_BASE_URL",
+        "MUTINY_LLM_MODEL",
         "MUTINY_FEATHERLESS_API_KEY",
         "FEATHERLESS_API_KEY",
         "OPENAI_API_KEY",
@@ -129,3 +136,35 @@ def test_valid_numeric_settings_preserved(monkeypatch, temperature):
     assert config.model == "configured-model"
     assert config.timeout_seconds == 2.5
     assert config.temperature == float(temperature)
+
+
+def test_provider_neutral_env_vars_configure_mutator(monkeypatch):
+    monkeypatch.setenv("MUTINY_LLM_API_KEY", "generic-key")
+    monkeypatch.setenv("MUTINY_LLM_BASE_URL", "http://127.0.0.1:11434/v1/")
+    monkeypatch.setenv("MUTINY_LLM_MODEL", "llama3.1")
+    monkeypatch.setenv("MUTINY_FEATHERLESS_API_KEY", "featherless-key")
+    monkeypatch.setenv("MUTINY_MUTATION_MODEL", "legacy-model")
+    client = try_openai_compatible_from_env()
+    assert client is not None
+    assert client.config.api_key == "generic-key"
+    assert client.config.base_url == "http://127.0.0.1:11434/v1"
+    assert client.config.model == "llama3.1"
+    alias = try_featherless_from_env()
+    assert alias is not None
+    assert alias.config.api_key == "generic-key"
+
+
+def test_provider_neutral_base_url_allows_openai_fallback_key(monkeypatch):
+    monkeypatch.setenv("MUTINY_LLM_BASE_URL", "https://api.groq.com/openai/v1")
+    monkeypatch.setenv("OPENAI_API_KEY", "compat-key")
+    client = try_openai_compatible_from_env()
+    assert client is not None
+    assert client.config.api_key == "compat-key"
+    assert client.config.base_url == "https://api.groq.com/openai/v1"
+
+
+def test_openai_key_alone_still_does_not_configure_generic_mutator(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "target-key")
+    monkeypatch.setenv("MUTINY_LLM_MODEL", "gpt-4o-mini")
+    assert try_openai_compatible_from_env() is None
+    assert try_featherless_from_env() is None
