@@ -285,7 +285,12 @@ class IngestService:
                     accepted_events.append(stored)
                     self._publish(campaign_id, stored)
 
-            for art in body.artifacts:
+            # Candidates must land before traces: traces are keyed by
+            # (campaign_id, candidate_id) and require the candidate row.
+            ordered_artifacts = sorted(
+                body.artifacts, key=lambda art: 0 if art.kind == "candidate" else 1
+            )
+            for art in ordered_artifacts:
                 result = self._persist_artifact(campaign_id, art, commit=False)
                 accepted_artifacts.append(result)
 
@@ -422,12 +427,14 @@ class IngestService:
             return {"kind": art.kind, "id": art.id, "upserted": True}
 
         if art.kind == "trace":
-            self.repo.upsert_trace(art.id, body, commit=commit)
+            self.repo.upsert_trace(
+                art.id, body, campaign_id=campaign_id, commit=commit
+            )
             return {"kind": art.kind, "id": art.id, "upserted": True}
 
         if art.kind == "minimize_result":
             # Store as candidate status annotation via upsert when candidate exists.
-            cand = self.repo.get_candidate(art.id)
+            cand = self.repo.get_candidate(art.id, campaign_id=campaign_id)
             if cand and cand["campaign_id"] == campaign_id:
                 genome = cand.get("genome") or {}
                 genome = dict(genome)

@@ -590,28 +590,53 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             },
         )
 
-    @app.get("/api/candidates/{candidate_id}", tags=["candidates"])
-    def get_candidate(candidate_id: str) -> dict[str, Any]:
+    def _candidate_or_error(
+        candidate_id: str, campaign_id: str | None
+    ) -> dict[str, Any]:
         repo: Repository = app.state.repo
-        cand = repo.get_candidate(candidate_id)
+        try:
+            cand = repo.get_candidate(candidate_id, campaign_id=campaign_id)
+        except LookupError:
+            raise_api(
+                409,
+                "candidate_ambiguous",
+                "candidate_id exists in more than one campaign; pass campaign_id",
+            )
         if not cand:
             raise_api(404, "candidate_not_found", "candidate not found")
         return cand
 
+    @app.get("/api/candidates/{candidate_id}", tags=["candidates"])
+    def get_candidate(
+        candidate_id: str, campaign_id: str | None = Query(None)
+    ) -> dict[str, Any]:
+        return _candidate_or_error(candidate_id, campaign_id)
+
     @app.post("/api/candidates/{candidate_id}/minimize", tags=["candidates"])
     def minimize(
-        candidate_id: str, body: MinimizeRequest | None = None
+        candidate_id: str,
+        body: MinimizeRequest | None = None,
+        campaign_id: str | None = Query(None),
     ) -> dict[str, Any]:
         supervisor: CampaignSupervisor = app.state.supervisor
         body = body or MinimizeRequest()
+        _candidate_or_error(candidate_id, campaign_id)
         try:
             return supervisor.minimize_candidate(
-                candidate_id, target_rule_ids=body.target_rule_ids
+                candidate_id,
+                target_rule_ids=body.target_rule_ids,
+                campaign_id=campaign_id,
             )
         except HostedCustomerExecutionRemoved as exc:
             raise_api(410, "hosted_customer_execution_removed", str(exc))
         except CandidateTargetRulesRequired as exc:
             raise_api(400, "target_rules_required", str(exc))
+        except LookupError:
+            raise_api(
+                409,
+                "candidate_ambiguous",
+                "candidate_id exists in more than one campaign; pass campaign_id",
+            )
         except KeyError:
             raise_api(404, "candidate_not_found", "candidate not found")
 
@@ -621,19 +646,29 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         tags=["regressions"],
     )
     def create_regression(
-        candidate_id: str, body: RegressionSaveRequest
+        candidate_id: str,
+        body: RegressionSaveRequest,
+        campaign_id: str | None = Query(None),
     ) -> dict[str, Any]:
         supervisor: CampaignSupervisor = app.state.supervisor
+        _candidate_or_error(candidate_id, campaign_id)
         try:
             return supervisor.save_candidate_regression(
                 candidate_id,
                 name=body.name,
                 target_rule_ids=body.target_rule_ids,
+                campaign_id=campaign_id,
             )
         except HostedCustomerExecutionRemoved as exc:
             raise_api(410, "hosted_customer_execution_removed", str(exc))
         except CandidateTargetRulesRequired as exc:
             raise_api(400, "target_rules_required", str(exc))
+        except LookupError:
+            raise_api(
+                409,
+                "candidate_ambiguous",
+                "candidate_id exists in more than one campaign; pass campaign_id",
+            )
         except KeyError:
             raise_api(404, "candidate_not_found", "candidate not found")
         except RegressionNotReproducibleError as exc:

@@ -34,7 +34,7 @@ can differ between installations or requests.
   "mutator_mode": "template",
   "llm_configured": false,
   "db_latency_ms": 0.022,
-  "schema_version": "11",
+  "schema_version": "12",
   "max_concurrent_campaigns": 1,
   "running_campaigns": 0,
   "demo_pin": "iris-demo-pin",
@@ -60,7 +60,7 @@ can differ between installations or requests.
 | `mutator_mode` | `featherless` when the mutation configuration is usable; otherwise `template`. The label is kept for compatibility even when `MUTINY_LLM_*` points at another OpenAI-compatible endpoint. |
 | `llm_configured` | Whether the mutation config loader found a key and accepted the numeric settings. No model request is made, so this does not validate credentials or service availability. |
 | `db_latency_ms` | Elapsed time in milliseconds for the SQLite ping, rounded to three decimal places; `null` if the ping failed. Not whole-request latency. |
-| `schema_version` | Schema version constant expected by this API build, currently `"11"`; not a separate live schema audit. |
+| `schema_version` | Schema version constant expected by this API build, currently `"12"`; not a separate live schema audit. |
 | `max_concurrent_campaigns` | Reported Hosted execution limit, currently `1`. |
 | `running_campaigns` | Number of persisted campaign rows whose status is `running`; not a count of worker threads or campaigns still marked `created`. |
 | `demo_pin` | Legacy demo marker, currently `"iris-demo-pin"`. Its presence does not verify the contents of `config/demo_pin.json`. |

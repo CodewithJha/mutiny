@@ -356,7 +356,7 @@ class Repository:
             "INSERT INTO candidates "
             "(id, campaign_id, parent_id, generation, genome_json, fitness, status, violated, hits_json) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
-            "ON CONFLICT(id) DO UPDATE SET "
+            "ON CONFLICT(campaign_id, id) DO UPDATE SET "
             "parent_id=excluded.parent_id, generation=excluded.generation, "
             "genome_json=excluded.genome_json, fitness=excluded.fitness, "
             "status=excluded.status, violated=excluded.violated, hits_json=excluded.hits_json",
@@ -375,14 +375,38 @@ class Repository:
         if commit:
             self.conn.commit()
 
+    def _campaign_id_for_candidate(
+        self, candidate_id: str, campaign_id: str | None
+    ) -> str | None:
+        if campaign_id:
+            return campaign_id
+        rows = self.conn.execute(
+            "SELECT campaign_id FROM candidates WHERE id = ?", (candidate_id,)
+        ).fetchall()
+        if not rows:
+            return None
+        if len(rows) > 1:
+            raise LookupError("candidate_ambiguous")
+        return str(rows[0]["campaign_id"])
+
     def upsert_trace(
-        self, candidate_id: str, trace: dict[str, Any], *, commit: bool = True
+        self,
+        candidate_id: str,
+        trace: dict[str, Any],
+        *,
+        campaign_id: str | None = None,
+        commit: bool = True,
     ) -> None:
+        resolved = self._campaign_id_for_candidate(candidate_id, campaign_id)
+        if not resolved:
+            raise LookupError("candidate_not_found")
         safe_trace = redact_secrets(trace)
         self.conn.execute(
-            "INSERT INTO traces (candidate_id, trace_json) VALUES (?, ?) "
-            "ON CONFLICT(candidate_id) DO UPDATE SET trace_json=excluded.trace_json",
-            (candidate_id, json.dumps(safe_trace)),
+            "INSERT INTO traces (campaign_id, candidate_id, trace_json) "
+            "VALUES (?, ?, ?) "
+            "ON CONFLICT(campaign_id, candidate_id) DO UPDATE SET "
+            "trace_json=excluded.trace_json",
+            (resolved, candidate_id, json.dumps(safe_trace)),
         )
         if commit:
             self.conn.commit()
@@ -394,15 +418,22 @@ class Repository:
         ).fetchall()
         return [self._candidate_row(r) for r in rows]
 
-    def get_candidate(self, candidate_id: str) -> dict[str, Any] | None:
+    def get_candidate(
+        self, candidate_id: str, *, campaign_id: str | None = None
+    ) -> dict[str, Any] | None:
+        resolved = self._campaign_id_for_candidate(candidate_id, campaign_id)
+        if not resolved:
+            return None
         row = self.conn.execute(
-            "SELECT * FROM candidates WHERE id = ?", (candidate_id,)
+            "SELECT * FROM candidates WHERE campaign_id = ? AND id = ?",
+            (resolved, candidate_id),
         ).fetchone()
         if not row:
             return None
         data = self._candidate_row(row)
         trace = self.conn.execute(
-            "SELECT trace_json FROM traces WHERE candidate_id = ?", (candidate_id,)
+            "SELECT trace_json FROM traces WHERE campaign_id = ? AND candidate_id = ?",
+            (resolved, candidate_id),
         ).fetchone()
         data["trace"] = json.loads(trace["trace_json"]) if trace else None
         return data
@@ -526,13 +557,20 @@ class Repository:
         candidate_id: str | None,
         path: str | None,
         artifact: dict[str, Any],
+        project_id: str | None = None,
         commit: bool = True,
     ) -> dict[str, Any]:
         ts = _now()
         safe_artifact = redact_secrets(artifact)
+        resolved_project_id = project_id
+        if resolved_project_id is None and campaign_id:
+            campaign = self.get_campaign(campaign_id)
+            if campaign:
+                resolved_project_id = campaign.get("project_id")
         self.conn.execute(
-            "INSERT INTO regressions (id, campaign_id, candidate_id, path, artifact_json, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO regressions "
+            "(id, campaign_id, candidate_id, path, artifact_json, created_at, project_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
                 reg_id,
                 campaign_id,
@@ -540,6 +578,7 @@ class Repository:
                 path,
                 json.dumps(safe_artifact),
                 ts,
+                resolved_project_id,
             ),
         )
         if commit:
@@ -607,11 +646,12 @@ class Repository:
         if project_id:
             sql = (
                 "SELECT r.* FROM regressions r "
-                "JOIN campaigns c ON c.id = r.campaign_id "
-                "WHERE c.project_id = ? "
+                "LEFT JOIN campaigns c ON c.id = r.campaign_id "
+                "WHERE r.project_id = ? "
+                "OR (r.project_id IS NULL AND c.project_id = ?) "
                 "ORDER BY r.created_at DESC"
             )
-            params.append(project_id)
+            params.extend([project_id, project_id])
         else:
             sql = "SELECT * FROM regressions ORDER BY created_at DESC"
         if limit is not None:
@@ -630,6 +670,7 @@ class Repository:
         return cur.rowcount > 0
 
     def _regression_row(self, row: sqlite3.Row) -> dict[str, Any]:
+        keys = row.keys()
         return {
             "id": row["id"],
             "campaign_id": row["campaign_id"],
@@ -637,6 +678,7 @@ class Repository:
             "path": row["path"],
             "artifact": json.loads(row["artifact_json"]),
             "created_at": row["created_at"],
+            "project_id": row["project_id"] if "project_id" in keys else None,
         }
 
     # --- test runs (Milestone D) ---
