@@ -47,6 +47,10 @@ examples/crewai_support_agent/.mutiny/*
 examples/llamaindex_agent/.mutiny/*
 !examples/llamaindex_agent/.mutiny/__init__.py
 !examples/llamaindex_agent/.mutiny/adapter.py
+!examples/google_adk_support_agent/.mutiny/
+examples/google_adk_support_agent/.mutiny/*
+!examples/google_adk_support_agent/.mutiny/__init__.py
+!examples/google_adk_support_agent/.mutiny/adapter.py
 
 
 .vscode/

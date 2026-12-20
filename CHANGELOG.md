@@ -49,6 +49,9 @@ source checkout for these changes until maintainers publish another release.
   yet published to PyPI.
 - `mutiny-anthropic` source package: an Anthropic tool-use `TargetAdapter` with
   offline mocked traces (#186). Not yet published to PyPI.
+- `mutiny-google-adk` source package: a local Google ADK `TargetAdapter` that
+  observes tool calls from runner events, function calls, and function
+  responses (#185). Not yet published to PyPI.
 - `mutiny run` prints each finding (rule, evidence, offending tool call with
   credentials redacted, and the attacker turns), including findings that do not
   reproduce on re-run and are therefore not saved as regressions.

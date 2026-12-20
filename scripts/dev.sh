@@ -6,6 +6,15 @@ cd "$ROOT"
 
 mkdir -p data
 
+if [[ ! -d "$ROOT/apps/web/node_modules" ]]; then
+  cat >&2 <<'EOF'
+error: apps/web/node_modules is missing (Hosted UI dependencies are not installed).
+  hint: cd apps/web && npm install
+  docs: docs/COLD_START.md
+EOF
+  exit 1
+fi
+
 export PYTHONPATH="${ROOT}/apps/api/src:${ROOT}/apps/demo_agent/src:${ROOT}/packages/mutiny_core/src${PYTHONPATH:+:$PYTHONPATH}"
 
 cleanup() {
@@ -29,9 +38,6 @@ curl -sf http://127.0.0.1:8000/api/health | head -c 200
 echo
 
 echo "→ UI  http://127.0.0.1:3000"
-if [[ ! -d "$ROOT/apps/web/node_modules" ]]; then
-  echo "  tip: cd apps/web && npm install   # first-time Hosted UI deps"
-fi
 (cd "$ROOT/apps/web" && npm run dev) &
 WEB_PID=$!
 
