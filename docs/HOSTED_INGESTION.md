@@ -336,10 +336,10 @@ campaign → violation candidate → minimize → RegressionTest → mutiny test
 Hosted stores:
 
 1. Campaign + candidate + redacted trace (evidence).
-2. `regressions` row: `id`, `campaign_id`, `candidate_id`, optional display `path`, `artifact_json` (Core shape).
+2. `regressions` row: `id`, `campaign_id`, `candidate_id`, optional display `path`, `artifact_json` (Core shape), and `project_id` when known.
 3. `test_runs` row: observes CLI replay — `status` PASS/FAIL, durations, rule ids, redacted evidence summary.
 
-**Ownership without new columns (v1):** regressions remain linked via `campaign_id` → `campaigns.project_id` (same join Hosted list-by-project uses today). Adding `project_id` on `regressions` is **deferred** (called out in PRODUCTION_READINESS later work) unless implementation proves the join insufficient.
+**Ownership:** new regression rows store `project_id` from the campaign (or an explicit project id). `list_regressions(project_id=…)` filters on that column and falls back to the campaign join for older rows that have not been backfilled.
 
 **Hosted does not execute** regression replay for CLI-originated test runs.
 `POST /api/tests/run` may replay the trusted demo harness only; customer execution
@@ -473,7 +473,7 @@ CLI ingest batch
 | **M-PR8C** | CLI local-exec + end-of-run sync for `--hosted`; pending-file on sync fail | **Done (CLI)** |
 | **M-PR8D** | Web copy “run locally, observe here” (SSE already wired from ingest) | **Done (Web)** |
 | **M-PR8E** | Remove/disable Production Hosted customer `project_path` `exec_module` path; keep `in_process_demo` | **Done** |
-| **Later** | Optional `mutiny sync` / `mutiny test --hosted`; size-limit tuning; regression `project_id` column if join proves insufficient | Deferred |
+| **Later** | Optional `mutiny sync` / `mutiny test --hosted`; size-limit tuning | Deferred |
 
 Each stage ships behind tests. M-PR8E completes the ADR-019 Hosted execution boundary (customer Python never in shared API process).
 

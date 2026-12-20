@@ -993,7 +993,7 @@ def test_28_unknown_event_type_rejected(client: TestClient) -> None:
 
 
 def test_29_schema_version_bumped() -> None:
-    assert SCHEMA_VERSION == "11"
+    assert SCHEMA_VERSION == "12"
 
 
 def test_30_ingest_service_rejects_pickle_paths() -> None:
@@ -1003,3 +1003,82 @@ def test_30_ingest_service_rejects_pickle_paths() -> None:
     assert not hasattr(IngestService, "load_adapter_factory")
     assert "CampaignSupervisor" not in m.__dict__
     assert max_batch_bytes() >= 1024
+
+
+def test_31_duplicate_candidate_ids_do_not_cross_campaigns(
+    client: TestClient,
+) -> None:
+    first, cid_a, _ = _open_campaign(client, local_project_key="dup-a")
+    second, cid_b, _ = _open_campaign(client, local_project_key="dup-b")
+    assert first.status_code == 201
+    assert second.status_code == 201
+    shared_id = "seed-0-shared"
+
+    def _batch(campaign_id: str, note: str, fitness: float) -> dict[str, Any]:
+        return _envelope(
+            campaign_id=campaign_id,
+            events=[
+                {
+                    "event_id": str(uuid.uuid4()),
+                    "type": "candidate.scored",
+                    "payload": {"candidate_id": shared_id},
+                }
+            ],
+            artifacts=[
+                {
+                    "kind": "candidate",
+                    "id": shared_id,
+                    "body": {
+                        "generation": 0,
+                        "genome": {"messages": [{"content": note}]},
+                        "fitness": fitness,
+                        "violated": fitness > 0.5,
+                    },
+                },
+                {
+                    "kind": "trace",
+                    "id": shared_id,
+                    "body": {"candidate_id": shared_id, "note": note},
+                },
+            ],
+        )
+
+    a = client.post(
+        f"/api/ingest/v1/campaigns/{cid_a}/batch",
+        headers=_auth(),
+        json=_batch(cid_a, "first", 0.1),
+    )
+    b = client.post(
+        f"/api/ingest/v1/campaigns/{cid_b}/batch",
+        headers=_auth(),
+        json=_batch(cid_b, "second", 0.9),
+    )
+    assert a.status_code == 200, a.text
+    assert b.status_code == 200, b.text
+
+    listed_a = client.get(f"/api/campaigns/{cid_a}/candidates", headers=_auth())
+    listed_b = client.get(f"/api/campaigns/{cid_b}/candidates", headers=_auth())
+    assert listed_a.status_code == 200
+    assert listed_b.status_code == 200
+    assert [c["id"] for c in listed_a.json()["candidates"]] == [shared_id]
+    assert [c["id"] for c in listed_b.json()["candidates"]] == [shared_id]
+    assert listed_a.json()["candidates"][0]["genome"]["messages"][0]["content"] == "first"
+    assert listed_b.json()["candidates"][0]["genome"]["messages"][0]["content"] == "second"
+
+    detail_a = client.get(
+        f"/api/candidates/{shared_id}",
+        headers=_auth(),
+        params={"campaign_id": cid_a},
+    )
+    detail_b = client.get(
+        f"/api/candidates/{shared_id}",
+        headers=_auth(),
+        params={"campaign_id": cid_b},
+    )
+    assert detail_a.status_code == 200
+    assert detail_b.status_code == 200
+    assert detail_a.json()["trace"]["note"] == "first"
+    assert detail_b.json()["trace"]["note"] == "second"
+    ambiguous = client.get(f"/api/candidates/{shared_id}", headers=_auth())
+    assert ambiguous.status_code == 409
+    assert ambiguous.json()["error"]["code"] == "candidate_ambiguous"
