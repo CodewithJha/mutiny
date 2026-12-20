@@ -27,6 +27,10 @@ node_modules/
 examples/openai_support_agent/.mutiny/*
 !examples/openai_support_agent/.mutiny/__init__.py
 !examples/openai_support_agent/.mutiny/adapter.py
+!examples/anthropic_support_agent/.mutiny/
+examples/anthropic_support_agent/.mutiny/*
+!examples/anthropic_support_agent/.mutiny/__init__.py
+!examples/anthropic_support_agent/.mutiny/adapter.py
 !examples/http_agent/.mutiny/
 examples/http_agent/.mutiny/*
 !examples/http_agent/.mutiny/__init__.py

@@ -350,6 +350,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | LangGraph | In source, unreleased — [`packages/mutiny_langgraph`](./packages/mutiny_langgraph/README.md) (not on PyPI yet) |
 | CrewAI | In source, unreleased — [`packages/mutiny_crewai`](./packages/mutiny_crewai/README.md) (not on PyPI yet) |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
+| Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 

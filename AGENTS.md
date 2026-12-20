@@ -14,6 +14,8 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `packages/mutiny_http/` | `mutiny-http` | Unreleased localhost OpenAI-compatible HTTP adapter |
 | `packages/mutiny_langgraph/` | `mutiny-langgraph` | Unreleased LangGraph adapter in source (not on PyPI yet) |
 | `packages/mutiny_crewai/` | `mutiny-crewai` | Unreleased CrewAI adapter in source (not on PyPI yet) |
+| `packages/mutiny_anthropic/` | `mutiny-anthropic` | Unreleased Anthropic tool-use adapter (not on PyPI yet) |
+| `examples/anthropic_support_agent/` | Sample project | Offline scripted Anthropic agent; no `ANTHROPIC_API_KEY` |
 | `packages/mutiny_cli/` | `mutiny-ai` (import: `mutiny_cli`) | Console script `mutiny` (`init`, `run`, `test`, `db`) |
 | `apps/api/` | `mutiny-api` (unreleased) | Hosted FastAPI + SQLite control plane (`python -m mutiny_api`) |
 | `apps/demo_agent/` | `demo-agent` | Mock-tool demo support agent for local Hosted demo |
