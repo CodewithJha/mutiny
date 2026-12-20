@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+from mutiny_cli.export import write_junit, write_sarif
 from mutiny_core import PolicyFileNotFoundError, PolicyValidationError, load_project_policy
 from mutiny_core.redact import redact_secrets
 from mutiny_core.regress import RegressionTest, ReplayResult, replay_regression
@@ -66,6 +67,8 @@ def run_tests(
     json_out: bool = False,
     write_report: bool = True,
     allow_skip: bool = False,
+    sarif_path: Path | str | None = None,
+    junit_path: Path | str | None = None,
 ) -> int:
     """Discover and replay project regressions. Exit 0 all pass, 1 failures/unexpected skips, 2 error."""
     root = project_root.resolve()
@@ -100,7 +103,15 @@ def run_tests(
             "to run them with `mutiny test`."
         )
         print()
-        return 0
+        return _finish_exports(
+            _empty_report(root, policy),
+            policy=policy,
+            policy_path=policy_path,
+            sarif_path=sarif_path,
+            junit_path=junit_path,
+            json_out=json_out,
+            exit_code=0,
+        )
 
     if failed_only:
         prev_failed = _failed_ids_from_report(root)
@@ -114,7 +125,15 @@ def run_tests(
         cases = [c for c in cases if c["id"] in prev_failed or c["name"] in prev_failed]
         if not cases:
             print("No previously failed regressions to re-run.")
-            return 0
+            return _finish_exports(
+                _empty_report(root, policy),
+                policy=policy,
+                policy_path=policy_path,
+                sarif_path=sarif_path,
+                junit_path=junit_path,
+                json_out=json_out,
+                exit_code=0,
+            )
 
     if regression_id:
         selected = _select_case(cases, regression_id)
@@ -203,11 +222,72 @@ def run_tests(
                 print(f"  SKIPPED {r.name}: {r.summary or r.error or 'not replayed'}")
 
     if failed:
-        return 1
-    if skipped:
-        if not allow_skip or not passed:
-            return 1
-    return 0
+        exit_code = 1
+    elif skipped and (not allow_skip or not passed):
+        exit_code = 1
+    else:
+        exit_code = 0
+    return _finish_exports(
+        report,
+        policy=policy,
+        policy_path=policy_path,
+        sarif_path=sarif_path,
+        junit_path=junit_path,
+        json_out=json_out,
+        exit_code=exit_code,
+    )
+
+
+def _empty_report(root: Path, policy: Any) -> TestReport:
+    return TestReport(
+        generated_at=datetime.now(timezone.utc).isoformat(),
+        project=str(root),
+        policy_version=getattr(policy, "version", None),
+        results=[],
+        passed=0,
+        failed=0,
+        skipped=0,
+    )
+
+
+def _tool_version() -> str:
+    try:
+        from mutiny_cli.main import get_version
+
+        return get_version()
+    except Exception:  # noqa: BLE001
+        return "0.2.0"
+
+
+def _finish_exports(
+    report: TestReport,
+    *,
+    policy: Any,
+    policy_path: Path,
+    sarif_path: Path | str | None,
+    junit_path: Path | str | None,
+    json_out: bool,
+    exit_code: int,
+) -> int:
+    try:
+        if sarif_path:
+            written = write_sarif(
+                report,
+                sarif_path,
+                policy=policy,
+                policy_path=policy_path,
+                tool_version=_tool_version(),
+            )
+            if not json_out:
+                print(f"SARIF:   {written}")
+        if junit_path:
+            written = write_junit(report, junit_path, policy=policy)
+            if not json_out:
+                print(f"JUnit:   {written}")
+    except OSError as exc:
+        print(f"error: could not write export — {exc}", file=sys.stderr)
+        return 2
+    return exit_code
 
 
 def discover_regressions(project_root: Path) -> list[dict[str, Any]]:

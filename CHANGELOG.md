@@ -24,6 +24,8 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny test --sarif PATH` and `--junit PATH` write SARIF 2.1.0 and JUnit XML
+  reports for CI annotations and GitHub Code Scanning (#188).
 - `mutiny --version` / `-V` from installed metadata (#26, PR #52).
 - String `contains`, `startswith`, and `endswith` policy constraints (#23, PR #51).
 - Clear PASS/FAIL/SKIPPED replay summary (#39, PR #53).
@@ -32,6 +34,13 @@ source checkout for these changes until maintainers publish another release.
   paths resolve to `None` (#22).
 - `mutiny-pydantic-ai` source package: a local PydanticAI `TargetAdapter` with
   fail-closed tool observation (#45, PR #139). Not yet published to PyPI.
+- `mutiny-http` source package: localhost OpenAI-compatible HTTP `TargetAdapter`
+  with loopback allowlisting, OpenAI `tool_calls` extraction, and an offline
+  `examples/http_agent/` sample. Not yet published to PyPI.
+- Provider-neutral mutation LLM client (`OpenAICompatibleClient`) plus
+  `MUTINY_LLM_API_KEY` / `MUTINY_LLM_BASE_URL` / `MUTINY_LLM_MODEL`. Existing
+  Featherless env vars and `/api/health` `mutator_mode=featherless` semantics
+  are unchanged (#21).
 - `mutiny-langgraph` source package: a local LangGraph `TargetAdapter` that
   observes tool calls from compiled-graph message state (#29). Not yet
   published to PyPI.

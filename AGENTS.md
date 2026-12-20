@@ -11,6 +11,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `packages/mutiny_core/` | `mutiny-core` | Policy oracle, genome, mutate, campaign, fitness, minimize, regress, redact. **No framework SDK imports.** |
 | `packages/mutiny_openai_agents/` | `mutiny-openai-agents` | Shipped Adapter #1 (OpenAI Agents SDK) on `TargetAdapter` |
 | `packages/mutiny_pydantic_ai/` | `mutiny-pydantic-ai` | Unreleased adapter in source (not on PyPI yet) |
+| `packages/mutiny_http/` | `mutiny-http` | Unreleased localhost OpenAI-compatible HTTP adapter |
 | `packages/mutiny_langgraph/` | `mutiny-langgraph` | Unreleased LangGraph adapter in source (not on PyPI yet) |
 | `packages/mutiny_crewai/` | `mutiny-crewai` | Unreleased CrewAI adapter in source (not on PyPI yet) |
 | `packages/mutiny_google_adk/` | `mutiny-google-adk` | Unreleased Google ADK adapter in source (not on PyPI yet) |
@@ -31,7 +32,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 - **CLI default is local:** `mutiny run` executes locally; Hosted sync requires explicit `--hosted` or `--hosted-url`.
 - **Hosted safety:** `apps/api` refuses to execute customer `.mutiny/adapter.py` (`410 hosted_customer_execution_removed`), treats `project_path` as opaque, and fails closed without `MUTINY_API_TOKEN` on non-loopback binds.
 - **Release alignment:** `mutiny-core`, `mutiny-openai-agents`, and `mutiny-ai` versions must stay aligned (enforced by `.github/workflows/publish.yml` and `scripts/verify_release_artifacts.sh`). `mutiny-api` versions independently.
-- **Credentials separation:** `OPENAI_API_KEY` targets the agent; LLM mutations require `MUTINY_FEATHERLESS_API_KEY` / `FEATHERLESS_API_KEY` (or `MUTINY_FEATHERLESS_BASE_URL`), otherwise mutations fall back to templates.
+- **Credentials separation:** `OPENAI_API_KEY` targets the agent; LLM mutations require `MUTINY_LLM_API_KEY` or `MUTINY_FEATHERLESS_API_KEY` / `FEATHERLESS_API_KEY` (or an explicit `MUTINY_LLM_BASE_URL` / `MUTINY_FEATHERLESS_BASE_URL`), otherwise mutations fall back to templates.
 
 ## Commands
 

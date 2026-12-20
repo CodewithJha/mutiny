@@ -40,6 +40,16 @@ on:
         type: boolean
         required: false
         default: true
+      sarif:
+        description: Write a SARIF 2.1.0 report to this path (--sarif); empty skips export
+        type: string
+        required: false
+        default: ""
+      junit:
+        description: Write a JUnit XML report to this path (--junit); empty skips export
+        type: string
+        required: false
+        default: ""
     outputs:
       exit-code:
         description: Exit code from mutiny test (0 pass, 1 fail/unexpected skip, 2 error)
@@ -47,6 +57,12 @@ on:
       report-path:
         description: Path to .mutiny/test-report.json relative to working-directory (empty if write-report is false)
         value: ${{ jobs.mutiny-test.outputs.report-path }}
+      sarif-path:
+        description: Path to the SARIF report relative to working-directory (empty if sarif is unset)
+        value: ${{ jobs.mutiny-test.outputs.sarif-path }}
+      junit-path:
+        description: Path to the JUnit XML report relative to working-directory (empty if junit is unset)
+        value: ${{ jobs.mutiny-test.outputs.junit-path }}
 
 permissions:
   contents: read
@@ -58,6 +74,8 @@ jobs:
     outputs:
       exit-code: ${{ steps.run.outputs.exit-code }}
       report-path: ${{ steps.run.outputs.report-path }}
+      sarif-path: ${{ steps.run.outputs.sarif-path }}
+      junit-path: ${{ steps.run.outputs.junit-path }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +108,8 @@ jobs:
           INPUT_JSON: ${{ inputs.json }}
           INPUT_ALLOW_SKIP: ${{ inputs.allow-skip }}
           INPUT_WRITE_REPORT: ${{ inputs.write-report }}
+          INPUT_SARIF: ${{ inputs.sarif }}
+          INPUT_JUNIT: ${{ inputs.junit }}
         run: |
           set -euo pipefail
           args=(test)
@@ -101,6 +121,12 @@ jobs:
           fi
           if [ "${INPUT_WRITE_REPORT}" != "true" ]; then
             args+=(--no-report)
+          fi
+          if [ -n "${INPUT_SARIF}" ]; then
+            args+=(--sarif "${INPUT_SARIF}")
+          fi
+          if [ -n "${INPUT_JUNIT}" ]; then
+            args+=(--junit "${INPUT_JUNIT}")
           fi
           if [ -n "${INPUT_REGRESSION_ID}" ]; then
             args+=("${INPUT_REGRESSION_ID}")
@@ -118,4 +144,6 @@ jobs:
           else
             echo "report-path=" >> "${GITHUB_OUTPUT}"
           fi
+          echo "sarif-path=${INPUT_SARIF}" >> "${GITHUB_OUTPUT}"
+          echo "junit-path=${INPUT_JUNIT}" >> "${GITHUB_OUTPUT}"
           exit "${status}"

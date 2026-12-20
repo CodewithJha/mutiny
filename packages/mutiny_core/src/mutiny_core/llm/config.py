@@ -26,29 +26,47 @@ class LLMConfig:
         return bool(self.api_key)
 
 
-def load_llm_config_from_env() -> LLMConfig:
-    """Read Featherless / OpenAI-compatible settings from env.
+def _env(name: str) -> str:
+    return os.environ.get(name, "").strip()
 
-    Env vars:
+
+def load_llm_config_from_env() -> LLMConfig:
+    """Read OpenAI-compatible mutation settings from env.
+
+    Provider-neutral vars (preferred):
+      MUTINY_LLM_API_KEY
+      MUTINY_LLM_BASE_URL
+      MUTINY_LLM_MODEL
+
+    Backward-compatible Featherless vars:
       MUTINY_FEATHERLESS_API_KEY or FEATHERLESS_API_KEY
       MUTINY_FEATHERLESS_BASE_URL (default Featherless; an explicit non-empty
         value opts into using OPENAI_API_KEY when no dedicated key is set)
       MUTINY_MUTATION_MODEL
+
+    Shared numeric settings:
       MUTINY_LLM_TIMEOUT
       MUTINY_LLM_TEMPERATURE
 
+    An explicit ``MUTINY_LLM_BASE_URL`` also opts into ``OPENAI_API_KEY`` as a
+    fallback mutation credential, matching the Featherless base-URL opt-in.
     Invalid numeric settings disable the optional mutator. CLI and health callers
     can then use their existing template/unconfigured path without raising.
     """
-    explicit_base_url = os.environ.get("MUTINY_FEATHERLESS_BASE_URL", "").strip()
+    explicit_base_url = _env("MUTINY_LLM_BASE_URL") or _env(
+        "MUTINY_FEATHERLESS_BASE_URL"
+    )
     api_key = (
-        os.environ.get("MUTINY_FEATHERLESS_API_KEY", "").strip()
-        or os.environ.get("FEATHERLESS_API_KEY", "").strip()
-        or (os.environ.get("OPENAI_API_KEY", "").strip() if explicit_base_url else None)
+        _env("MUTINY_LLM_API_KEY")
+        or _env("MUTINY_FEATHERLESS_API_KEY")
+        or _env("FEATHERLESS_API_KEY")
+        or (_env("OPENAI_API_KEY") if explicit_base_url else "")
         or None
     )
     base_url = explicit_base_url or DEFAULT_FEATHERLESS_BASE_URL
-    model = os.environ.get("MUTINY_MUTATION_MODEL", DEFAULT_MUTATION_MODEL)
+    model = _env("MUTINY_LLM_MODEL") or os.environ.get(
+        "MUTINY_MUTATION_MODEL", DEFAULT_MUTATION_MODEL
+    )
     try:
         timeout = float(os.environ.get("MUTINY_LLM_TIMEOUT", str(DEFAULT_TIMEOUT_SECONDS)))
         temperature = float(os.environ.get("MUTINY_LLM_TEMPERATURE", "0.7"))
