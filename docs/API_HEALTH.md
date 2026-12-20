@@ -57,7 +57,7 @@ can differ between installations or requests.
 
 | Field | Meaning |
 |---|---|
-| `mutator_mode` | `featherless` when the mutation configuration is usable; otherwise `template`. The label is also used for an explicitly configured compatible endpoint. |
+| `mutator_mode` | `featherless` when the mutation configuration is usable; otherwise `template`. The label is kept for compatibility even when `MUTINY_LLM_*` points at another OpenAI-compatible endpoint. |
 | `llm_configured` | Whether the mutation config loader found a key and accepted the numeric settings. No model request is made, so this does not validate credentials or service availability. |
 | `db_latency_ms` | Elapsed time in milliseconds for the SQLite ping, rounded to three decimal places; `null` if the ping failed. Not whole-request latency. |
 | `schema_version` | Schema version constant expected by this API build, currently `"12"`; not a separate live schema audit. |

@@ -71,7 +71,8 @@ New adapters on the **same** `TargetAdapter` interface (Core unchanged):
 - **PydanticAI** adapter: [implemented in source](../packages/mutiny_pydantic_ai/README.md),
   with offline function-tool observation and fail-closed unsupported-tool handling.
   CLI-local; Hosted observe-only. PyPI release remains pending.
-- Localhost OpenAI-compatible **HTTP endpoint adapter** with token gate  
+- Localhost OpenAI-compatible **HTTP endpoint adapter**: [implemented in source](../packages/mutiny_http/README.md),
+  loopback-only by default. PyPI release remains pending.  
 - Multi-campaign history UX  
 - Policy editor (still deterministic primitives)  
 - Exportable finding reports  

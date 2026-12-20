@@ -235,10 +235,12 @@ documents the reserved directory. MCP, published Skills, and a reusable CI Actio
 are not shipped there; the repository's own CI workflow is separate.
 The additional [PydanticAI adapter](../packages/mutiny_pydantic_ai/README.md)
 lives in `packages/mutiny_pydantic_ai` and is implemented but not yet published.
+The [HTTP adapter](../packages/mutiny_http/README.md) lives in
+`packages/mutiny_http` for localhost OpenAI-compatible endpoints.
 
 | Path | Role |
 |---|---|
-| LangGraph / CrewAI / HTTP adapters | Roadmap (Beta/v1) — see [ROADMAP](./ROADMAP.md) |
+| LangGraph / CrewAI adapters | Roadmap (Beta/v1) — see [ROADMAP](./ROADMAP.md) |
 | `integrations/mcp` | MCP tool wrappers around API/Core (roadmap) |
 | `integrations/skills` | Instructional Skill markdown (roadmap) |
 

@@ -95,7 +95,7 @@ def test_successive_findings_preserve_files_and_replay_both(tmp_path, monkeypatc
     from mutiny_core import load_project_policy
 
     _scaffold(tmp_path)
-    monkeypatch.setattr(run_cmd, "try_featherless_from_env", lambda: None)
+    monkeypatch.setattr(run_cmd, "try_openai_compatible_from_env", lambda: None)
     policy, _ = load_project_policy(tmp_path)
     config = yaml.safe_load((tmp_path / "mutiny.yaml").read_text())
     old_path = tmp_path / ".mutiny/tests/cli_discovered_violation.json"

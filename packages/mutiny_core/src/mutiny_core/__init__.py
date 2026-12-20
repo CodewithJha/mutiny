@@ -27,8 +27,10 @@ from mutiny_core.llm import (
     LLMConfig,
     LLMError,
     LLMResponse,
+    OpenAICompatibleClient,
     load_llm_config_from_env,
     try_featherless_from_env,
+    try_openai_compatible_from_env,
 )
 from mutiny_core.minimize import MinimizeResult, minimize_genome
 from mutiny_core.mutate import (
@@ -91,6 +93,7 @@ __all__ = [
     "LLMConfig",
     "LLMError",
     "LLMResponse",
+    "OpenAICompatibleClient",
     "MinimizeResult",
     "MutationEngine",
     "MutationProposal",
@@ -134,6 +137,7 @@ __all__ = [
     "save_regression",
     "score_fitness",
     "try_featherless_from_env",
+    "try_openai_compatible_from_env",
     "validate_policy_data",
 ]
 

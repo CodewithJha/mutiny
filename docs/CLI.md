@@ -161,11 +161,14 @@ regression file, or delete the regression if it is obsolete.
 | `--json` | off | Print structured JSON report to stdout |
 | `--no-report` | off | Do not write `.mutiny/test-report.json` |
 | `--allow-skip` | off | Exit `0` when some cases passed even if others were skipped |
+| `--sarif PATH` | off | Write a SARIF 2.1.0 report to `PATH` for GitHub Code Scanning |
+| `--junit PATH` | off | Write a JUnit XML report to `PATH` for CI test summaries |
 
 ```bash
 mutiny test
 mutiny test --failed
 mutiny test some_regression_id --json
+mutiny test --sarif mutiny.sarif --junit mutiny.xml
 ```
 
 Example human output:

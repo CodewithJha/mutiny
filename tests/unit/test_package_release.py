@@ -16,6 +16,7 @@ PACKAGES = {
     "mutiny-pydantic-ai": REPO / "packages" / "mutiny_pydantic_ai",
     "mutiny-langgraph": REPO / "packages" / "mutiny_langgraph",
     "mutiny-llamaindex": REPO / "packages" / "mutiny_llamaindex",
+    "mutiny-anthropic": REPO / "packages" / "mutiny_anthropic",
     "mutiny-ai": REPO / "packages" / "mutiny_cli",
 }
 _VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
@@ -77,6 +78,7 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         ("pydantic-ai", PACKAGES["mutiny-pydantic-ai"]),
         ("langgraph", PACKAGES["mutiny-langgraph"]),
         ("llamaindex", PACKAGES["mutiny-llamaindex"]),
+        ("anthropic", PACKAGES["mutiny-anthropic"]),
         ("cli", PACKAGES["mutiny-ai"]),
     ):
         target = out / name
@@ -93,6 +95,7 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
     pydantic_whl = next((out / "pydantic-ai").glob("mutiny_pydantic_ai-*-py3-none-any.whl"))
     langgraph_whl = next((out / "langgraph").glob("mutiny_langgraph-*-py3-none-any.whl"))
     llamaindex_whl = next((out / "llamaindex").glob("mutiny_llamaindex-*-py3-none-any.whl"))
+    anthropic_whl = next((out / "anthropic").glob("mutiny_anthropic-*-py3-none-any.whl"))
 
     with zipfile.ZipFile(pydantic_whl) as z:
         names = set(z.namelist())
@@ -122,6 +125,14 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
         assert "Provides-Extra: llamaindex" in metadata
         assert not any(n.startswith("mutiny_api/") for n in names)
+
+    with zipfile.ZipFile(anthropic_whl) as z:
+        names = set(z.namelist())
+        assert "mutiny_anthropic/adapter.py" in names
+        metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
+        metadata = z.read(metadata_path).decode("utf-8")
+        assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
+        assert "Provides-Extra: anthropic" in metadata
 
     with zipfile.ZipFile(core_whl) as z:
         names = set(z.namelist())
