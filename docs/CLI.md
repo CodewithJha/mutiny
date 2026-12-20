@@ -14,23 +14,25 @@ starts with an expected FAIL and passes after enabling the sample's existing
 enforcement switch, follow the [sample walkthrough](../examples/openai_support_agent/README.md#local-fail-to-pass-walkthrough-recommended).
 
 ```text
-usage: mutiny [-h] [--version] {db,init,run,test} ...
+usage: mutiny [-h] [--version] {db,init,run,test,doctor} ...
 
 Mutiny — behavioral fuzz-testing engine for AI agents. Commands: init, run,
-test, db.
+test, doctor, db.
 
 options:
   -h, --help     show this help message and exit
   --version, -V  show program's version number and exit
 
 positional arguments:
-  {db,init,run,test}
+  {db,init,run,test,doctor}
     db           Hosted SQLite operator tools (requires mutiny-api from the
                  source/workspace)
     init         Scaffold .mutiny/adapter.py, policy.yaml, mutiny.yaml
     run          Load adapter + policy and start a campaign
     test         Replay project regressions under .mutiny/tests/
                  (PASS/FAIL/SKIPPED report)
+    doctor       Diagnose local Python, packages, policy.yaml, mutiny.yaml,
+                 and adapter setup
 ```
 
 ---
@@ -175,6 +177,25 @@ Summary: 1 passed, 0 failed, 0 skipped
 Report:  .mutiny/test-report.json
 ```
 
+
+---
+
+## `mutiny doctor`
+
+Check local setup before running a campaign: Python version, installed Mutiny
+packages and adapters, `policy.yaml` validation, `mutiny.yaml` validation, and
+loading `.mutiny/adapter.py`. Each check prints `OK`, `WARN`, or `FAIL` with a
+fix hint; the command exits non-zero when any check fails.
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--path PATH` | cwd | Project root |
+| `--check-hosted` | off | Also probe `hosted.api_url` `/api/health` (unreachable is a non-fatal warning) |
+
+```bash
+mutiny doctor
+mutiny doctor --path /path/to/agent --check-hosted
+```
 
 ---
 

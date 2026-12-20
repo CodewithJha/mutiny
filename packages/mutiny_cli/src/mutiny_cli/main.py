@@ -1,4 +1,4 @@
-"""CLI entrypoint: ``mutiny init`` / ``mutiny run`` / ``mutiny test`` / ``mutiny db``."""
+"""CLI entrypoint: ``mutiny init`` / ``mutiny run`` / ``mutiny test`` / ``mutiny doctor`` / ``mutiny db``."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="mutiny",
         description=(
             "Mutiny — behavioral fuzz-testing engine for AI agents. "
-            "Commands: init, run, test, db."
+            "Commands: init, run, test, doctor, db."
         ),
     )
     parser.add_argument(
@@ -144,6 +144,22 @@ def main(argv: list[str] | None = None) -> int:
         help="Exit 0 when tests pass even if some regression files are skipped",
     )
 
+    doctor_p = sub.add_parser(
+        "doctor",
+        help="Diagnose local Python, packages, policy.yaml, mutiny.yaml, and adapter setup",
+    )
+    doctor_p.add_argument(
+        "--path",
+        type=Path,
+        default=Path.cwd(),
+        help="Project root (default: cwd)",
+    )
+    doctor_p.add_argument(
+        "--check-hosted",
+        action="store_true",
+        help="Also probe hosted.api_url /api/health (non-fatal warning when unreachable)",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "init":
         from mutiny_cli.init_cmd import run_init
@@ -171,6 +187,10 @@ def main(argv: list[str] | None = None) -> int:
             write_report=not args.no_report,
             allow_skip=args.allow_skip,
         )
+    if args.command == "doctor":
+        from mutiny_cli.doctor_cmd import run_doctor
+
+        return run_doctor(project_root=args.path, check_hosted=args.check_hosted)
     if args.command == "db":
         from mutiny_cli.db_cmd import run_db_command
 
