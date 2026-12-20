@@ -134,6 +134,19 @@ def main(argv: list[str] | None = None) -> int:
         help="Print structured JSON report to stdout",
     )
     test_p.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json", "junit", "sarif"],
+        default=None,
+        help="Report format: text (default), json, junit, or sarif",
+    )
+    test_p.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Write formatted report to PATH instead of stdout",
+    )
+    test_p.add_argument(
         "--no-report",
         action="store_true",
         help="Do not write .mutiny/test-report.json",
@@ -161,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
             attestation=args.attestation,
         )
     if args.command == "test":
+        if args.json_out and args.output_format not in (None, "json"):
+            parser.error("--json cannot be combined with --format other than 'json'")
         from mutiny_cli.test_cmd import run_tests
 
         return run_tests(
@@ -168,6 +183,8 @@ def main(argv: list[str] | None = None) -> int:
             regression_id=args.regression_id,
             failed_only=args.failed,
             json_out=args.json_out,
+            output_format=args.output_format,
+            output_path=args.output,
             write_report=not args.no_report,
             allow_skip=args.allow_skip,
         )

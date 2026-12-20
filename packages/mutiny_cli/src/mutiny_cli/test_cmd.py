@@ -15,7 +15,10 @@ from mutiny_core.redact import redact_secrets
 from mutiny_core.regress import RegressionTest, ReplayResult, replay_regression
 from mutiny_openai_agents.loader import ensure_project_on_path, load_adapter_factory
 
+from mutiny_cli.test_formats import format_junit_xml, format_sarif
+
 Status = Literal["PASS", "FAIL", "SKIPPED"]
+OutputFormat = Literal["text", "json", "junit", "sarif"]
 
 REPORT_REL = Path(".mutiny") / "test-report.json"
 TESTS_DIR = Path(".mutiny") / "tests"
@@ -64,10 +67,23 @@ def run_tests(
     regression_id: str | None = None,
     failed_only: bool = False,
     json_out: bool = False,
+    output_format: OutputFormat | None = None,
+    output_path: Path | None = None,
     write_report: bool = True,
     allow_skip: bool = False,
 ) -> int:
     """Discover and replay project regressions. Exit 0 all pass, 1 failures/unexpected skips, 2 error."""
+    if json_out and output_format not in (None, "json"):
+        print(
+            "error: --json cannot be combined with --format other than 'json'",
+            file=sys.stderr,
+        )
+        return 2
+    effective_format: OutputFormat = (
+        output_format if output_format is not None else ("json" if json_out else "text")
+    )
+    suppress_console = effective_format != "text" and output_path is None
+
     root = project_root.resolve()
     ensure_project_on_path(root)
 
@@ -86,6 +102,20 @@ def run_tests(
 
     cases = discover_regressions(root)
     if not cases:
+        if effective_format != "text":
+            empty_report = TestReport(
+                generated_at=datetime.now(timezone.utc).isoformat(),
+                project=str(root),
+                policy_version=policy.version,
+                results=[],
+                passed=0,
+                failed=0,
+                skipped=0,
+            )
+            _emit_formatted_report(
+                empty_report, effective_format, output_path=output_path
+            )
+            return 0
         print()
         print("Mutiny test — no regressions found")
         print(f"  looked in  {root / TESTS_DIR}")
@@ -141,7 +171,7 @@ def run_tests(
         )
         return 2
 
-    if not json_out:
+    if not suppress_console:
         print()
         print("Mutiny test — regression replay")
         print(f"  project: {root}")
@@ -156,7 +186,7 @@ def run_tests(
     for case in cases:
         result = _run_one(case, adapter=adapter, policy=policy)
         results.append(result)
-        if not json_out:
+        if not suppress_console:
             _print_line(result)
 
     passed = sum(1 for r in results if r.status == "PASS")
@@ -180,13 +210,20 @@ def run_tests(
             json.dumps(report.to_dict(), indent=2), encoding="utf-8"
         )
 
-    if json_out:
-        print(json.dumps(report.to_dict(), indent=2))
-    else:
+    if effective_format != "text":
+        _emit_formatted_report(report, effective_format, output_path=output_path)
+    elif output_path is not None:
+        lines = [f"Summary: {passed} passed, {failed} failed, {skipped} skipped"]
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    if not suppress_console:
         print()
         print(f"Summary: {passed} passed, {failed} failed, {skipped} skipped")
         if write_report:
             print(f"Report:  {REPORT_REL}")
+        if output_path is not None:
+            print(f"Export:  {output_path} ({effective_format})")
         print()
         for r in results:
             if r.status == "FAIL":
@@ -346,6 +383,35 @@ def _evidence_from_replay(replay: ReplayResult) -> list[dict[str, Any]]:
             }
         )
     return redact_secrets(out)
+
+
+def _emit_formatted_report(
+    report: TestReport,
+    fmt: OutputFormat,
+    *,
+    output_path: Path | None,
+) -> None:
+    if fmt == "json":
+        rendered = json.dumps(report.to_dict(), indent=2)
+    elif fmt == "junit":
+        rendered = format_junit_xml(report)
+    elif fmt == "sarif":
+        from mutiny_cli.main import get_version
+
+        rendered = json.dumps(
+            format_sarif(report, tool_version=get_version()), indent=2
+        )
+    else:
+        return
+
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            rendered if rendered.endswith("\n") else rendered + "\n",
+            encoding="utf-8",
+        )
+    else:
+        print(rendered, end="" if rendered.endswith("\n") else "\n")
 
 
 def _print_line(result: CaseResult) -> None:

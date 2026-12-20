@@ -159,6 +159,8 @@ regression file, or delete the regression if it is obsolete.
 | `--path PATH` | cwd | Project root |
 | `--failed` | off | Re-run only cases that failed in the last `.mutiny/test-report.json` |
 | `--json` | off | Print structured JSON report to stdout |
+| `--format {text,json,junit,sarif}` | `text` | Output format (`junit` for CI test summaries, `sarif` 2.1.0 for GitHub Code Scanning) |
+| `--output PATH` | stdout | Write formatted report to `PATH` (when set, console summary still prints to stdout) |
 | `--no-report` | off | Do not write `.mutiny/test-report.json` |
 | `--allow-skip` | off | Exit `0` when some cases passed even if others were skipped |
 
@@ -166,6 +168,8 @@ regression file, or delete the regression if it is obsolete.
 mutiny test
 mutiny test --failed
 mutiny test some_regression_id --json
+mutiny test --format junit --output mutiny-junit.xml
+mutiny test --format sarif --output mutiny.sarif
 ```
 
 Example human output:
