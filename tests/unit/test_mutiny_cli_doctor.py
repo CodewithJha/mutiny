@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from mutiny_cli.main import main
@@ -101,3 +104,126 @@ def test_doctor_invalid_adapter(tmp_path: Path, capsys) -> None:
     assert code == 1
     assert "[FAIL] adapter: could not load .mutiny/adapter.py" in out
     assert "edit AGENT_REF" in out
+
+
+def _mutiny_with_hosted(root: Path, hosted_yaml: str) -> None:
+    _healthy_project(root)
+    (root / "mutiny.yaml").write_text(MUTINY_OK + hosted_yaml, encoding="utf-8")
+
+
+def test_doctor_check_hosted_missing_url(tmp_path: Path, capsys) -> None:
+    _mutiny_with_hosted(tmp_path, "hosted: {}\n")
+    code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "[WARN] hosted: no hosted.api_url configured" in out
+    assert "Summary: 5 ok, 1 warning(s), 0 failed" in out
+
+
+def test_doctor_check_hosted_unreachable_loopback(tmp_path: Path, capsys) -> None:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    _mutiny_with_hosted(tmp_path, f"hosted:\n  api_url: http://127.0.0.1:{port}\n")
+    code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "[WARN] hosted:" in out
+    assert "not reachable" in out
+    assert "1 warning(s)" in out
+
+
+def test_doctor_check_hosted_reachable_loopback(tmp_path: Path, capsys) -> None:
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        _mutiny_with_hosted(tmp_path, f"hosted:\n  api_url: http://127.0.0.1:{port}\n")
+        code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+        out = capsys.readouterr().out
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    assert code == 0
+    assert f"[OK] hosted: http://127.0.0.1:{port}/api/health reachable" in out
+    assert "Summary: 6 ok, 0 warning(s), 0 failed" in out
+
+
+def test_doctor_check_hosted_does_not_follow_redirects(tmp_path: Path, capsys) -> None:
+    hits: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            hits.append(self.path)
+            if self.path == "/api/health":
+                self.send_response(302)
+                self.send_header("Location", "/redirected")
+                self.end_headers()
+            else:
+                self.send_response(200)
+                self.end_headers()
+
+        def log_message(self, *args) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        _mutiny_with_hosted(tmp_path, f"hosted:\n  api_url: http://127.0.0.1:{port}\n")
+        code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+        out = capsys.readouterr().out
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    assert code == 0
+    assert "[WARN] hosted:" in out
+    assert "returned HTTP 302" in out
+    assert hits == ["/api/health"]
+
+
+def test_doctor_check_hosted_rejects_non_http_scheme(tmp_path: Path, capsys) -> None:
+    _mutiny_with_hosted(tmp_path, "hosted:\n  api_url: file:///etc/passwd\n")
+    code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "[WARN] hosted: invalid hosted.api_url" in out
+    assert "file://" not in out
+    assert "/etc/passwd" not in out
+
+
+def test_doctor_check_hosted_rejects_credentials_without_leaking(
+    tmp_path: Path, capsys
+) -> None:
+    _mutiny_with_hosted(
+        tmp_path, "hosted:\n  api_url: http://user:secret@127.0.0.1:8000\n"
+    )
+    code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "[WARN] hosted: invalid hosted.api_url" in out
+    assert "secret" not in out
+    assert "user:" not in out
+
+
+def test_doctor_check_hosted_rejects_remote_without_flag(
+    tmp_path: Path, capsys
+) -> None:
+    _mutiny_with_hosted(tmp_path, "hosted:\n  api_url: http://example.com\n")
+    code = main(["doctor", "--path", str(tmp_path), "--check-hosted"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "[WARN] hosted: invalid hosted.api_url" in out
+    assert "not loopback" in out

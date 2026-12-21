@@ -1,7 +1,7 @@
 [project]
 name = "mutiny-ai"
 version = "0.2.0"
-description = "Mutiny — behavioral fuzz-testing for AI agents (CLI: mutiny init / run / test)"
+description = "Mutiny — behavioral fuzz-testing for AI agents (CLI: mutiny init / run / test / doctor)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

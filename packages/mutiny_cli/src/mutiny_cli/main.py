@@ -159,6 +159,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Also probe hosted.api_url /api/health (non-fatal warning when unreachable)",
     )
+    doctor_p.add_argument(
+        "--allow-remote-hosted",
+        action="store_true",
+        help="Allow the --check-hosted probe to contact a non-loopback Hosted host",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "init":
@@ -190,7 +195,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "doctor":
         from mutiny_cli.doctor_cmd import run_doctor
 
-        return run_doctor(project_root=args.path, check_hosted=args.check_hosted)
+        return run_doctor(
+            project_root=args.path,
+            check_hosted=args.check_hosted,
+            allow_remote_hosted=args.allow_remote_hosted,
+        )
     if args.command == "db":
         from mutiny_cli.db_cmd import run_db_command
 

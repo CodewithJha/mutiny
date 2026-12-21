@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import os
 import sys
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 from importlib import metadata, util
 from pathlib import Path
 from typing import Any
 
+import httpx
 import yaml
 
 from pydantic import ValidationError
@@ -20,6 +19,11 @@ from mutiny_core import (
     PolicyFileNotFoundError,
     PolicyValidationError,
     load_project_policy,
+)
+from mutiny_cli.hosted_sync import (
+    HostedIngestClient,
+    HostedSyncError,
+    validate_hosted_url,
 )
 from mutiny_openai_agents.loader import ensure_project_on_path, load_adapter_factory
 
@@ -183,7 +187,17 @@ def _check_adapter(root: Path) -> DoctorCheck:
     return DoctorCheck("adapter", "ok", "create_adapter() loaded from .mutiny/adapter.py")
 
 
-def _check_hosted(config: dict[str, Any]) -> DoctorCheck:
+def _hosted_display(api_url: str) -> str:
+    """Credential-free scheme://host[:port] display for a validated URL."""
+    url = httpx.URL(api_url)
+    host = f"[{url.host}]" if ":" in url.host else url.host
+    port = f":{url.port}" if url.port is not None else ""
+    return f"{url.scheme}://{host}{port}"
+
+
+def _check_hosted(
+    config: dict[str, Any], *, allow_remote_hosted: bool = False
+) -> DoctorCheck:
     hosted = config.get("hosted") or {}
     api_url = hosted.get("api_url") if isinstance(hosted, dict) else None
     if not isinstance(api_url, str) or not api_url.strip():
@@ -193,28 +207,42 @@ def _check_hosted(config: dict[str, Any]) -> DoctorCheck:
             "no hosted.api_url configured",
             "set hosted.api_url in mutiny.yaml to check reachability",
         )
-    url = api_url.rstrip("/") + "/api/health"
     try:
-        with urllib.request.urlopen(url, timeout=1.0) as response:
-            status = getattr(response, "status", response.getcode())
-    except (urllib.error.URLError, OSError, ValueError) as exc:
+        validate_hosted_url(api_url, allow_remote_hosted=allow_remote_hosted)
+    except HostedSyncError as exc:
         return DoctorCheck(
             "hosted",
             "warn",
-            f"{api_url} not reachable — {exc}",
+            f"invalid hosted.api_url — {exc}",
+            "use a loopback HTTP(S) URL in mutiny.yaml, or pass --allow-remote-hosted for a trusted remote host",
+        )
+    display = _hosted_display(api_url)
+    try:
+        status = HostedIngestClient(
+            api_url,
+            timeout=1.0,
+            allow_remote_hosted=allow_remote_hosted,
+        ).health()
+    except (httpx.HTTPError, OSError) as exc:
+        return DoctorCheck(
+            "hosted",
+            "warn",
+            f"{display}/api/health not reachable — {exc}",
             "start the Hosted API (`./scripts/dev.sh`) or ignore if you only run locally",
         )
     if status == 200:
-        return DoctorCheck("hosted", "ok", f"{api_url} reachable")
+        return DoctorCheck("hosted", "ok", f"{display}/api/health reachable")
     return DoctorCheck(
         "hosted",
         "warn",
-        f"{api_url}/api/health returned HTTP {status}",
+        f"{display}/api/health returned HTTP {status}",
         "check the Hosted API log; local runs do not require it",
     )
 
 
-def run_doctor(*, project_root: Path, check_hosted: bool = False) -> int:
+def run_doctor(
+    *, project_root: Path, check_hosted: bool = False, allow_remote_hosted: bool = False
+) -> int:
     """Run local diagnostics and print a colored summary. Returns 0 when no check fails."""
     root = project_root.resolve()
     print(f"Mutiny doctor — {root}")
@@ -224,7 +252,7 @@ def run_doctor(*, project_root: Path, check_hosted: bool = False) -> int:
     checks.append(mutiny_check)
     checks.append(_check_adapter(root))
     if check_hosted:
-        checks.append(_check_hosted(config))
+        checks.append(_check_hosted(config, allow_remote_hosted=allow_remote_hosted))
 
     color = _use_color()
     for check in checks:

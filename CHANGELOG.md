@@ -24,9 +24,12 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
-- `mutiny doctor [--path .] [--check-hosted]` diagnoses Python version, installed
-  packages/adapters, `policy.yaml`, `mutiny.yaml`, and `.mutiny/adapter.py`
-  loading, with OK/WARN/FAIL output, fix hints, and a non-zero exit on failures.
+- `mutiny doctor [--path .] [--check-hosted] [--allow-remote-hosted]` diagnoses
+  Python version, installed packages/adapters, `policy.yaml`, `mutiny.yaml`, and
+  `.mutiny/adapter.py` loading, with `[OK]`/`[WARN]`/`[FAIL]` output, fix hints,
+  and a non-zero exit on failures. `--check-hosted` validates `hosted.api_url`
+  with the same URL safety rules as `mutiny run --hosted` and probes `/api/health`
+  via the no-redirect client without echoing credentials.
 - `mutiny --version` / `-V` from installed metadata (#26, PR #52).
 - String `contains`, `startswith`, and `endswith` policy constraints (#23, PR #51).
 - Clear PASS/FAIL/SKIPPED replay summary (#39, PR #53).

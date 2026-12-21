@@ -184,13 +184,14 @@ Report:  .mutiny/test-report.json
 
 Check local setup before running a campaign: Python version, installed Mutiny
 packages and adapters, `policy.yaml` validation, `mutiny.yaml` validation, and
-loading `.mutiny/adapter.py`. Each check prints `OK`, `WARN`, or `FAIL` with a
+loading `.mutiny/adapter.py`. Each check prints `[OK]`, `[WARN]`, or `[FAIL]` with a
 fix hint; the command exits non-zero when any check fails.
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--path PATH` | cwd | Project root |
 | `--check-hosted` | off | Also probe `hosted.api_url` `/api/health` (unreachable is a non-fatal warning) |
+| `--allow-remote-hosted` | off | Allow `--check-hosted` to contact a non-loopback Hosted host |
 
 ```bash
 mutiny doctor
