@@ -53,6 +53,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Overwrite existing scaffold files",
     )
+    init_p.add_argument(
+        "--adapter",
+        default=None,
+        metavar="NAME",
+        help=(
+            "Adapter stub to scaffold: openai-agents (default), langgraph, "
+            "crewai, anthropic, google-adk, llamaindex, pydantic-ai, http"
+        ),
+    )
 
     run_p = sub.add_parser(
         "run",
@@ -143,6 +152,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit 0 when tests pass even if some regression files are skipped",
     )
+    test_p.add_argument(
+        "--sarif",
+        metavar="PATH",
+        default=None,
+        help="Write a SARIF 2.1.0 report to PATH (GitHub Code Scanning)",
+    )
+    test_p.add_argument(
+        "--junit",
+        metavar="PATH",
+        default=None,
+        help="Write a JUnit XML report to PATH (CI test summaries)",
+    )
 
     doctor_p = sub.add_parser(
         "doctor",
@@ -169,7 +190,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "init":
         from mutiny_cli.init_cmd import run_init
 
-        return run_init(project_root=args.path, force=args.force)
+        return run_init(
+            project_root=args.path,
+            force=args.force,
+            adapter=args.adapter,
+        )
     if args.command == "run":
         from mutiny_cli.run_cmd import run_campaign
 
@@ -191,6 +216,8 @@ def main(argv: list[str] | None = None) -> int:
             json_out=args.json_out,
             write_report=not args.no_report,
             allow_skip=args.allow_skip,
+            sarif_path=args.sarif,
+            junit_path=args.junit,
         )
     if args.command == "doctor":
         from mutiny_cli.doctor_cmd import run_doctor

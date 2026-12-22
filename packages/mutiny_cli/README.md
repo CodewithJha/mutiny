@@ -8,6 +8,7 @@ Install into *your* agent project (not by cloning this monorepo).
 ```bash
 pip install mutiny-ai
 mutiny init
+# or: mutiny init --adapter pydantic-ai
 ```
 
 > Install package **`mutiny-ai`**. CLI command is **`mutiny`**. Do not use bare `pip install mutiny` or `mutiny-sdk` — those are unrelated projects.

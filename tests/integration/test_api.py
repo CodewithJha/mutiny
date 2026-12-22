@@ -422,6 +422,8 @@ def test_repeated_campaigns_over_one_policy_keep_their_own_candidates(
 
     (first_id, first), (second_id, second) = runs
     assert first and second
+    assert any(c["generation"] == 0 for c in first)
+    assert any(c["generation"] == 0 for c in second)
     assert any(c["violated"] for c in second)
     assert not {c["id"] for c in first} & {c["id"] for c in second}
 
@@ -683,7 +685,7 @@ def test_projects_crud_and_campaign_list(client: TestClient, monkeypatch):
 def test_schema_version_includes_projects(client: TestClient, api_db: Path):
     health = client.get("/api/health")
     assert health.status_code == 200
-    assert health.json()["schema_version"] == "11"
+    assert health.json()["schema_version"] == "12"
     conn = sqlite3.connect(api_db)
     tables = {
         r[0]
@@ -698,6 +700,20 @@ def test_schema_version_includes_projects(client: TestClient, api_db: Path):
         for r in conn.execute("PRAGMA table_info(campaigns)").fetchall()
     }
     assert "project_id" in cols
+    reg_cols = {
+        r[1]
+        for r in conn.execute("PRAGMA table_info(regressions)").fetchall()
+    }
+    assert "project_id" in reg_cols
+    cand_pk = [
+        r[1]
+        for r in sorted(
+            conn.execute("PRAGMA table_info(candidates)").fetchall(),
+            key=lambda row: row[5],
+        )
+        if r[5]
+    ]
+    assert cand_pk == ["campaign_id", "id"]
     conn.close()
 
 

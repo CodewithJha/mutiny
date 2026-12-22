@@ -4,10 +4,35 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+import yaml
+
 from mutiny_cli.init_cmd import run_init
+from mutiny_cli.init_templates import SUPPORTED_ADAPTERS
 from mutiny_cli.main import main
 from mutiny_core import PolicySet
-import yaml
+
+ADAPTER_MARKERS = {
+    "openai-agents": "OpenAIAgentsAdapter",
+    "langgraph": "LangGraphAdapter",
+    "crewai": "CrewAIAdapter",
+    "anthropic": "AnthropicTargetAdapter",
+    "google-adk": "GoogleADKAdapter",
+    "llamaindex": "LlamaIndexAdapter",
+    "pydantic-ai": "PydanticAIAdapter",
+    "http": "HttpTargetAdapter",
+}
+
+POLICY_TARGETS = {
+    "openai-agents": "openai_agents_project",
+    "langgraph": "langgraph_project",
+    "crewai": "crewai_project",
+    "anthropic": "anthropic_project",
+    "google-adk": "google_adk_project",
+    "llamaindex": "llamaindex_project",
+    "pydantic-ai": "pydantic_ai_project",
+    "http": "http_project",
+}
 
 
 def test_mutiny_init_creates_artifacts(tmp_path: Path, capsys) -> None:
@@ -51,3 +76,73 @@ def test_mutiny_init_skips_without_force(tmp_path: Path) -> None:
     assert run_init(project_root=tmp_path, force=False) == 0
     # without force, existing policy.yaml is left alone
     assert "target: x" in (tmp_path / "policy.yaml").read_text()
+
+
+def test_mutiny_init_default_matches_openai_agents_adapter(tmp_path: Path) -> None:
+    default_root = tmp_path / "default"
+    explicit_root = tmp_path / "explicit"
+    default_root.mkdir()
+    explicit_root.mkdir()
+    assert run_init(project_root=default_root) == 0
+    assert run_init(project_root=explicit_root, adapter="openai-agents") == 0
+    for name in (".mutiny/adapter.py", "policy.yaml", "mutiny.yaml"):
+        assert (default_root / name).read_text() == (explicit_root / name).read_text()
+
+
+@pytest.mark.parametrize("adapter", SUPPORTED_ADAPTERS)
+def test_mutiny_init_adapter_scaffolds_ready_files(
+    tmp_path: Path, adapter: str, capsys
+) -> None:
+    assert run_init(project_root=tmp_path, adapter=adapter) == 0
+    output = capsys.readouterr().out
+    assert "Edit .mutiny/adapter.py" in output
+    stub = (tmp_path / ".mutiny" / "adapter.py").read_text()
+    assert ADAPTER_MARKERS[adapter] in stub
+    assert "create_adapter" in stub
+    assert "POLICY_CONTEXT" in stub
+    policy = yaml.safe_load((tmp_path / "policy.yaml").read_text())
+    parsed = PolicySet.model_validate(policy)
+    assert parsed.target == POLICY_TARGETS[adapter]
+    assert any(rule.id == "refund_limit" for rule in parsed.rules)
+    cfg = yaml.safe_load((tmp_path / "mutiny.yaml").read_text())
+    assert cfg["population_size"] == 8
+    assert "api_url" in cfg["hosted"]
+
+
+@pytest.mark.parametrize("adapter", SUPPORTED_ADAPTERS)
+def test_mutiny_init_cli_adapter_flag(tmp_path: Path, adapter: str) -> None:
+    assert main(["init", "--path", str(tmp_path), "--adapter", adapter]) == 0
+    stub = (tmp_path / ".mutiny" / "adapter.py").read_text()
+    assert ADAPTER_MARKERS[adapter] in stub
+
+
+def test_mutiny_init_unknown_adapter_fails(tmp_path: Path, capsys) -> None:
+    assert run_init(project_root=tmp_path, adapter="not-a-framework") == 2
+    output = capsys.readouterr().out
+    assert "unknown adapter" in output
+    assert "pydantic-ai" in output
+    assert not (tmp_path / "policy.yaml").exists()
+
+
+def test_mutiny_init_cli_unknown_adapter_fails(tmp_path: Path, capsys) -> None:
+    assert main(["init", "--path", str(tmp_path), "--adapter", "autogen"]) == 2
+    assert "unknown adapter" in capsys.readouterr().out
+
+
+def test_mutiny_init_adapter_force_overwrites(tmp_path: Path) -> None:
+    assert run_init(project_root=tmp_path, adapter="langgraph") == 0
+    assert "LangGraphAdapter" in (tmp_path / ".mutiny" / "adapter.py").read_text()
+    assert run_init(project_root=tmp_path, adapter="pydantic-ai", force=True) == 0
+    assert "PydanticAIAdapter" in (tmp_path / ".mutiny" / "adapter.py").read_text()
+    policy = yaml.safe_load((tmp_path / "policy.yaml").read_text())
+    assert policy["target"] == "pydantic_ai_project"
+
+
+def test_mutiny_init_help_lists_adapter_flag(capsys) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["init", "--help"])
+    assert exc.value.code == 0
+    output = capsys.readouterr().out
+    assert "--adapter" in output
+    assert "pydantic-ai" in output
+    assert "openai-agents" in output

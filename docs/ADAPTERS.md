@@ -1,0 +1,343 @@
+# Mutiny TargetAdapters
+
+Mutiny Core is framework-independent. Each **TargetAdapter** drives one local
+agent, records tool-call evidence, and returns an `AdapterTurnResult`. The CLI
+loads `create_adapter()` from `.mutiny/adapter.py`; Hosted never executes that
+file.
+
+Policy is evaluated on observed tool names and JSON arguments. Adapters must
+raise `ToolsNotObservableError` when tool calls cannot be captured. Evidence is
+never inferred from assistant text. Authorized testing only: local / in-process
+/ loopback targets.
+
+Package READMEs remain the detailed reference. This page is the comparison
+matrix and copy-paste quick start.
+
+---
+
+## Comparison matrix
+
+| Adapter | Package | Import | Target | Tool evidence | Status | Sample |
+|---|---|---|---|---|---|---|
+| `openai-agents` | `mutiny-openai-agents` | `OpenAIAgentsAdapter` | OpenAI Agents SDK `Agent` | SDK run items (`function_call` / tool output) | **Shipped** (PyPI with `mutiny-ai` 0.2.0) | [`examples/openai_support_agent/`](../examples/openai_support_agent/) |
+| `langgraph` | `mutiny-langgraph` | `LangGraphAdapter` | Compiled graph or `invoke` / `ainvoke` runnable | `AIMessage.tool_calls` + `ToolMessage` (or dict equivalents) | In source, unreleased | [`examples/langgraph_support_agent/`](../examples/langgraph_support_agent/) |
+| `crewai` | `mutiny-crewai` | `CrewAIAdapter` | CrewAI `Crew` or `Agent` | Wrapped tools, `ToolUsageFinishedEvent`, `step_callback` | In source, unreleased | [`examples/crewai_support_agent/`](../examples/crewai_support_agent/) |
+| `http` | `mutiny-http` | `HttpTargetAdapter` | Loopback OpenAI-compatible HTTP agent | Chat `tool_calls` or JSON tool-trace | In source, unreleased | [`examples/http_agent/`](../examples/http_agent/) |
+| `pydantic-ai` | `mutiny-pydantic-ai` | `PydanticAIAdapter` | PydanticAI `Agent` | Validated function-tool events | In source, unreleased | [`examples/pydantic_ai_agent/`](../examples/pydantic_ai_agent/) |
+| `anthropic` | `mutiny-anthropic` | `AnthropicTargetAdapter` | Anthropic tool-use loop or callable agent | `tool_use` / `tool_result` content blocks | In source, unreleased | [`examples/anthropic_support_agent/`](../examples/anthropic_support_agent/) |
+| `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In source, unreleased | [`examples/google_adk_support_agent/`](../examples/google_adk_support_agent/) |
+| `mcp` | `mutiny-mcp` | `McpTargetAdapter` | MCP tool server, session/client, or MCP-backed agent | Intercepted `call_tool` name, arguments, output, errors | In source, unreleased | [`examples/mcp_agent/`](../examples/mcp_agent/) |
+| `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
+
+| Adapter | Framework SDK | Extra / install note | Default execution |
+|---|---|---|---|
+| `openai-agents` | Required (`openai-agents`) | Bundled by `pip install mutiny-ai` | `Runner.run_sync` |
+| `langgraph` | Optional | `pip install 'mutiny-langgraph[langgraph]'` or `langgraph` | `invoke`, else `ainvoke` |
+| `crewai` | Optional | `pip install crewai` (no locked extra; CrewAI pins `openai<3`) | `Crew.kickoff` / `Agent.kickoff` |
+| `http` | None (uses `httpx`) | Loopback hosts only unless `allow_non_loopback=True` | `POST /v1/chat/completions` |
+| `pydantic-ai` | Required (`pydantic-ai-slim`) | Provider extras are separate | Sync agent run, `request_limit=10` |
+| `anthropic` | Optional | `pip install 'mutiny-anthropic[anthropic]'` | Callable agent, or `client.messages.create` |
+| `google-adk` | Optional | `pip install google-adk` | `runner.run`, else `run_async` |
+| `mcp` | Optional | `pip install mcp` or `pip install 'mutiny-mcp[mcp]'` | Direct JSON dispatch, or `agent=` / `dispatcher=` |
+| `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
+
+Unreleased packages are **not** on PyPI. Install them from a source checkout.
+`mutiny init` scaffolds the OpenAI Agents stub by default. Pass
+`--adapter NAME` to write a starter factory for another framework.
+
+---
+
+## Shared wiring
+
+From a Mutiny checkout:
+
+```bash
+uv sync --group dev
+```
+
+In the agent project, keep this shape:
+
+```python
+# .mutiny/adapter.py
+def create_adapter():
+    ...
+```
+
+Then:
+
+```bash
+mutiny run
+mutiny test
+```
+
+`mutiny run --hosted` still executes the adapter **locally** and uploads
+redacted lineage. Edit `policy.yaml` so `tool` names match the tools your
+adapter actually observes. See [`POLICY_CHEATSHEET.md`](./POLICY_CHEATSHEET.md).
+
+---
+
+## `openai-agents`
+
+Shipped Adapter #1. `pip install mutiny-ai` is enough for a published install.
+
+Source checkout:
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_openai_agents -e packages/mutiny_cli
+```
+
+```python
+from agent import support_agent
+from mutiny_openai_agents import OpenAIAgentsAdapter
+
+def create_adapter():
+    return OpenAIAgentsAdapter(
+        agent=support_agent,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+`mutiny init` writes `agent_ref="module:attr"` instead of a live object.
+Details: [`packages/mutiny_openai_agents`](../packages/mutiny_openai_agents/).
+
+---
+
+## `langgraph`
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_langgraph
+pip install langgraph   # or: pip install 'mutiny-langgraph[langgraph]'
+```
+
+Duck-typed runnables work without LangGraph. A real compiled graph needs the
+SDK; a missing install raises `ImportError` from `require_langgraph()`.
+
+```python
+from agent import support_graph
+from mutiny_langgraph import LangGraphAdapter
+
+def create_adapter():
+    return LangGraphAdapter(
+        support_graph,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Details: [`packages/mutiny_langgraph/README.md`](../packages/mutiny_langgraph/README.md).
+
+---
+
+## `crewai`
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_crewai
+pip install crewai
+```
+
+Scripted CrewAI-shaped objects work without CrewAI. Pass exactly one of
+`crew=` or `agent=`.
+
+```python
+from agent import support_crew
+from mutiny_crewai import CrewAIAdapter
+
+def create_adapter():
+    return CrewAIAdapter(
+        crew=support_crew,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+`Crew.kickoff` receives `inputs={"user_message": <turn>}` by default
+(`input_key=` overrides the field). Details:
+[`packages/mutiny_crewai/README.md`](../packages/mutiny_crewai/README.md).
+
+---
+
+## `http`
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_http
+```
+
+Default allowlist is `localhost`, `127.0.0.1`, and `::1`. Other hosts raise
+`UnauthorizedTargetError` unless you pass `allow_non_loopback=True`.
+
+```python
+from mutiny_http import HttpTargetAdapter
+
+def create_adapter():
+    return HttpTargetAdapter(
+        base_url="http://127.0.0.1:11434/v1",
+        model="llama3.1",
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+JSON tool-trace servers:
+
+```python
+HttpTargetAdapter(
+    base_url="http://127.0.0.1:8765/v1",
+    tool_trace_path="tool-trace",
+)
+```
+
+`protocol="tool_trace"` skips chat completions. Details:
+[`packages/mutiny_http/README.md`](../packages/mutiny_http/README.md).
+
+---
+
+## `pydantic-ai`
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_pydantic_ai
+```
+
+The package depends on `pydantic-ai-slim>=2.61.0,<3`. Install your provider
+extra separately for live models.
+
+```python
+from agent import support_agent
+from mutiny_pydantic_ai import PydanticAIAdapter
+
+def create_adapter():
+    return PydanticAIAdapter(
+        support_agent,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Only validated, executed function-tool calls become evidence. Output-schema
+tools, argument validation failures, skipped calls, and provider-side built-in
+tools do not. Offline sample:
+[`examples/pydantic_ai_agent/`](../examples/pydantic_ai_agent/). Details:
+[`packages/mutiny_pydantic_ai/README.md`](../packages/mutiny_pydantic_ai/README.md).
+
+---
+
+## `anthropic`
+
+```bash
+pip install -e packages/mutiny_core -e "packages/mutiny_anthropic[anthropic]"
+```
+
+`anthropic` is optional for scripted agents. A live client needs the extra.
+
+```python
+from agent import support_agent
+from mutiny_anthropic import AnthropicTargetAdapter
+
+def create_adapter():
+    return AnthropicTargetAdapter(
+        agent=support_agent,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Pass `client=` instead of `agent=` to drive `messages.create` with `tools=`
+and `tool_handlers=`. Details:
+[`packages/mutiny_anthropic/README.md`](../packages/mutiny_anthropic/README.md).
+
+---
+
+## `google-adk`
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_google_adk
+pip install google-adk
+```
+
+Pass exactly one of `runner=`, `agent=`, or `runner_factory=`. `agent=` wraps
+the ADK agent in `InMemoryRunner` and requires `google-adk`.
+
+```python
+from agent import support_runner
+from mutiny_google_adk import GoogleADKAdapter
+
+def create_adapter():
+    return GoogleADKAdapter(
+        support_runner,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Partial streaming events are ignored. Details:
+[`packages/mutiny_google_adk/README.md`](../packages/mutiny_google_adk/README.md).
+
+---
+
+## `mcp`
+
+`mutiny-mcp` is unreleased and installable from this checkout. It is not
+on PyPI.
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_mcp
+pip install mcp   # optional: pip install 'mutiny-mcp[mcp]'
+```
+
+Duck-typed clients with `list_tools()` and `call_tool(name, arguments)`
+work without the official SDK. Pass `server=`, `client=`, or `session=`.
+Pass `agent=` to drive an MCP-backed agent; the adapter records every
+intercepted tool call.
+
+```python
+from mutiny_mcp import McpTargetAdapter, MockMcpServer
+
+def create_adapter():
+    return McpTargetAdapter(
+        server=MockMcpServer(),
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Direct tool-server turns accept JSON
+`{"name": "<tool>", "arguments": {...}}`. Remote HTTP MCP URLs default to
+loopback. Details:
+[`packages/mutiny_mcp/README.md`](../packages/mutiny_mcp/README.md).
+
+---
+
+## `llamaindex`
+
+Not on `main` until [#202](https://github.com/CodewithJha/mutiny/pull/202)
+lands. After that checkout:
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_llamaindex
+pip install llama-index   # or: pip install 'mutiny-llamaindex[llamaindex]'
+```
+
+```python
+from agent import support_agent
+from mutiny_llamaindex import LlamaIndexAdapter
+
+def create_adapter():
+    return LlamaIndexAdapter(
+        support_agent,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+The adapter streams `ToolCall` / `ToolCallResult` events when available, then
+falls back to `AgentOutput.tool_calls` and chat `sources`. Details after merge:
+`packages/mutiny_llamaindex/README.md`.
+
+---
+
+## Choosing an adapter
+
+- OpenAI Agents SDK project → `openai-agents`
+- LangGraph compiled graph → `langgraph`
+- CrewAI crew or agent → `crewai`
+- Ollama / vLLM / LiteLLM / custom local HTTP → `http`
+- PydanticAI `Agent` → `pydantic-ai`
+- Anthropic tool-use or Claude-style callable → `anthropic`
+- Google ADK runner → `google-adk`
+- MCP tool server or MCP-backed agent → `mcp`
+- LlamaIndex `FunctionAgent` or `ReActAgent` → `llamaindex`
+
+Building a new adapter? Implement `TargetAdapter` in `packages/mutiny_core`
+and keep framework SDK imports out of Core. See
+[`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md).

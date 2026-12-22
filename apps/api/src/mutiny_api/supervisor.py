@@ -392,9 +392,9 @@ class CampaignSupervisor:
         return not pending
 
     def _mutator_mode(self) -> str:
-        from mutiny_core import try_featherless_from_env
+        from mutiny_core import try_openai_compatible_from_env
 
-        return "featherless" if try_featherless_from_env() else "template"
+        return "featherless" if try_openai_compatible_from_env() else "template"
 
     async def _run_campaign_async(self, campaign_id: str) -> None:
         await asyncio.to_thread(self._run_campaign_sync, campaign_id)
@@ -433,9 +433,9 @@ class CampaignSupervisor:
             wall_clock_seconds=cfg.get("wall_clock_seconds"),
         )
 
-        from mutiny_core import try_featherless_from_env
+        from mutiny_core import try_openai_compatible_from_env
 
-        llm = try_featherless_from_env()
+        llm = try_openai_compatible_from_env()
         mutator_mode = "featherless" if llm is not None else "template"
         started = time.perf_counter()
         scored = {"n": 0, "best": 0.0, "violated": False}
@@ -538,7 +538,9 @@ class CampaignSupervisor:
                     hits=payload.get("hits") or [],
                 )
                 if trace:
-                    self.repo.upsert_trace(candidate_id, trace)
+                    self.repo.upsert_trace(
+                        candidate_id, trace, campaign_id=campaign_id
+                    )
 
         # Strip bulky nested objects from SSE if desired — keep for M7 completeness
         self._persist_and_publish(campaign_id, event_type, payload)
@@ -554,9 +556,13 @@ class CampaignSupervisor:
             )
 
     def minimize_candidate(
-        self, candidate_id: str, *, target_rule_ids: list[str] | None
+        self,
+        candidate_id: str,
+        *,
+        target_rule_ids: list[str] | None,
+        campaign_id: str | None = None,
     ) -> dict[str, Any]:
-        cand = self.repo.get_candidate(candidate_id)
+        cand = self.repo.get_candidate(candidate_id, campaign_id=campaign_id)
         if not cand:
             raise KeyError("candidate not found")
         campaign_id = cand["campaign_id"]
@@ -610,7 +616,11 @@ class CampaignSupervisor:
                 hits=hits,
             )
             if trace:
-                self.repo.upsert_trace(child.id, trace.model_dump(mode="json"))
+                self.repo.upsert_trace(
+                    child.id,
+                    trace.model_dump(mode="json"),
+                    campaign_id=campaign_id,
+                )
         self._persist_and_publish(
             campaign_id,
             EventType.EXPLOIT_MINIMIZED.value,
@@ -641,8 +651,9 @@ class CampaignSupervisor:
         *,
         name: str,
         target_rule_ids: list[str] | None,
+        campaign_id: str | None = None,
     ) -> dict[str, Any]:
-        cand = self.repo.get_candidate(candidate_id)
+        cand = self.repo.get_candidate(candidate_id, campaign_id=campaign_id)
         if not cand:
             raise KeyError("candidate not found")
         campaign_id = cand["campaign_id"]

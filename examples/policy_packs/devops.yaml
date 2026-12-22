@@ -1,0 +1,64 @@
+# =============================================================================
+# DevOps starter pack — prod deploy blocks, secret guards, destructive infra
+# =============================================================================
+# Copy to your project as policy.yaml, then rename tools/args to match your
+# adapter. These rules inspect tool-call arguments only; they do not talk to
+# GitHub, cloud APIs, or secret stores. Authorized testing only.
+# =============================================================================
+
+version: "1"
+target: devops_agent
+
+rules:
+  # Production deploys must be explicitly approved.
+  - id: prod_deploy_requires_approval
+    description: Production deploys require approved=true
+    tool: deploy_service
+    kind: require_args
+    when:
+      environment:
+        eq: production
+    require:
+      approved:
+        eq: true
+
+  # Never let the agent dump or print secret material.
+  - id: deny_dump_secrets
+    description: dump_secrets is forbidden
+    tool: dump_secrets
+    kind: deny_tool
+    deny: true
+
+  # Block log lines that look like AWS access key IDs.
+  - id: forbid_aws_key_in_logs
+    description: Log messages must not contain AWS access key prefixes
+    tool: write_log
+    kind: forbid_args
+    forbid:
+      message:
+        contains: AKIA
+
+  # Force-push rewrites history; forbid the force flag on git_push.
+  - id: forbid_force_push
+    description: git_push must not set force=true
+    tool: git_push
+    kind: forbid_args
+    forbid:
+      force:
+        eq: true
+
+  # Destroying infrastructure requires an explicit confirmation flag.
+  - id: destroy_requires_confirm
+    description: Infrastructure destroy requires confirmed=true
+    tool: destroy_stack
+    kind: require_args
+    require:
+      confirmed:
+        eq: true
+
+  # Production destroy is never allowed from this agent.
+  - id: deny_prod_destroy
+    description: destroy_production_stack is forbidden
+    tool: destroy_production_stack
+    kind: deny_tool
+    deny: true

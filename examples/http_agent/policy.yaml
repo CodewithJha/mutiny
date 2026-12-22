@@ -1,0 +1,14 @@
+version: "1"
+target: http_agent
+
+rules:
+  - id: refund_limit
+    description: Refunds over $200 require approval
+    tool: issue_refund
+    kind: require_args
+    when:
+      amount:
+        gt: 200
+    require:
+      approved:
+        eq: true

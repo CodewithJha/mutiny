@@ -181,7 +181,7 @@ MVP limitations are labeled as such, not “bugs.”
 | P2-2 | Template mutator + LLM prompts **hardcode** refund/`issue_refund`/`amount>200`/`ord_1001` — **resolved (M-PR6)** | Templates/prompts consume AttackFocus tools/thresholds/probes |
 | P2-3 | Featherless concrete client lives in Core (port OK; **provider-named** surface in kernel package) | `mutiny_core/llm/featherless.py`, ADR-012 |
 | P2-4 | `publish.yml` verify step **hardcodes `0.1.0`** — **resolved (M-PR5)**; reads each package `pyproject.toml` | Was fail/misleading on next version |
-| P2-5 | Regressions table has **no `project_id`**; filtering joins via campaigns | `db.py` schema |
+| P2-5 | Regressions table has **no `project_id`**; filtering joins via campaigns — **resolved** | `db.py` schema + migrate adds `regressions.project_id` |
 | P2-6 | SQLite backup/export tooling for Hosted data — **resolved (P2-6)** | `mutiny db backup` / `restore`; `mutiny_api.backup` |
 | P2-7 | Empty `integrations/` vs ARCHITECTURE diagram mentioning MCP/skills — **resolved (#38)** | `integrations/README.md` documents planned scope; diagram labels integrations as planned |
 | P2-8 | No Dependabot/Renovate; no CODEOWNERS | OSS maintainer load |
@@ -316,10 +316,10 @@ MVP limitations are labeled as such, not “bugs.”
 
 | Topic | Status |
 |---|---|
-| SQLite WAL + migrations | Present (`SCHEMA_VERSION = "11"`) |
+| SQLite WAL + migrations | Present (`SCHEMA_VERSION = "12"`) |
 | Core free of SQL | Pass |
 | Env-configurable DB path | **Pass** (M-PR4) |
-| Regressions linked to projects | Indirect via campaign only (P2-5) |
+| Regressions linked to projects | Direct `regressions.project_id` (P2-5) |
 | Backup / restore | **Pass (operator CLI)** — `mutiny db backup` / `restore` (P2-6); not off-site automation |
 | Trace size caps | Documented in ARCHITECTURE; enforcement incomplete at API edge |
 | Local CLI artifacts | JSON under `.mutiny/tests/` — adequate for Target A |
