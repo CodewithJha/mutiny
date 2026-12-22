@@ -130,9 +130,23 @@ def _check_mutiny_yaml(root: Path) -> tuple[DoctorCheck, dict[str, Any]]:
             {},
         )
     try:
-        config = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return (
+            DoctorCheck(
+                "mutiny.yaml",
+                "fail",
+                f"could not read mutiny.yaml — {exc}",
+                "make sure mutiny.yaml is a readable file",
+            ),
+            {},
+        )
+    try:
+        config = yaml.safe_load(text)
     except yaml.YAMLError as exc:
         return DoctorCheck("mutiny.yaml", "fail", f"invalid YAML — {exc}", "fix the YAML syntax"), {}
+    if config is None:
+        config = {}
     if not isinstance(config, dict):
         return (
             DoctorCheck("mutiny.yaml", "fail", "mutiny.yaml must be a mapping", "restore a mapping of settings"),

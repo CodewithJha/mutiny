@@ -94,6 +94,28 @@ def test_doctor_invalid_mutiny_yaml(tmp_path: Path, capsys) -> None:
     assert "[FAIL] mutiny.yaml: invalid settings" in out
 
 
+def test_doctor_mutiny_yaml_must_be_mapping(tmp_path: Path, capsys) -> None:
+    _healthy_project(tmp_path)
+    for content in ("[]\n", "false\n"):
+        (tmp_path / "mutiny.yaml").write_text(content, encoding="utf-8")
+        code = main(["doctor", "--path", str(tmp_path)])
+        out = capsys.readouterr().out
+        assert code == 1
+        assert "[FAIL] mutiny.yaml: mutiny.yaml must be a mapping" in out
+
+
+def test_doctor_mutiny_yaml_directory_reports_failure(tmp_path: Path, capsys) -> None:
+    _healthy_project(tmp_path)
+    (tmp_path / "mutiny.yaml").unlink()
+    (tmp_path / "mutiny.yaml").mkdir()
+    code = main(["doctor", "--path", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "[FAIL] mutiny.yaml: could not read mutiny.yaml" in out
+    assert "hint: make sure mutiny.yaml is a readable file" in out
+    assert "Traceback" not in out
+
+
 def test_doctor_invalid_adapter(tmp_path: Path, capsys) -> None:
     _healthy_project(tmp_path)
     (tmp_path / ".mutiny" / "adapter.py").write_text(
