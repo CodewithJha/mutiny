@@ -24,6 +24,11 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny diff BASELINE CANDIDATE` compares two saved
+  `.mutiny/test-report.json` files by regression ID and violated rule IDs, reports
+  new, fixed, and unchanged violations with missing and skipped cases listed
+  separately, supports `--json`, and exits 1 on new violations
+  (`--no-fail-on-regression` to disable) or 2 on malformed reports.
 - `mutiny doctor [--path .] [--check-hosted] [--allow-remote-hosted]` diagnoses
   Python version, installed packages/adapters, `policy.yaml`, `mutiny.yaml`, and
   `.mutiny/adapter.py` loading, with `[OK]`/`[WARN]`/`[FAIL]` output, fix hints,

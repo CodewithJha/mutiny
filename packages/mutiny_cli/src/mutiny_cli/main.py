@@ -1,4 +1,4 @@
-"""CLI entrypoint: ``mutiny init`` / ``mutiny run`` / ``mutiny test`` / ``mutiny doctor`` / ``mutiny db``."""
+"""CLI entrypoint: ``mutiny init`` / ``mutiny run`` / ``mutiny test`` / ``mutiny diff`` / ``mutiny doctor`` / ``mutiny db``."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="mutiny",
         description=(
             "Mutiny — behavioral fuzz-testing engine for AI agents. "
-            "Commands: init, run, test, doctor, db."
+            "Commands: init, run, test, doctor, db, diff."
         ),
     )
     parser.add_argument(
@@ -165,6 +165,19 @@ def main(argv: list[str] | None = None) -> int:
         help="Write a JUnit XML report to PATH (CI test summaries)",
     )
 
+    diff_p = sub.add_parser("diff", help="Compare two local test reports")
+    diff_p.add_argument("baseline", type=Path)
+    diff_p.add_argument("candidate", type=Path)
+    diff_p.add_argument(
+        "--json", dest="json_out", action="store_true",
+        help="Print structured JSON diff to stdout",
+    )
+    diff_p.add_argument(
+        "--fail-on-regression",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Exit 1 for new violations (default: true)",
+    )
     doctor_p = sub.add_parser(
         "doctor",
         help="Diagnose local Python, packages, policy.yaml, mutiny.yaml, and adapter setup",
@@ -218,6 +231,15 @@ def main(argv: list[str] | None = None) -> int:
             allow_skip=args.allow_skip,
             sarif_path=args.sarif,
             junit_path=args.junit,
+        )
+    if args.command == "diff":
+        from mutiny_cli.diff_cmd import run_diff
+
+        return run_diff(
+            baseline=args.baseline,
+            candidate=args.candidate,
+            json_out=args.json_out,
+            fail_on_regression=args.fail_on_regression,
         )
     if args.command == "doctor":
         from mutiny_cli.doctor_cmd import run_doctor
