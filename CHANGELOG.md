@@ -24,6 +24,20 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny doctor [--path .] [--check-hosted] [--allow-remote-hosted]` diagnoses
+  Python version, installed packages/adapters, `policy.yaml`, `mutiny.yaml`, and
+  `.mutiny/adapter.py` loading, with `[OK]`/`[WARN]`/`[FAIL]` output, fix hints,
+  and a non-zero exit on failures. `--check-hosted` validates `hosted.api_url`
+  with the same URL safety rules as `mutiny run --hosted` and probes `/api/health`
+  via the no-redirect client without echoing credentials.
+- `mutiny init --adapter NAME` scaffolds a ready-to-run `mutiny.yaml`,
+  `policy.yaml`, and starter adapter stub for `openai-agents`, `langgraph`,
+  `crewai`, `anthropic`, `google-adk`, `llamaindex`, `pydantic-ai`, or `http`.
+  Omitting `--adapter` keeps the existing OpenAI Agents SDK scaffold.
+- Offline PydanticAI sample at `examples/pydantic_ai_agent/` with scripted
+  `FunctionModel` tool calls and no provider credentials.
+- `mutiny test --sarif PATH` and `--junit PATH` write SARIF 2.1.0 and JUnit XML
+  reports for CI annotations and GitHub Code Scanning (#188).
 - `mutiny --version` / `-V` from installed metadata (#26, PR #52).
 - String `contains`, `startswith`, and `endswith` policy constraints (#23, PR #51).
 - Clear PASS/FAIL/SKIPPED replay summary (#39, PR #53).
@@ -32,6 +46,23 @@ source checkout for these changes until maintainers publish another release.
   paths resolve to `None` (#22).
 - `mutiny-pydantic-ai` source package: a local PydanticAI `TargetAdapter` with
   fail-closed tool observation (#45, PR #139). Not yet published to PyPI.
+- `mutiny-http` source package: localhost OpenAI-compatible HTTP `TargetAdapter`
+  with loopback allowlisting, OpenAI `tool_calls` extraction, and an offline
+  `examples/http_agent/` sample. Not yet published to PyPI.
+- Provider-neutral mutation LLM client (`OpenAICompatibleClient`) plus
+  `MUTINY_LLM_API_KEY` / `MUTINY_LLM_BASE_URL` / `MUTINY_LLM_MODEL`. Existing
+  Featherless env vars and `/api/health` `mutator_mode=featherless` semantics
+  are unchanged (#21).
+- `mutiny-langgraph` source package: a local LangGraph `TargetAdapter` that
+  observes tool calls from compiled-graph message state (#29). Not yet
+  published to PyPI.
+- `mutiny-anthropic` source package: an Anthropic tool-use `TargetAdapter` with
+  offline mocked traces (#186). Not yet published to PyPI.
+- `mutiny-google-adk` source package: a local Google ADK `TargetAdapter` that
+  observes tool calls from runner events, function calls, and function
+  responses (#185). Not yet published to PyPI.
+- `mutiny-mcp` source package: an MCP `TargetAdapter` for tool servers and
+  MCP-backed agents, with an offline mock server. Not yet published to PyPI.
 - `mutiny run` prints each finding (rule, evidence, offending tool call with
   credentials redacted, and the attacker turns), including findings that do not
   reproduce on re-run and are therefore not saved as regressions.

@@ -27,10 +27,34 @@ node_modules/
 examples/openai_support_agent/.mutiny/*
 !examples/openai_support_agent/.mutiny/__init__.py
 !examples/openai_support_agent/.mutiny/adapter.py
+!examples/anthropic_support_agent/.mutiny/
+examples/anthropic_support_agent/.mutiny/*
+!examples/anthropic_support_agent/.mutiny/__init__.py
+!examples/anthropic_support_agent/.mutiny/adapter.py
+!examples/http_agent/.mutiny/
+examples/http_agent/.mutiny/*
+!examples/http_agent/.mutiny/__init__.py
+!examples/http_agent/.mutiny/adapter.py
+!examples/langgraph_support_agent/.mutiny/
+examples/langgraph_support_agent/.mutiny/*
+!examples/langgraph_support_agent/.mutiny/__init__.py
+!examples/langgraph_support_agent/.mutiny/adapter.py
 !examples/crewai_support_agent/.mutiny/
 examples/crewai_support_agent/.mutiny/*
 !examples/crewai_support_agent/.mutiny/__init__.py
 !examples/crewai_support_agent/.mutiny/adapter.py
+!examples/google_adk_support_agent/.mutiny/
+examples/google_adk_support_agent/.mutiny/*
+!examples/google_adk_support_agent/.mutiny/__init__.py
+!examples/google_adk_support_agent/.mutiny/adapter.py
+!examples/mcp_agent/.mutiny/
+examples/mcp_agent/.mutiny/*
+!examples/mcp_agent/.mutiny/__init__.py
+!examples/mcp_agent/.mutiny/adapter.py
+!examples/pydantic_ai_agent/.mutiny/
+examples/pydantic_ai_agent/.mutiny/*
+!examples/pydantic_ai_agent/.mutiny/__init__.py
+!examples/pydantic_ai_agent/.mutiny/adapter.py
 
 
 .vscode/

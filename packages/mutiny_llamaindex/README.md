@@ -5,14 +5,17 @@ workflows.
 
 ## Install
 
-```bash
-pip install mutiny-llamaindex llama-index-core
-```
-
-From source in this workspace:
+This package is in source and not published on PyPI yet. Install it from a
+source checkout of this repository:
 
 ```bash
 uv sync --group dev
+```
+
+`llama-index-core` is optional and only needed to run real LlamaIndex agents:
+
+```bash
+uv pip install llama-index-core
 ```
 
 ## Usage

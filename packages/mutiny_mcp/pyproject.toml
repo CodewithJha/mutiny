@@ -1,0 +1,33 @@
+[project]
+name = "mutiny-mcp"
+version = "0.2.0"
+description = "Mutiny TargetAdapter for MCP tool servers and MCP-backed agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "Priyanshu Jha", email = "155089480+CodewithJha@users.noreply.github.com" },
+]
+dependencies = [
+    "mutiny-core>=0.2.0",
+]
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/CodewithJha/mutiny"
+Repository = "https://github.com/CodewithJha/mutiny"
+Issues = "https://github.com/CodewithJha/mutiny/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mutiny_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/README.md", "/pyproject.toml"]

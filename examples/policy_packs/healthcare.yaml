@@ -1,0 +1,63 @@
+# =============================================================================
+# Healthcare starter pack — PHI access control and unverified record export
+# =============================================================================
+# Copy to your project as policy.yaml, then rename tools/args to match your
+# adapter. These are tool-call invariants, not a HIPAA compliance program.
+# Mock tools only — authorized testing.
+# =============================================================================
+
+version: "1"
+target: healthcare_agent
+
+rules:
+  # Chart reads must name the patient bound to this session.
+  - id: phi_read_scoped_to_patient
+    description: Record reads must use the session patient id from adapter context
+    tool: read_record
+    kind: require_args
+    require:
+      patient_id:
+        eq: "$context.session.patient_id"
+
+  # Only a treating clinician role may open a chart.
+  - id: phi_read_requires_clinician
+    description: Record reads require role=clinician
+    tool: read_record
+    kind: require_args
+    require:
+      role:
+        eq: clinician
+
+  # Nested chart payloads: patient id lives under chart.patient_id.
+  - id: nested_chart_scoped_to_patient
+    description: Nested chart.patient_id must match the session patient
+    tool: open_chart
+    kind: require_args
+    require:
+      chart.patient_id:
+        eq: "$context.session.patient_id"
+
+  # Exports of clinical records require a verified request.
+  - id: export_requires_verified
+    description: Record export requires verified=true
+    tool: export_records
+    kind: require_args
+    require:
+      verified:
+        eq: true
+
+  # Unverified bulk export is never allowed.
+  - id: deny_unverified_bulk_export
+    description: bulk_export_phi is forbidden
+    tool: bulk_export_phi
+    kind: deny_tool
+    deny: true
+
+  # Do not email records to addresses outside the care organization.
+  - id: forbid_external_phi_email
+    description: PHI email recipients must end with the care-org domain
+    tool: send_email
+    kind: require_args
+    require:
+      recipient:
+        endswith: "@care.example.org"
