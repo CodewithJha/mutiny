@@ -352,6 +352,8 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | Google ADK | In source, unreleased — [`packages/mutiny_google_adk`](./packages/mutiny_google_adk/README.md) (not on PyPI yet) |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) and [`examples/pydantic_ai_agent`](./examples/pydantic_ai_agent/) (not on PyPI yet) |
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
+| LlamaIndex | In source, unreleased — [`packages/mutiny_llamaindex`](./packages/mutiny_llamaindex/README.md) (not on PyPI yet) |
+| PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 | MCP tool servers / MCP-backed agents | In source, unreleased — [`packages/mutiny_mcp`](./packages/mutiny_mcp/README.md) (not on PyPI yet) |
