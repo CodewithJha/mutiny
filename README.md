@@ -369,6 +369,7 @@ Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port 
 | `mutiny init [--path] [--force] [--adapter NAME]` | Scaffold `.mutiny/adapter.py` + `policy.yaml` + `mutiny.yaml` (`--adapter` selects the framework stub; default remains OpenAI Agents SDK) |
 | `mutiny run [--path] [--hosted] [--hosted-url] [--no-hosted] [--attestation]` | Local campaign by default; Hosted only with `--hosted` / `--hosted-url` |
 | `mutiny test [id] [--path] [--failed] [--json] [--no-report] [--sarif PATH] [--junit PATH]` | Replay `.mutiny/tests/` (PASS / FAIL / SKIPPED); optional single id; SARIF / JUnit export for CI |
+| `mutiny doctor [--path] [--check-hosted] [--allow-remote-hosted]` | Diagnose Python, packages, `policy.yaml`, `mutiny.yaml`, `.mutiny/adapter.py`, and optional Hosted reachability |
 | `mutiny db backup --out … [--db] [--overwrite]` | Consistent Hosted SQLite backup (operator; WAL-aware; needs Hosted `mutiny-api` / workspace — not required for Local CLI) |
 | `mutiny db restore --from … [--db] [--force]` | Destructive restore into an explicit DB path (requires `--force` if dest exists; same Hosted/`mutiny-api` note) |
 

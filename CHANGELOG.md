@@ -24,6 +24,12 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny doctor [--path .] [--check-hosted] [--allow-remote-hosted]` diagnoses
+  Python version, installed packages/adapters, `policy.yaml`, `mutiny.yaml`, and
+  `.mutiny/adapter.py` loading, with `[OK]`/`[WARN]`/`[FAIL]` output, fix hints,
+  and a non-zero exit on failures. `--check-hosted` validates `hosted.api_url`
+  with the same URL safety rules as `mutiny run --hosted` and probes `/api/health`
+  via the no-redirect client without echoing credentials.
 - `mutiny init --adapter NAME` scaffolds a ready-to-run `mutiny.yaml`,
   `policy.yaml`, and starter adapter stub for `openai-agents`, `langgraph`,
   `crewai`, `anthropic`, `google-adk`, `llamaindex`, `pydantic-ai`, or `http`.
