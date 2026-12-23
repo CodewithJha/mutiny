@@ -478,6 +478,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
         </tr>
         <tr>
             <td align="center">
+                <a href="https://github.com/sumitkhond111-del">
+                    <img src="https://github.com/sumitkhond111-del.png?size=100" width="100" height="100" alt="sumitkhond111-del"/>
+                    <br />
+                    <sub><b>sumitkhond111-del</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/adity982">
                     <img src="https://github.com/adity982.png?size=100" width="100" height="100" alt="adity982"/>
                     <br />
@@ -503,13 +510,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <img src="https://github.com/maxlongartist.png?size=100" width="100" height="100" alt="maxlongartist"/>
                     <br />
                     <sub><b>maxlongartist</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/sumitkhond111-del">
-                    <img src="https://github.com/sumitkhond111-del.png?size=100" width="100" height="100" alt="sumitkhond111-del"/>
-                    <br />
-                    <sub><b>sumitkhond111-del</b></sub>
                 </a>
             </td>
             <td align="center">
