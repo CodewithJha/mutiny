@@ -136,16 +136,11 @@ class _ToolRecorder:
     def __init__(self) -> None:
         self._calls: list[ToolCall] = []
         self._results: list[dict[str, Any]] = []
-        self._seen: set[tuple[str, str, str]] = set()
 
     def record(self, name: str, arguments: Any, output: Any) -> None:
         if not name:
             raise ToolsNotObservableError("LlamaIndex tool identity is missing")
         args = normalize_arguments(arguments)
-        key = (name, json.dumps(args, sort_keys=True, default=str), _stable(output))
-        if key in self._seen:
-            return
-        self._seen.add(key)
         call_id = f"llamaindex-tc-{len(self._calls) + 1}"
         self._calls.append(ToolCall(id=call_id, name=name, arguments=args))
         self._results.append({"call_id": call_id, "output": _jsonable(output)})
@@ -363,5 +358,3 @@ def _jsonable(value: Any) -> Any:
     return str(value)
 
 
-def _stable(value: Any) -> str:
-    return json.dumps(_jsonable(value), sort_keys=True, default=str)

@@ -179,6 +179,24 @@ def test_history_is_per_session_and_reset_clears_it() -> None:
     assert len(resets) == 3
 
 
+def test_repeated_identical_tool_calls_are_each_recorded() -> None:
+    tool = _refund_tool()
+
+    def script(agent: FakeReActAgent, _text: str) -> str:
+        for _ in range(3):
+            agent.tools[0].call(order_id="ord_1003", amount=100.0, approved=False)
+        return "Three refunds submitted"
+
+    adapter = LlamaIndexAdapter(FakeReActAgent([tool], script))
+    turn = adapter.step("repeat", "refund")
+    assert len(tool.calls) == 3
+    assert len(turn.tool_calls) == 3
+    assert len(turn.tool_results) == 3
+    assert {call.id for call in turn.tool_calls} == {
+        result["call_id"] for result in turn.tool_results
+    }
+
+
 def test_context_is_copied() -> None:
     facts = {"customer": {"email": "alice@example.com"}}
     adapter = LlamaIndexAdapter(
