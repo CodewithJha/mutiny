@@ -18,7 +18,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 | `packages/mutiny_google_adk/` | `mutiny-google-adk` | Unreleased Google ADK adapter in source (not on PyPI yet) |
 | `packages/mutiny_mcp/` | `mutiny-mcp` | Unreleased MCP adapter in source (not on PyPI yet) |
 | `examples/anthropic_support_agent/` | Sample project | Offline scripted Anthropic agent; no `ANTHROPIC_API_KEY` |
-| `packages/mutiny_cli/` | `mutiny-ai` (import: `mutiny_cli`) | Console script `mutiny` (`init`, `run`, `test`, `db`) |
+| `packages/mutiny_cli/` | `mutiny-ai` (import: `mutiny_cli`) | Console script `mutiny` (`init`, `run`, `test`, `doctor`, `db`) |
 | `apps/api/` | `mutiny-api` (unreleased) | Hosted FastAPI + SQLite control plane (`python -m mutiny_api`) |
 | `apps/demo_agent/` | `demo-agent` | Mock-tool demo support agent for local Hosted demo |
 | `apps/web/` | `web` (Next.js 15 / React 19) | Optional Hosted UI (Node ≥ 20) |
@@ -45,7 +45,7 @@ Root `pyproject.toml` is an unversioned `uv` workspace (Python ≥ 3.11), not an
 ```bash
 uv sync --group dev          # workspace + pytest + pinned ruff==0.17.0
 uv sync --group llm          # optional mutiny-core[llm] dependency
-uv run mutiny --help         # subcommands: db, init, run, test
+uv run mutiny --help         # subcommands: db, doctor, init, run, test
 ```
 Alternate editable install (no root package): `pip install -e packages/mutiny_core -e packages/mutiny_openai_agents -e packages/mutiny_cli`.
 

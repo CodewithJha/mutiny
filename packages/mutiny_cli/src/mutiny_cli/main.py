@@ -1,4 +1,4 @@
-"""CLI entrypoint: ``mutiny init`` / ``mutiny run`` / ``mutiny test`` / ``mutiny db`` / ``mutiny diff``."""
+"""CLI entrypoint: ``mutiny init`` / ``mutiny run`` / ``mutiny test`` / ``mutiny diff`` / ``mutiny doctor`` / ``mutiny db``."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="mutiny",
         description=(
             "Mutiny — behavioral fuzz-testing engine for AI agents. "
-            "Commands: init, run, test, db, diff."
+            "Commands: init, run, test, doctor, db, diff."
         ),
     )
     parser.add_argument(
@@ -178,6 +178,26 @@ def main(argv: list[str] | None = None) -> int:
         default=True,
         help="Exit 1 for new violations (default: true)",
     )
+    doctor_p = sub.add_parser(
+        "doctor",
+        help="Diagnose local Python, packages, policy.yaml, mutiny.yaml, and adapter setup",
+    )
+    doctor_p.add_argument(
+        "--path",
+        type=Path,
+        default=Path.cwd(),
+        help="Project root (default: cwd)",
+    )
+    doctor_p.add_argument(
+        "--check-hosted",
+        action="store_true",
+        help="Also probe hosted.api_url /api/health (non-fatal warning when unreachable)",
+    )
+    doctor_p.add_argument(
+        "--allow-remote-hosted",
+        action="store_true",
+        help="Allow the --check-hosted probe to contact a non-loopback Hosted host",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "init":
@@ -220,6 +240,14 @@ def main(argv: list[str] | None = None) -> int:
             candidate=args.candidate,
             json_out=args.json_out,
             fail_on_regression=args.fail_on_regression,
+        )
+    if args.command == "doctor":
+        from mutiny_cli.doctor_cmd import run_doctor
+
+        return run_doctor(
+            project_root=args.path,
+            check_hosted=args.check_hosted,
+            allow_remote_hosted=args.allow_remote_hosted,
         )
     if args.command == "db":
         from mutiny_cli.db_cmd import run_db_command

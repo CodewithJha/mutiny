@@ -587,6 +587,11 @@ class HostedIngestClient:
             self._raise_for_response(r, action=action)
             return r.json()
 
+    def health(self) -> int:
+        """Probe ``/api/health`` with the no-redirect client; return HTTP status."""
+        with self._client() as client:
+            return int(client.get("/api/health").status_code)
+
     def open_campaign(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._post("/api/ingest/v1/campaigns", payload, action="campaign open")
 

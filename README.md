@@ -369,6 +369,8 @@ Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port 
 | `mutiny init [--path] [--force] [--adapter NAME]` | Scaffold `.mutiny/adapter.py` + `policy.yaml` + `mutiny.yaml` (`--adapter` selects the framework stub; default remains OpenAI Agents SDK) |
 | `mutiny run [--path] [--hosted] [--hosted-url] [--no-hosted] [--attestation]` | Local campaign by default; Hosted only with `--hosted` / `--hosted-url` |
 | `mutiny test [id] [--path] [--failed] [--json] [--no-report] [--sarif PATH] [--junit PATH]` | Replay `.mutiny/tests/` (PASS / FAIL / SKIPPED); optional single id; SARIF / JUnit export for CI |
+| `mutiny diff BASELINE CANDIDATE [--json] [--no-fail-on-regression]` | Compare two saved `.mutiny/test-report.json` reports (new / fixed / unchanged violations; exit 1 on new regressions) |
+| `mutiny doctor [--path] [--check-hosted] [--allow-remote-hosted]` | Diagnose Python, packages, `policy.yaml`, `mutiny.yaml`, `.mutiny/adapter.py`, and optional Hosted reachability |
 | `mutiny db backup --out … [--db] [--overwrite]` | Consistent Hosted SQLite backup (operator; WAL-aware; needs Hosted `mutiny-api` / workspace — not required for Local CLI) |
 | `mutiny db restore --from … [--db] [--force]` | Destructive restore into an explicit DB path (requires `--force` if dest exists; same Hosted/`mutiny-api` note) |
 
@@ -488,6 +490,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/maxlongartist">
+                    <img src="https://github.com/maxlongartist.png?size=100" width="100" height="100" alt="maxlongartist"/>
+                    <br />
+                    <sub><b>maxlongartist</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/sumitkhond111-del">
                     <img src="https://github.com/sumitkhond111-del.png?size=100" width="100" height="100" alt="sumitkhond111-del"/>
                     <br />
@@ -508,6 +517,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Nomee-123</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/Mr-Neutr0n">
                     <img src="https://github.com/Mr-Neutr0n.png?size=100" width="100" height="100" alt="Mr-Neutr0n"/>
@@ -515,8 +526,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Mr-Neutr0n</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/kkkhs">
                     <img src="https://github.com/kkkhs.png?size=100" width="100" height="100" alt="kkkhs"/>
