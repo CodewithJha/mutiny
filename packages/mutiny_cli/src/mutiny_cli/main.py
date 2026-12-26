@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Write a JUnit XML report to PATH (CI test summaries)",
     )
 
-    diff_p = sub.add_parser("diff", help="Compare two local test reports")
+    diff_p = sub.add_parser("diff", help="Compare two local test reports or run artifacts")
     diff_p.add_argument("baseline", type=Path)
     diff_p.add_argument("candidate", type=Path)
     diff_p.add_argument(
@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         "--fail-on-regression",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Exit 1 for new violations (default: true)",
+        help="Exit 1 for new violations or failing cases now skipped (default: true)",
     )
     doctor_p = sub.add_parser(
         "doctor",
