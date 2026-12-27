@@ -354,7 +354,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | LlamaIndex | In source, unreleased — [`packages/mutiny_llamaindex`](./packages/mutiny_llamaindex/README.md) (not on PyPI yet) |
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
-| AutoGen | Wanted (later) |
+| AutoGen / AG2 | In source, unreleased — [`packages/mutiny_autogen`](./packages/mutiny_autogen/README.md) (not on PyPI yet) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 | MCP tool servers / MCP-backed agents | In source, unreleased — [`packages/mutiny_mcp`](./packages/mutiny_mcp/README.md) (not on PyPI yet) |
 

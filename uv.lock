@@ -17,6 +17,7 @@ members = [
     "mutiny-ai",
     "mutiny-anthropic",
     "mutiny-api",
+    "mutiny-autogen",
     "mutiny-core",
     "mutiny-crewai",
     "mutiny-google-adk",
@@ -35,6 +36,7 @@ dev = [
     { name = "mutiny-ai", editable = "packages/mutiny_cli" },
     { name = "mutiny-anthropic", editable = "packages/mutiny_anthropic" },
     { name = "mutiny-api", editable = "apps/api" },
+    { name = "mutiny-autogen", editable = "packages/mutiny_autogen" },
     { name = "mutiny-core", editable = "packages/mutiny_core" },
     { name = "mutiny-crewai", editable = "packages/mutiny_crewai" },
     { name = "mutiny-google-adk", editable = "packages/mutiny_google_adk" },
@@ -998,6 +1000,17 @@ requires-dist = [
     { name = "mutiny-openai-agents", editable = "packages/mutiny_openai_agents" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
+
+[[package]]
+name = "mutiny-autogen"
+version = "0.2.0"
+source = { editable = "packages/mutiny_autogen" }
+dependencies = [
+    { name = "mutiny-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mutiny-core", editable = "packages/mutiny_core" }]
 
 [[package]]
 name = "mutiny-core"

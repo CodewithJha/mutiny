@@ -28,6 +28,7 @@ matrix and copy-paste quick start.
 | `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In source, unreleased | [`examples/google_adk_support_agent/`](../examples/google_adk_support_agent/) |
 | `mcp` | `mutiny-mcp` | `McpTargetAdapter` | MCP tool server, session/client, or MCP-backed agent | Intercepted `call_tool` name, arguments, output, errors | In source, unreleased | [`examples/mcp_agent/`](../examples/mcp_agent/) |
 | `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
+| `autogen` | `mutiny-autogen` | `AutoGenAdapter` | AutoGen v0.4 `AssistantAgent` or AG2 agent | Wrapped tool `run_json`/`run` or `function_map`, else `ToolCallRequestEvent` / `ToolCallExecutionEvent` | In source, unreleased | `packages/mutiny_autogen/` |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
 |---|---|---|---|
@@ -40,6 +41,7 @@ matrix and copy-paste quick start.
 | `google-adk` | Optional | `pip install google-adk` | `runner.run`, else `run_async` |
 | `mcp` | Optional | `pip install mcp` or `pip install 'mutiny-mcp[mcp]'` | Direct JSON dispatch, or `agent=` / `dispatcher=` |
 | `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
+| `autogen` | Optional | `pip install autogen-agentchat` (v0.4+) or `pip install ag2` | `agent.on_messages(...)`, else `run` / `generate_reply` |
 
 Unreleased packages are **not** on PyPI. Install them from a source checkout.
 `mutiny init` scaffolds the OpenAI Agents stub by default. Pass
@@ -326,6 +328,34 @@ falls back to `AgentOutput.tool_calls` and chat `sources`. Details after merge:
 
 ---
 
+## `autogen`
+
+`mutiny-autogen` targets Microsoft AutoGen (v0.4+) and AG2 agents. It is in
+source and not on PyPI yet.
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_autogen
+pip install autogen-agentchat   # or: pip install ag2
+```
+
+```python
+from agent import support_agent
+from mutiny_autogen import AutoGenAdapter
+
+def create_adapter():
+    return AutoGenAdapter(
+        agent=support_agent,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+Tool evidence comes from wrapping tool objects (`run_json` / `run`) or
+`function_map` callables, with `ToolCallRequestEvent` /
+`ToolCallExecutionEvent` and OpenAI-style `tool_calls` as the fallback when
+the agent exposes no tools. Details: [`packages/mutiny_autogen/README.md`](../packages/mutiny_autogen/README.md).
+
+---
+
 ## Choosing an adapter
 
 - OpenAI Agents SDK project → `openai-agents`
@@ -337,6 +367,7 @@ falls back to `AgentOutput.tool_calls` and chat `sources`. Details after merge:
 - Google ADK runner → `google-adk`
 - MCP tool server or MCP-backed agent → `mcp`
 - LlamaIndex `FunctionAgent` or `ReActAgent` → `llamaindex`
+- AutoGen v0.4 or AG2 agent → `autogen`
 
 Building a new adapter? Implement `TargetAdapter` in `packages/mutiny_core`
 and keep framework SDK imports out of Core. See
