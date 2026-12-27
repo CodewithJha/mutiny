@@ -357,6 +357,7 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | AutoGen | Wanted (later) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 | MCP tool servers / MCP-backed agents | In source, unreleased — [`packages/mutiny_mcp`](./packages/mutiny_mcp/README.md) (not on PyPI yet) |
+| AWS Strands Agents | In source, unreleased — [`packages/mutiny_strands`](./packages/mutiny_strands/README.md) (not on PyPI yet) |
 
 Install and usage for every TargetAdapter: [`docs/ADAPTERS.md`](./docs/ADAPTERS.md).
 

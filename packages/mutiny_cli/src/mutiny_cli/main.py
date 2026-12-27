@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
         metavar="NAME",
         help=(
             "Adapter stub to scaffold: openai-agents (default), langgraph, "
-            "crewai, anthropic, google-adk, llamaindex, pydantic-ai, http"
+            "crewai, anthropic, google-adk, llamaindex, pydantic-ai, strands, http"
         ),
     )
 
