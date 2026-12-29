@@ -12,6 +12,7 @@ dev = [
     "mutiny-anthropic",
     "mutiny-google-adk",
     "mutiny-mcp",
+    "mutiny-autogen",
     "mutiny-strands",
     "mutiny-ai",
     "demo-agent",
@@ -35,6 +36,7 @@ mutiny-llamaindex = { workspace = true }
 mutiny-anthropic = { workspace = true }
 mutiny-google-adk = { workspace = true }
 mutiny-mcp = { workspace = true }
+mutiny-autogen = { workspace = true }
 mutiny-strands = { workspace = true }
 mutiny-ai = { workspace = true }
 demo-agent = { workspace = true }
@@ -52,6 +54,7 @@ members = [
     "packages/mutiny_anthropic",
     "packages/mutiny_google_adk",
     "packages/mutiny_mcp",
+    "packages/mutiny_autogen",
     "packages/mutiny_strands",
     "packages/mutiny_cli",
     "apps/demo_agent",
