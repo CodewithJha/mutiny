@@ -14,9 +14,9 @@ uv sync --group dev
 `autogen` is optional and only needed to run real AutoGen/AG2 agents:
 
 ```bash
-pip install autogen-agentchat   # AutoGen v0.4+
+pip install 'mutiny-autogen[autogen]'   # AutoGen v0.4+ (autogen-agentchat)
 # or
-pip install ag2                 # AG2
+pip install ag2                         # AG2
 ```
 
 If the SDK is missing, `require_autogen()` raises an `ImportError` with this
