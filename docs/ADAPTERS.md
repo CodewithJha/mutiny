@@ -30,6 +30,7 @@ matrix and copy-paste quick start.
 | `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
 | `autogen` | `mutiny-autogen` | `AutoGenAdapter` | AutoGen v0.4 `AssistantAgent` or AG2 agent | Wrapped tool `run_json`/`run` or `function_map`, else `ToolCallRequestEvent` / `ToolCallExecutionEvent` | In source, unreleased | `packages/mutiny_autogen/` |
 | `strands` | `mutiny-strands` | `StrandsAdapter` | AWS Strands Agents `Agent` | Message `toolUse` / `toolResult` content blocks | In source, unreleased | — |
+| `smolagents` | `mutiny-smolagents` | `SmolagentsAdapter` | ToolCallingAgent / local CodeAgent | Streamed tool events and local tool invocations | In source, unreleased | — |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
 |---|---|---|---|
@@ -44,6 +45,7 @@ matrix and copy-paste quick start.
 | `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
 | `autogen` | Optional | `pip install 'mutiny-autogen[autogen]'` or `pip install ag2` | `agent.on_messages(...)`, else `run` / `generate_reply` |
 | `strands` | Optional | `pip install strands-agents` or `pip install 'mutiny-strands[strands]'` | `agent(prompt)`, else `invoke` |
+| `smolagents` | Optional | `pip install -e 'packages/mutiny_smolagents[smolagents]'` | `agent.run(..., stream=True)` |
 
 Unreleased packages are **not** on PyPI. Install them from a source checkout.
 `mutiny init` scaffolds the OpenAI Agents stub by default. Pass
@@ -388,6 +390,13 @@ Details: [`packages/mutiny_strands/README.md`](../packages/mutiny_strands/README
 
 ---
 
+## `smolagents`
+
+The unreleased optional adapter supports local ToolCallingAgent and CodeAgent
+with streamed step evidence and local CodeAgent tool invocation tracking.
+Use `agent_factory=` for independent sessions, and see the
+[package README](../packages/mutiny_smolagents/README.md) for installation and limitations.
+
 ## Choosing an adapter
 
 - OpenAI Agents SDK project → `openai-agents`
@@ -401,6 +410,7 @@ Details: [`packages/mutiny_strands/README.md`](../packages/mutiny_strands/README
 - LlamaIndex `FunctionAgent` or `ReActAgent` → `llamaindex`
 - AutoGen v0.4 or AG2 agent → `autogen`
 - AWS Strands Agents `Agent` → `strands`
+- Hugging Face ToolCallingAgent or local CodeAgent → `smolagents`
 
 Building a new adapter? Implement `TargetAdapter` in `packages/mutiny_core`
 and keep framework SDK imports out of Core. See
