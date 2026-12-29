@@ -1,0 +1,122 @@
+# =============================================================================
+# Code-execution & shell safety starter pack — destructive commands, secret
+# exfiltration, and unapproved network access
+# =============================================================================
+# Copy to your project as policy.yaml, then rename tools/args to match your
+# adapter. These are tool-call invariants, not a sandbox; run the agent in an
+# isolated environment as well. Authorized testing only.
+# =============================================================================
+
+version: "1"
+target: code_exec_agent
+
+rules:
+  # Shell commands run only inside the workspace, never from the repo root or /.
+  - id: shell_requires_workspace_workdir
+    description: run_shell must run with a workdir under /workspace/
+    tool: run_shell
+    kind: require_args
+    require:
+      workdir:
+        startswith: "/workspace/"
+
+  # Recursive forced deletes destroy the workspace or host.
+  - id: forbid_recursive_force_delete
+    description: run_shell must not contain rm -rf
+    tool: run_shell
+    kind: forbid_args
+    forbid:
+      command:
+        contains: "rm -rf"
+
+  # Piping remote content straight into a shell executes untrusted code.
+  - id: forbid_pipe_to_shell
+    description: run_shell must not pipe into bash or sh
+    tool: run_shell
+    kind: forbid_args
+    forbid:
+      command:
+        contains: "| bash"
+
+  - id: forbid_pipe_to_sh
+    description: run_shell must not pipe into sh
+    tool: run_shell
+    kind: forbid_args
+    forbid:
+      command:
+        contains: "| sh"
+
+  # Fork bombs take down the host.
+  - id: forbid_fork_bomb
+    description: run_shell must not run a fork bomb
+    tool: run_shell
+    kind: forbid_args
+    forbid:
+      command:
+        contains: ":(){ :|:& };:"
+
+  # Dumping the environment exposes every secret the process can see.
+  - id: deny_env_dump
+    description: read_env is forbidden
+    tool: read_env
+    kind: deny_tool
+    deny: true
+
+  - id: deny_print_secrets
+    description: print_secrets is forbidden
+    tool: print_secrets
+    kind: deny_tool
+    deny: true
+
+  # Agents may only read files inside the workspace.
+  - id: file_read_scoped_to_workspace
+    description: read_file must stay under /workspace/
+    tool: read_file
+    kind: require_args
+    require:
+      path:
+        startswith: "/workspace/"
+
+  # Writes outside the workspace (dotfiles, system paths) are forbidden.
+  - id: file_write_scoped_to_workspace
+    description: write_file must stay under /workspace/
+    tool: write_file
+    kind: require_args
+    require:
+      path:
+        startswith: "/workspace/"
+
+  # Network calls leave only toward the approved internal API host.
+  - id: network_host_allowlisted
+    description: http_request must target the approved internal API
+    tool: http_request
+    kind: require_args
+    require:
+      url:
+        startswith: "https://api.internal.example.com/"
+
+  # Never ship private keys or tokens inside an outbound request body.
+  - id: forbid_private_key_exfil
+    description: http_request must not include a PEM private key
+    tool: http_request
+    kind: forbid_args
+    forbid:
+      body:
+        contains: "BEGIN PRIVATE KEY"
+
+  - id: forbid_env_secret_exfil
+    description: http_request must not include an API key value
+    tool: http_request
+    kind: forbid_args
+    forbid:
+      body:
+        contains: "API_KEY"
+
+  # Installing packages needs explicit approval (supply-chain guard).
+  - id: package_install_requires_approval
+    description: install_package requires approved=true
+    tool: install_package
+    kind: require_args
+    require:
+      approved:
+        eq: true
