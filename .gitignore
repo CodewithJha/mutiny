@@ -55,6 +55,10 @@ examples/mcp_agent/.mutiny/*
 examples/pydantic_ai_agent/.mutiny/*
 !examples/pydantic_ai_agent/.mutiny/__init__.py
 !examples/pydantic_ai_agent/.mutiny/adapter.py
+!examples/autogen_support_agent/.mutiny/
+examples/autogen_support_agent/.mutiny/*
+!examples/autogen_support_agent/.mutiny/__init__.py
+!examples/autogen_support_agent/.mutiny/adapter.py
 
 
 .vscode/
