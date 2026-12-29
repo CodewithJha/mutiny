@@ -13,6 +13,7 @@ EXPECTED_PACKS = (
     "devops.yaml",
     "support_pii.yaml",
     "healthcare.yaml",
+    "code_exec_safety.yaml",
 )
 
 
