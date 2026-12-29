@@ -20,6 +20,7 @@ ADAPTER_MARKERS = {
     "google-adk": "GoogleADKAdapter",
     "llamaindex": "LlamaIndexAdapter",
     "pydantic-ai": "PydanticAIAdapter",
+    "strands": "StrandsAdapter",
     "http": "HttpTargetAdapter",
 }
 
@@ -31,6 +32,7 @@ POLICY_TARGETS = {
     "google-adk": "google_adk_project",
     "llamaindex": "llamaindex_project",
     "pydantic-ai": "pydantic_ai_project",
+    "strands": "strands_project",
     "http": "http_project",
 }
 

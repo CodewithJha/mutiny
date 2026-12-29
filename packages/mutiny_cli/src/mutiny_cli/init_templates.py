@@ -10,6 +10,7 @@ SUPPORTED_ADAPTERS = (
     "google-adk",
     "llamaindex",
     "pydantic-ai",
+    "strands",
     "http",
 )
 
@@ -303,6 +304,35 @@ def create_adapter() -> LlamaIndexAdapter:
     )
 ''',
     ),
+    "strands": _stub(
+        '''\
+"""Mutiny adapter wiring — AWS Strands Agents.
+
+Edit the TODOs to point at YOUR Strands Agent, then run `mutiny run`.
+Authorized testing only.
+"""
+
+from __future__ import annotations
+
+from mutiny_strands import StrandsAdapter
+''',
+        f'''\
+# TODO: import your Strands Agent export
+# from agent import support_agent
+
+# TODO: deterministic facts for policy `when` / context clauses
+{_POLICY_CONTEXT}
+
+def create_adapter() -> StrandsAdapter:
+    """Factory used by `mutiny run` — must return a TargetAdapter."""
+    from agent import support_agent  # TODO: match YOUR module export
+
+    return StrandsAdapter(
+        agent=support_agent,
+        context=POLICY_CONTEXT,
+    )
+''',
+    ),
     "pydantic-ai": _stub(
         '''\
 """Mutiny adapter wiring — PydanticAI.
@@ -371,6 +401,7 @@ POLICY_TARGETS = {
     "google-adk": "google_adk_project",
     "llamaindex": "llamaindex_project",
     "pydantic-ai": "pydantic_ai_project",
+    "strands": "strands_project",
     "http": "http_project",
 }
 
@@ -382,6 +413,7 @@ ADAPTER_LABELS = {
     "google-adk": "Google ADK adapter",
     "llamaindex": "LlamaIndex adapter",
     "pydantic-ai": "PydanticAI adapter",
+    "strands": "Strands adapter",
     "http": "HTTP adapter",
 }
 
@@ -393,6 +425,7 @@ NEXT_STEP_HINTS = {
     "google-adk": "Edit .mutiny/adapter.py  → import YOUR ADK agent/runner + POLICY_CONTEXT",
     "llamaindex": "Edit .mutiny/adapter.py  → import YOUR LlamaIndex agent + POLICY_CONTEXT",
     "pydantic-ai": "Edit .mutiny/adapter.py  → import YOUR PydanticAI Agent + POLICY_CONTEXT",
+    "strands": "Edit .mutiny/adapter.py  → import YOUR Strands agent + POLICY_CONTEXT",
     "http": "Edit .mutiny/adapter.py  → set BASE_URL / MODEL + POLICY_CONTEXT",
 }
 

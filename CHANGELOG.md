@@ -24,6 +24,10 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny-strands` (`packages/mutiny_strands`) adds a `StrandsAdapter` for local
+  AWS Strands Agents runs, reading `toolUse` / `toolResult` content blocks from
+  agent messages; `strands-agents` stays optional. Also scaffolds via
+  `mutiny init --adapter strands`.
 - `mutiny diff BASELINE CANDIDATE` compares two saved
   `.mutiny/test-report.json` files by regression ID and violated rule IDs, reports
   new, fixed, and unchanged violations with missing and skipped cases listed

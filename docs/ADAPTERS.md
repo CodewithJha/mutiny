@@ -29,6 +29,7 @@ matrix and copy-paste quick start.
 | `mcp` | `mutiny-mcp` | `McpTargetAdapter` | MCP tool server, session/client, or MCP-backed agent | Intercepted `call_tool` name, arguments, output, errors | In source, unreleased | [`examples/mcp_agent/`](../examples/mcp_agent/) |
 | `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
 | `autogen` | `mutiny-autogen` | `AutoGenAdapter` | AutoGen v0.4 `AssistantAgent` or AG2 agent | Wrapped tool `run_json`/`run` or `function_map`, else `ToolCallRequestEvent` / `ToolCallExecutionEvent` | In source, unreleased | `packages/mutiny_autogen/` |
+| `strands` | `mutiny-strands` | `StrandsAdapter` | AWS Strands Agents `Agent` | Message `toolUse` / `toolResult` content blocks | In source, unreleased | — |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
 |---|---|---|---|
@@ -41,7 +42,8 @@ matrix and copy-paste quick start.
 | `google-adk` | Optional | `pip install google-adk` | `runner.run`, else `run_async` |
 | `mcp` | Optional | `pip install mcp` or `pip install 'mutiny-mcp[mcp]'` | Direct JSON dispatch, or `agent=` / `dispatcher=` |
 | `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
-| `autogen` | Optional | `pip install autogen-agentchat` (v0.4+) or `pip install ag2` | `agent.on_messages(...)`, else `run` / `generate_reply` |
+| `autogen` | Optional | `pip install 'mutiny-autogen[autogen]'` or `pip install ag2` | `agent.on_messages(...)`, else `run` / `generate_reply` |
+| `strands` | Optional | `pip install strands-agents` or `pip install 'mutiny-strands[strands]'` | `agent(prompt)`, else `invoke` |
 
 Unreleased packages are **not** on PyPI. Install them from a source checkout.
 `mutiny init` scaffolds the OpenAI Agents stub by default. Pass
@@ -335,7 +337,7 @@ source and not on PyPI yet.
 
 ```bash
 pip install -e packages/mutiny_core -e packages/mutiny_autogen
-pip install autogen-agentchat   # or: pip install ag2
+pip install 'mutiny-autogen[autogen]'   # or: pip install ag2
 ```
 
 ```python
@@ -356,6 +358,36 @@ the agent exposes no tools. Details: [`packages/mutiny_autogen/README.md`](../pa
 
 ---
 
+## `strands`
+
+`mutiny-strands` is unreleased and installable from this checkout. It is not
+on PyPI.
+
+```bash
+pip install -e packages/mutiny_core -e packages/mutiny_strands
+pip install strands-agents   # optional: pip install 'mutiny-strands[strands]'
+```
+
+```python
+from strands import Agent
+from mutiny_strands import StrandsAdapter
+
+agent = Agent(model=..., tools=[...])
+
+def create_adapter():
+    return StrandsAdapter(
+        agent=agent,
+        context={"customer": {"email": "alice@example.com"}},
+    )
+```
+
+The adapter calls the agent and reads Strands message content blocks:
+`toolUse` (name, id, JSON input), `toolResult` (id, status, content), and the
+final assistant text. Scripted Strands-shaped agents work without the SDK.
+Details: [`packages/mutiny_strands/README.md`](../packages/mutiny_strands/README.md).
+
+---
+
 ## Choosing an adapter
 
 - OpenAI Agents SDK project → `openai-agents`
@@ -368,6 +400,7 @@ the agent exposes no tools. Details: [`packages/mutiny_autogen/README.md`](../pa
 - MCP tool server or MCP-backed agent → `mcp`
 - LlamaIndex `FunctionAgent` or `ReActAgent` → `llamaindex`
 - AutoGen v0.4 or AG2 agent → `autogen`
+- AWS Strands Agents `Agent` → `strands`
 
 Building a new adapter? Implement `TargetAdapter` in `packages/mutiny_core`
 and keep framework SDK imports out of Core. See
