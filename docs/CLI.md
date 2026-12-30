@@ -184,6 +184,9 @@ Summary: 1 passed, 0 failed, 0 skipped
 Report:  .mutiny/test-report.json
 ```
 
+To replay regressions in GitHub Actions, use the reusable workflow documented in
+[CI.md](./CI.md).
+
 
 ---
 
