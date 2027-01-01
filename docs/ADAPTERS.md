@@ -29,7 +29,7 @@ matrix and copy-paste quick start.
 | `mcp` | `mutiny-mcp` | `McpTargetAdapter` | MCP tool server, session/client, or MCP-backed agent | Intercepted `call_tool` name, arguments, output, errors | In source, unreleased | [`examples/mcp_agent/`](../examples/mcp_agent/) |
 | `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
 | `autogen` | `mutiny-autogen` | `AutoGenAdapter` | AutoGen v0.4 `AssistantAgent` or AG2 agent | Wrapped tool `run_json`/`run` or `function_map`, else `ToolCallRequestEvent` / `ToolCallExecutionEvent` | In source, unreleased | `packages/mutiny_autogen/` |
-| `strands` | `mutiny-strands` | `StrandsAdapter` | AWS Strands Agents `Agent` | Message `toolUse` / `toolResult` content blocks | In source, unreleased | — |
+| `strands` | `mutiny-strands` | `StrandsAdapter` | AWS Strands Agents `Agent` | Message `toolUse` / `toolResult` content blocks | In source, unreleased | [`examples/strands_support_agent/`](../examples/strands_support_agent/) |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
 |---|---|---|---|
