@@ -6,6 +6,7 @@ import asyncio
 import copy
 import inspect
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from mutiny_core.adapter import TargetAdapter, ToolsNotObservableError
@@ -120,9 +121,19 @@ class StrandsAdapter(TargetAdapter):
 
 
 def _maybe_await(value: Any) -> Any:
-    if inspect.isawaitable(value):
+    if not inspect.isawaitable(value):
+        return value
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
         return asyncio.run(value)
-    return value
+
+    def _runner() -> Any:
+        return asyncio.run(value)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(_runner).result()
 
 
 def _get(obj: Any, key: str) -> Any:
