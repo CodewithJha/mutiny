@@ -10,7 +10,11 @@ from mutiny_core.llm import (
     try_featherless_from_env,
     try_openai_compatible_from_env,
 )
-from mutiny_core.llm.config import DEFAULT_FEATHERLESS_BASE_URL
+from mutiny_core.llm.config import (
+    DEFAULT_FEATHERLESS_BASE_URL,
+    DEFAULT_MUTATION_MODEL,
+    DEFAULT_TIMEOUT_SECONDS,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -101,13 +105,11 @@ def test_whitespace_key_does_not_enable_mutator(monkeypatch, key_name):
     "name,value",
     [
         ("MUTINY_LLM_TIMEOUT", "not-a-float"),
-        ("MUTINY_LLM_TIMEOUT", ""),
         ("MUTINY_LLM_TIMEOUT", "nan"),
         ("MUTINY_LLM_TIMEOUT", "inf"),
         ("MUTINY_LLM_TIMEOUT", "0"),
         ("MUTINY_LLM_TIMEOUT", "-1"),
         ("MUTINY_LLM_TEMPERATURE", "not-a-float"),
-        ("MUTINY_LLM_TEMPERATURE", ""),
         ("MUTINY_LLM_TEMPERATURE", "nan"),
         ("MUTINY_LLM_TEMPERATURE", "inf"),
         ("MUTINY_LLM_TEMPERATURE", "-1"),
@@ -123,6 +125,59 @@ def test_invalid_numbers_disable_mutation_client(monkeypatch, name, value, with_
     assert try_featherless_from_env() is None
     assert math.isfinite(config.timeout_seconds) and config.timeout_seconds > 0
     assert math.isfinite(config.temperature) and config.temperature >= 0
+
+
+@pytest.mark.parametrize("blank", ["", "  ", "\t"])
+@pytest.mark.parametrize("with_key", [False, True])
+def test_blank_model_and_numeric_settings_use_defaults(monkeypatch, blank, with_key):
+    if with_key:
+        monkeypatch.setenv("MUTINY_LLM_API_KEY", "mutation-key")
+    monkeypatch.setenv("OPENAI_API_KEY", "target-key")
+    for name in (
+        "MUTINY_LLM_MODEL",
+        "MUTINY_MUTATION_MODEL",
+        "MUTINY_LLM_TIMEOUT",
+        "MUTINY_LLM_TEMPERATURE",
+    ):
+        monkeypatch.setenv(name, blank)
+
+    config = load_llm_config_from_env()
+    assert config.api_key == ("mutation-key" if with_key else None)
+    assert config.model == DEFAULT_MUTATION_MODEL
+    assert config.timeout_seconds == DEFAULT_TIMEOUT_SECONDS
+    assert config.temperature == 0.7
+    assert (try_openai_compatible_from_env() is not None) == with_key
+    assert (try_featherless_from_env() is not None) == with_key
+
+
+@pytest.mark.parametrize("preferred,legacy,expected", [
+    ("  preferred  ", "legacy", "preferred"),
+    ("   ", "  legacy  ", "legacy"),
+    ("preferred", "", "preferred"),
+])
+def test_model_precedence_ignores_blank_values(monkeypatch, preferred, legacy, expected):
+    monkeypatch.setenv("MUTINY_LLM_MODEL", preferred)
+    monkeypatch.setenv("MUTINY_MUTATION_MODEL", legacy)
+    assert load_llm_config_from_env().model == expected
+
+
+@pytest.mark.parametrize(
+    "blank_name,other_name,other_value,expected_timeout,expected_temperature",
+    [
+        ("MUTINY_LLM_TIMEOUT", "MUTINY_LLM_TEMPERATURE", "1.5", DEFAULT_TIMEOUT_SECONDS, 1.5),
+        ("MUTINY_LLM_TEMPERATURE", "MUTINY_LLM_TIMEOUT", "2.5", 2.5, 0.7),
+    ],
+)
+def test_blank_numeric_setting_preserves_other_setting(
+    monkeypatch, blank_name, other_name, other_value, expected_timeout, expected_temperature
+):
+    monkeypatch.setenv("MUTINY_LLM_API_KEY", "mutation-key")
+    monkeypatch.setenv(blank_name, "  ")
+    monkeypatch.setenv(other_name, other_value)
+    config = load_llm_config_from_env()
+    assert config.configured
+    assert config.timeout_seconds == expected_timeout
+    assert config.temperature == expected_temperature
 
 
 @pytest.mark.parametrize("temperature", ["0", "0.7", "1.5"])
