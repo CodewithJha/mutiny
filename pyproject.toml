@@ -14,6 +14,7 @@ dev = [
     "mutiny-mcp",
     "mutiny-autogen",
     "mutiny-strands",
+    "mutiny-smolagents",
     "mutiny-ai",
     "demo-agent",
     "mutiny-api",
@@ -38,6 +39,7 @@ mutiny-google-adk = { workspace = true }
 mutiny-mcp = { workspace = true }
 mutiny-autogen = { workspace = true }
 mutiny-strands = { workspace = true }
+mutiny-smolagents = { workspace = true }
 mutiny-ai = { workspace = true }
 demo-agent = { workspace = true }
 mutiny-api = { workspace = true }
@@ -56,6 +58,7 @@ members = [
     "packages/mutiny_mcp",
     "packages/mutiny_autogen",
     "packages/mutiny_strands",
+    "packages/mutiny_smolagents",
     "packages/mutiny_cli",
     "apps/demo_agent",
     "apps/api",
@@ -83,6 +86,7 @@ pythonpath = [
     "packages/mutiny_google_adk/src",
     "packages/mutiny_mcp/src",
     "packages/mutiny_strands/src",
+    "packages/mutiny_smolagents/src",
     "packages/mutiny_cli/src",
     "examples/mcp_agent",
     "apps/demo_agent/src",
