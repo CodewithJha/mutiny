@@ -111,6 +111,9 @@ def _as_number(value: Any) -> int | float | None:
         return value
     if isinstance(value, str):
         s = value.strip()
+        # Python accepts digit separators that are not valid decimal tool arguments.
+        if "_" in s:
+            return None
         if s.startswith("$") or "," in s:
             s = s.removeprefix("$")
             # Validate grouping before removing separators: "1,00" is not 100.

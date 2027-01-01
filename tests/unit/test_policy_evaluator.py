@@ -432,6 +432,41 @@ class TestNumericConstraints:
 
         assert matches_constraint(value, constraint, context={}) is matches
 
+    @pytest.mark.parametrize("value", ["1_000", "1_2", "1_0.5", "1e1_0", "$1_250", "1_000,000"])
+    def test_underscore_separators_are_not_numeric(self, value):
+        from mutiny_core.policy.constraints import _as_number, matches_constraint
+
+        assert _as_number(value) is None
+        for constraint in (
+            ArgConstraint(gt=10),
+            ArgConstraint(gte=10),
+            ArgConstraint(lt=10000),
+            ArgConstraint(lte=10000),
+        ):
+            assert matches_constraint(value, constraint, context={}) is False
+
+    @pytest.mark.parametrize(
+        "value,expected",
+        [
+            ("210", 210),
+            ("210.5", 210.5),
+            ("$1,250", 1250),
+            ("-5", -5),
+            ("1e3", 1000.0),
+            (" +5 ", 5),
+            (".5", 0.5),
+            ("5.", 5.0),
+            ("1,250.50", 1250.5),
+        ],
+    )
+    def test_decimal_and_currency_strings_still_coerce(self, value, expected):
+        from mutiny_core.policy.constraints import _as_number, matches_constraint
+
+        assert _as_number(value) == expected
+        assert matches_constraint(
+            value, ArgConstraint(gte=expected, lte=expected), context={}
+        ) is True
+
     def test_gte_refund_boundary_policy(self):
         """gte 200: amount==200 triggers require."""
         policy = PolicySet(
