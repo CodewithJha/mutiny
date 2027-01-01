@@ -57,7 +57,12 @@ Scaffold `.mutiny/adapter.py`, `policy.yaml`, and `mutiny.yaml` in a project roo
 |---|---|---|
 | `--path PATH` | cwd | Project root |
 | `--force` | off | Overwrite existing scaffold files |
-| `--adapter NAME` | `openai-agents` | Scaffold a framework stub: `openai-agents`, `langgraph`, `crewai`, `anthropic`, `google-adk`, `llamaindex`, `pydantic-ai`, `strands`, `http`. Omitting the flag keeps the current OpenAI Agents SDK scaffold. |
+| `--adapter NAME` | `openai-agents` | Scaffold a framework stub: `openai-agents`, `langgraph`, `crewai`, `anthropic`, `google-adk`, `llamaindex`, `pydantic-ai`, `strands`, `http`, `mcp`, `smolagents`, `autogen`. Omitting the flag keeps the current OpenAI Agents SDK scaffold. |
+
+In the source workspace, `mutiny init --adapter mcp` starts with an in-process
+`MockMcpServer`. The `smolagents` and `autogen` templates expect a local
+`support_agent` from `agent.py`. Adjust that import and the policy context in
+`.mutiny/adapter.py` before running against your own agent.
 
 ```bash
 mutiny init
