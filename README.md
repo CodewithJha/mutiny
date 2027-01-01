@@ -486,6 +486,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/stoic312">
+                    <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
+                    <br />
+                    <sub><b>stoic312</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/wuqi296441342">
                     <img src="https://github.com/wuqi296441342.png?size=100" width="100" height="100" alt="wuqi296441342"/>
                     <br />
@@ -511,13 +518,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <img src="https://github.com/littfed.png?size=100" width="100" height="100" alt="littfed"/>
                     <br />
                     <sub><b>littfed</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/stoic312">
-                    <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
-                    <br />
-                    <sub><b>stoic312</b></sub>
                 </a>
             </td>
         </tr>
