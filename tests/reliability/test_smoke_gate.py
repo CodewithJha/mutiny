@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -10,15 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_smoke_gate_script_passes():
-    script = ROOT / "scripts" / "smoke_reliability.py"
-    env_pythonpath = (
-        f"{ROOT / 'apps' / 'api' / 'src'}:"
-        f"{ROOT / 'apps' / 'demo_agent' / 'src'}:"
-        f"{ROOT / 'packages' / 'mutiny_core' / 'src'}"
+def _run_script(name: str) -> str:
+    script = ROOT / "scripts" / name
+    env_pythonpath = os.pathsep.join(
+        str(ROOT / path) for path in ("apps/api/src", "apps/demo_agent/src", "packages/mutiny_core/src")
     )
-    import os
-
     env = {**os.environ, "PYTHONPATH": env_pythonpath}
     proc = subprocess.run(
         [sys.executable, str(script)],
@@ -29,7 +26,17 @@ def test_smoke_gate_script_passes():
         check=False,
     )
     assert proc.returncode == 0, proc.stdout + "\n" + proc.stderr
-    assert "SMOKE GATE PASSED" in proc.stdout
+    return proc.stdout
+
+
+def test_smoke_gate_script_passes():
+    assert "SMOKE GATE PASSED" in _run_script("smoke_reliability.py")
+
+
+def test_backup_fixture_demo_passes():
+    output = _run_script("backup_fixture_demo.py")
+    assert "fixture oracle refund_limit violated=True" in output
+    assert "BACKUP FIXTURE PATH OK" in output
 
 
 def test_demo_pin_shape():
