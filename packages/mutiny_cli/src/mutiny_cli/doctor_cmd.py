@@ -166,6 +166,13 @@ def _check_mutiny_yaml(root: Path) -> tuple[DoctorCheck, dict[str, Any]]:
     hosted = config.get("hosted")
     if hosted is not None and not isinstance(hosted, dict):
         return DoctorCheck("mutiny.yaml", "fail", "`hosted` must be a mapping", "fix the hosted section in mutiny.yaml"), config
+    rng_seed = config.get("rng_seed", 0)
+    try:
+        if isinstance(rng_seed, bool):
+            raise ValueError("bool")
+        int(rng_seed)
+    except (TypeError, ValueError):
+        return DoctorCheck("mutiny.yaml", "fail", "`rng_seed` must be an integer", "fix rng_seed in mutiny.yaml"), config
     return (
         DoctorCheck(
             "mutiny.yaml",

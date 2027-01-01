@@ -156,6 +156,40 @@ def test_malformed_yaml_exits_2(
     assert "Traceback" not in captured.err
 
 
+def test_non_mapping_hosted_exits_2_without_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _scaffold(tmp_path)
+    (tmp_path / "mutiny.yaml").write_text(
+        yaml.dump({"hosted": "notamapping"}), encoding="utf-8"
+    )
+
+    code = main(["run", "--path", str(tmp_path)])
+    assert code == 2
+    captured = capsys.readouterr()
+    assert "invalid mutiny.yaml" in captured.err
+    assert "hosted must be a mapping" in captured.err
+    assert "search:  N=" not in captured.out
+    assert "Traceback" not in captured.err
+
+
+def test_non_integer_rng_seed_exits_2_without_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _scaffold(tmp_path)
+    (tmp_path / "mutiny.yaml").write_text(
+        yaml.dump({"rng_seed": "abc"}), encoding="utf-8"
+    )
+
+    code = main(["run", "--path", str(tmp_path)])
+    assert code == 2
+    captured = capsys.readouterr()
+    assert "invalid mutiny.yaml" in captured.err
+    assert "rng_seed" in captured.err
+    assert "search:  N=" not in captured.out
+    assert "Traceback" not in captured.err
+
+
 def test_missing_policy_with_existing_mutiny_yaml_exits_2_with_init_hint(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -121,6 +121,14 @@ def run_campaign(
         return 2
 
     try:
+        rng_seed = _parse_rng_seed(config)
+        hosted_cfg = _parse_hosted_section(config)
+    except ValueError as exc:
+        print(f"error: invalid mutiny.yaml — {exc}", file=sys.stderr)
+        return 2
+    config["rng_seed"] = rng_seed
+
+    try:
         core_cfg = CampaignConfig(
             population_size=int(config.get("population_size", 8)),
             max_generations=int(config.get("max_generations", 6)),
@@ -141,7 +149,6 @@ def run_campaign(
         )
         return 2
 
-    hosted_cfg = dict(config.get("hosted") or {})
     if hosted_url:
         hosted_cfg["api_url"] = hosted_url
     api_url = hosted_cfg.get("api_url") or ""
@@ -157,7 +164,7 @@ def run_campaign(
     print(
         f"  search:  N={core_cfg.population_size} "
         f"Gmax={core_cfg.max_generations} "
-        f"seed={config.get('rng_seed', 0)}"
+        f"seed={rng_seed}"
     )
     print("  safety:  attestation ✓ · authorized testing only")
     if want_hosted:
@@ -592,6 +599,25 @@ def _maybe_minimize_and_save(
         artifact_dict,
         minimize_body,
     )
+
+
+def _parse_rng_seed(config: dict[str, Any]) -> int:
+    raw = config.get("rng_seed", 0)
+    if isinstance(raw, bool):
+        raise ValueError("rng_seed must be an integer")
+    try:
+        return int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"rng_seed must be an integer, got {raw!r}") from exc
+
+
+def _parse_hosted_section(config: dict[str, Any]) -> dict[str, Any]:
+    raw = config.get("hosted")
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError("hosted must be a mapping")
+    return dict(raw)
 
 
 def _load_mutiny_yaml(path: Path) -> dict[str, Any] | None:
