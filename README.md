@@ -507,12 +507,21 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/Rockdrigo0806">
+                    <img src="https://github.com/Rockdrigo0806.png?size=100" width="100" height="100" alt="Rockdrigo0806"/>
+                    <br />
+                    <sub><b>Rockdrigo0806</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/rajatkolhapure">
                     <img src="https://github.com/rajatkolhapure.png?size=100" width="100" height="100" alt="rajatkolhapure"/>
                     <br />
                     <sub><b>rajatkolhapure</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/wuqi296441342">
                     <img src="https://github.com/wuqi296441342.png?size=100" width="100" height="100" alt="wuqi296441342"/>
@@ -520,8 +529,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>wuqi296441342</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/maxlongartist">
                     <img src="https://github.com/maxlongartist.png?size=100" width="100" height="100" alt="maxlongartist"/>
