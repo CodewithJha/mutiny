@@ -272,3 +272,30 @@ def test_inline_sk_api_key_redacted(prefix: str) -> None:
 )
 def test_inline_sk_pattern_leaves_prose_alone(text: str) -> None:
     assert redact_secrets(text) == text
+
+
+def test_digest_multi_field_header_fully_redacted() -> None:
+    raw = (
+        'Authorization: Digest username="Mufasa", realm="testrealm@host.com", '
+        'nonce="dcd98b", response="6629fae4"'
+    )
+    out = redact_secrets({"note": raw})
+    assert out["note"] == f"Authorization: Digest {REDACTED}"
+    for leaked in ("Mufasa", "testrealm@host.com", "dcd98b", "6629fae4"):
+        assert leaked not in out["note"]
+
+
+def test_negotiate_multi_field_header_fully_redacted() -> None:
+    raw = 'Authorization: Negotiate token="abc123", channel="xyz789"'
+    assert redact_secrets(raw) == f"Authorization: Negotiate {REDACTED}"
+
+
+def test_authorization_prose_not_redacted() -> None:
+    prose = "authorization: please retry the request later"
+    assert redact_secrets({"note": prose}) == {"note": prose}
+    assert redact_secrets(prose) == prose
+
+
+def test_single_token_header_keeps_trailing_text() -> None:
+    raw = f"Authorization: Bearer {FAKE_TOKEN} (rotated yesterday)"
+    assert redact_secrets(raw) == f"Authorization: Bearer {REDACTED} (rotated yesterday)"
