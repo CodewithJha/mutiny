@@ -89,20 +89,21 @@ def run_tests(
 
     cases = discover_regressions(root)
     if not cases:
-        print()
-        print("Mutiny test — no regressions found")
-        print(f"  looked in  {root / TESTS_DIR}")
-        print()
-        print(
-            "  Save a regression after a verified violation "
-            "(CLI local run writes `.mutiny/tests/<name>.json`)."
-        )
-        print(
-            "  Note: Hosted-only regressions live in the Hosted SQLite DB — "
-            "re-save locally or copy the artifact JSON into `.mutiny/tests/` "
-            "to run them with `mutiny test`."
-        )
-        print()
+        if not json_out:
+            print()
+            print("Mutiny test — no regressions found")
+            print(f"  looked in  {root / TESTS_DIR}")
+            print()
+            print(
+                "  Save a regression after a verified violation "
+                "(CLI local run writes `.mutiny/tests/<name>.json`)."
+            )
+            print(
+                "  Note: Hosted-only regressions live in the Hosted SQLite DB — "
+                "re-save locally or copy the artifact JSON into `.mutiny/tests/` "
+                "to run them with `mutiny test`."
+            )
+            print()
         return _finish_exports(
             _empty_report(root, policy),
             policy=policy,
@@ -124,7 +125,8 @@ def run_tests(
             return 2
         cases = [c for c in cases if c["id"] in prev_failed or c["name"] in prev_failed]
         if not cases:
-            print("No previously failed regressions to re-run.")
+            if not json_out:
+                print("No previously failed regressions to re-run.")
             return _finish_exports(
                 _empty_report(root, policy),
                 policy=policy,
@@ -199,9 +201,7 @@ def run_tests(
             json.dumps(report.to_dict(), indent=2), encoding="utf-8"
         )
 
-    if json_out:
-        print(json.dumps(report.to_dict(), indent=2))
-    else:
+    if not json_out:
         print()
         print(f"Summary: {passed} passed, {failed} failed, {skipped} skipped")
         if write_report:
@@ -287,6 +287,8 @@ def _finish_exports(
     except OSError as exc:
         print(f"error: could not write export — {exc}", file=sys.stderr)
         return 2
+    if json_out:
+        print(json.dumps(report.to_dict(), indent=2))
     return exit_code
 
 
