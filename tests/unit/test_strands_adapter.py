@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 from types import SimpleNamespace
 from typing import Any
@@ -256,6 +257,21 @@ def test_async_agent_is_supported() -> None:
     adapter = StrandsAdapter(agent=agent)
     turn = adapter.step("s1", "hi")
     assert turn.assistant_message == "Ack: hi"
+
+
+def test_async_agent_inside_running_event_loop() -> None:
+    async def agent(prompt: str) -> SimpleNamespace:
+        await asyncio.sleep(0)
+        return SimpleNamespace(
+            message={"role": "assistant", "content": [{"text": f"Ack: {prompt}"}]}
+        )
+
+    async def run() -> None:
+        adapter = StrandsAdapter(agent=agent)
+        turn = adapter.step("s1", "hi")
+        assert turn.assistant_message == "Ack: hi"
+
+    asyncio.run(run())
 
 
 def test_invoke_fallback_when_agent_not_callable() -> None:
