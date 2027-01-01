@@ -353,11 +353,11 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) and [`examples/pydantic_ai_agent`](./examples/pydantic_ai_agent/) (not on PyPI yet) |
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | LlamaIndex | In source, unreleased — [`packages/mutiny_llamaindex`](./packages/mutiny_llamaindex/README.md) (not on PyPI yet) |
-| PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | AutoGen / AG2 | In source, unreleased — [`packages/mutiny_autogen`](./packages/mutiny_autogen/README.md) (not on PyPI yet) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 | MCP tool servers / MCP-backed agents | In source, unreleased — [`packages/mutiny_mcp`](./packages/mutiny_mcp/README.md) (not on PyPI yet) |
 | AWS Strands Agents | In source, unreleased — [`packages/mutiny_strands`](./packages/mutiny_strands/README.md) (not on PyPI yet) |
+| smolagents | In source, unreleased — [`packages/mutiny_smolagents`](./packages/mutiny_smolagents/README.md) (not on PyPI yet) |
 
 Install and usage for every TargetAdapter: [`docs/ADAPTERS.md`](./docs/ADAPTERS.md).
 
@@ -675,7 +675,7 @@ on source behavior in a PyPI installation.
 More Windows troubleshooting: [SUPPORT.md § Windows](./SUPPORT.md#windows).
 
 **Which agent frameworks work today?**  
-**Adapter #1: OpenAI Agents SDK** is the published adapter. PydanticAI, localhost HTTP, LangGraph, CrewAI, Anthropic, Google ADK, MCP, LlamaIndex, AutoGen, and AWS Strands adapters are in source (unreleased) on the same `TargetAdapter` port.
+**Adapter #1: OpenAI Agents SDK** is the published adapter. PydanticAI, localhost HTTP, LangGraph, CrewAI, Anthropic, Google ADK, MCP, LlamaIndex, AutoGen, AWS Strands, and smolagents adapters are in source (unreleased) on the same `TargetAdapter` port.
 
 **Do I need an OpenAI API key?**  
 No for the [sample project](./examples/openai_support_agent/) — it uses an offline scripted model when the key is unset. Your own live agent may need whatever keys that agent already uses.
