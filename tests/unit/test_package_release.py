@@ -3,32 +3,55 @@
 from __future__ import annotations
 
 import ast
-import re
+import tomllib
 import zipfile
+from email.parser import Parser
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 REPO = Path(__file__).resolve().parents[2]
-PACKAGES = {
-    "mutiny-core": REPO / "packages" / "mutiny_core",
-    "mutiny-openai-agents": REPO / "packages" / "mutiny_openai_agents",
-    "mutiny-pydantic-ai": REPO / "packages" / "mutiny_pydantic_ai",
-    "mutiny-langgraph": REPO / "packages" / "mutiny_langgraph",
-    "mutiny-anthropic": REPO / "packages" / "mutiny_anthropic",
-    "mutiny-ai": REPO / "packages" / "mutiny_cli",
-}
-_VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
+# Every distribution under packages/ is release-aligned; apps/ version independently.
+PACKAGE_DIRS = sorted(path.parent for path in (REPO / "packages").glob("*/pyproject.toml"))
+
+
+def _project_metadata(pkg_dir: Path) -> dict:
+    return tomllib.loads((pkg_dir / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+
+PACKAGES = {_project_metadata(path)["name"]: path for path in PACKAGE_DIRS}
 
 
 def _pyproject_version(pkg_dir: Path) -> str:
-    text = (pkg_dir / "pyproject.toml").read_text(encoding="utf-8")
-    match = _VERSION_RE.search(text)
-    assert match, f"version missing in {pkg_dir / 'pyproject.toml'}"
-    return match.group(1)
+    return _project_metadata(pkg_dir)["version"]
+
+
+def _assert_dependency_floor(
+    dependencies: list[str], dependency: str, release: str, owner: str
+) -> None:
+    current = Version(release)
+    floor = Version(f"{current.major}.{current.minor}.0")
+    requirements = [Requirement(value) for value in dependencies]
+    matches = [
+        req for req in requirements
+        if canonicalize_name(req.name) == canonicalize_name(dependency)
+        and req.marker is None
+    ]
+    assert len(matches) == 1, f"{owner}: expected one unconditional {dependency} dependency"
+    req = matches[0]
+    assert req.specifier.contains(current, prereleases=True) and any(
+        spec.operator == ">=" and floor <= Version(spec.version) <= current
+        for spec in req.specifier
+    ), f"{owner}: {req} must require at least {dependency}>={floor} and accept {release}"
 
 
 def test_publishable_package_versions_aligned() -> None:
+    assert len({canonicalize_name(name) for name in PACKAGES}) == len(PACKAGE_DIRS), (
+        "duplicate package distribution name"
+    )
     versions = {name: _pyproject_version(path) for name, path in PACKAGES.items()}
     unique = set(versions.values())
     assert len(unique) == 1, f"publishable package versions diverge: {versions}"
@@ -36,23 +59,14 @@ def test_publishable_package_versions_aligned() -> None:
 
 
 def test_sibling_dependency_floors_match_release_line() -> None:
-    """CLI/adapter must not accept stale 0.1.x cores when this line is ≥0.2."""
+    """CLI/adapters must not accept stale cores from earlier release lines."""
     release = _pyproject_version(PACKAGES["mutiny-core"])
-    major_minor = ".".join(release.split(".")[:2])
-    floor = f"{major_minor}.0" if major_minor.count(".") == 1 else release
-    cli_text = (PACKAGES["mutiny-ai"] / "pyproject.toml").read_text(encoding="utf-8")
-    openai_text = (PACKAGES["mutiny-openai-agents"] / "pyproject.toml").read_text(
-        encoding="utf-8"
-    )
-    assert f"mutiny-core>={floor}" in cli_text or f"mutiny-core>={release}" in cli_text
-    assert (
-        f"mutiny-openai-agents>={floor}" in cli_text
-        or f"mutiny-openai-agents>={release}" in cli_text
-    )
-    assert (
-        f"mutiny-core>={floor}" in openai_text
-        or f"mutiny-core>={release}" in openai_text
-    )
+    for name, path in PACKAGES.items():
+        if name != "mutiny-core":
+            dependencies = _project_metadata(path)["dependencies"]
+            _assert_dependency_floor(dependencies, "mutiny-core", release, name)
+            if name == "mutiny-ai":
+                _assert_dependency_floor(dependencies, "mutiny-openai-agents", release, name)
 
 
 def test_runtime_version_matches_mutiny_core_metadata() -> None:
@@ -71,14 +85,9 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
     import subprocess
 
     out = tmp_path / "dist"
-    for name, pkg in (
-        ("core", PACKAGES["mutiny-core"]),
-        ("openai", PACKAGES["mutiny-openai-agents"]),
-        ("pydantic-ai", PACKAGES["mutiny-pydantic-ai"]),
-        ("langgraph", PACKAGES["mutiny-langgraph"]),
-        ("anthropic", PACKAGES["mutiny-anthropic"]),
-        ("cli", PACKAGES["mutiny-ai"]),
-    ):
+    release = _pyproject_version(PACKAGES["mutiny-core"])
+    wheels = {}
+    for name, pkg in PACKAGES.items():
         target = out / name
         target.mkdir(parents=True)
         subprocess.run(
@@ -86,20 +95,35 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
             check=True,
             cwd=REPO,
         )
+        built = list(target.glob("*-py3-none-any.whl"))
+        assert len(built) == 1, f"{name}: expected one pure Python wheel, found {built}"
+        wheels[name] = built[0]
+        with zipfile.ZipFile(built[0]) as z:
+            names = set(z.namelist())
+            metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
+            metadata = Parser().parsestr(z.read(metadata_path).decode("utf-8"))
+            assert canonicalize_name(metadata["Name"]) == canonicalize_name(name)
+            assert metadata["Version"] == release, f"{name}: stale wheel version"
+            if name != "mutiny-core":
+                dependencies = metadata.get_all("Requires-Dist", [])
+                _assert_dependency_floor(dependencies, "mutiny-core", release, name)
+                if name == "mutiny-ai":
+                    _assert_dependency_floor(dependencies, "mutiny-openai-agents", release, name)
+                else:
+                    assert f"{pkg.name}/adapter.py" in names, f"{name}: adapter missing from wheel"
 
-    core_whl = next((out / "core").glob("mutiny_core-*-py3-none-any.whl"))
-    openai_whl = next((out / "openai").glob("mutiny_openai_agents-*-py3-none-any.whl"))
-    cli_whl = next((out / "cli").glob("mutiny_ai-*-py3-none-any.whl"))
-    pydantic_whl = next((out / "pydantic-ai").glob("mutiny_pydantic_ai-*-py3-none-any.whl"))
-    langgraph_whl = next((out / "langgraph").glob("mutiny_langgraph-*-py3-none-any.whl"))
-    anthropic_whl = next((out / "anthropic").glob("mutiny_anthropic-*-py3-none-any.whl"))
+    core_whl = wheels["mutiny-core"]
+    openai_whl = wheels["mutiny-openai-agents"]
+    cli_whl = wheels["mutiny-ai"]
+    pydantic_whl = wheels["mutiny-pydantic-ai"]
+    langgraph_whl = wheels["mutiny-langgraph"]
+    anthropic_whl = wheels["mutiny-anthropic"]
 
     with zipfile.ZipFile(pydantic_whl) as z:
         names = set(z.namelist())
         assert "mutiny_pydantic_ai/adapter.py" in names
         metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = z.read(metadata_path).decode("utf-8")
-        assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
         assert "Requires-Dist: pydantic-ai-slim" in metadata
         assert not any(n.startswith("mutiny_api/") for n in names)
 
@@ -109,7 +133,6 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         assert "mutiny_langgraph/extract.py" in names
         metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = z.read(metadata_path).decode("utf-8")
-        assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
         assert "Provides-Extra: langgraph" in metadata
         assert not any(n.startswith("mutiny_api/") for n in names)
 
@@ -118,7 +141,6 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         assert "mutiny_anthropic/adapter.py" in names
         metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = z.read(metadata_path).decode("utf-8")
-        assert "Requires-Dist: mutiny-core>=0.2.0" in metadata
         assert "Provides-Extra: anthropic" in metadata
 
     with zipfile.ZipFile(core_whl) as z:
