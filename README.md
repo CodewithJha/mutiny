@@ -493,6 +493,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/Rockdrigo0806">
+                    <img src="https://github.com/Rockdrigo0806.png?size=100" width="100" height="100" alt="Rockdrigo0806"/>
+                    <br />
+                    <sub><b>Rockdrigo0806</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/wuqi296441342">
                     <img src="https://github.com/wuqi296441342.png?size=100" width="100" height="100" alt="wuqi296441342"/>
                     <br />
@@ -513,6 +520,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>adity982</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/littfed">
                     <img src="https://github.com/littfed.png?size=100" width="100" height="100" alt="littfed"/>
@@ -520,8 +529,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>littfed</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/ningyixi">
                     <img src="https://github.com/ningyixi.png?size=100" width="100" height="100" alt="ningyixi"/>
@@ -557,20 +564,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Faizan-Ahmed07</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/Sinchu-xD">
                     <img src="https://github.com/Sinchu-xD.png?size=100" width="100" height="100" alt="Sinchu-xD"/>
                     <br />
                     <sub><b>Sinchu-xD</b></sub>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td align="center">
-                <a href="https://github.com/Rockdrigo0806">
-                    <img src="https://github.com/Rockdrigo0806.png?size=100" width="100" height="100" alt="Rockdrigo0806"/>
-                    <br />
-                    <sub><b>Rockdrigo0806</b></sub>
                 </a>
             </td>
             <td align="center">
