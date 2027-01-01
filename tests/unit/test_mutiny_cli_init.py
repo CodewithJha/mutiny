@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 import yaml
@@ -22,6 +25,9 @@ ADAPTER_MARKERS = {
     "pydantic-ai": "PydanticAIAdapter",
     "strands": "StrandsAdapter",
     "http": "HttpTargetAdapter",
+    "mcp": "McpTargetAdapter",
+    "smolagents": "SmolagentsAdapter",
+    "autogen": "AutoGenAdapter",
 }
 
 POLICY_TARGETS = {
@@ -34,6 +40,9 @@ POLICY_TARGETS = {
     "pydantic-ai": "pydantic_ai_project",
     "strands": "strands_project",
     "http": "http_project",
+    "mcp": "mcp_project",
+    "smolagents": "smolagents_project",
+    "autogen": "autogen_project",
 }
 
 
@@ -127,7 +136,7 @@ def test_mutiny_init_unknown_adapter_fails(tmp_path: Path, capsys) -> None:
 
 
 def test_mutiny_init_cli_unknown_adapter_fails(tmp_path: Path, capsys) -> None:
-    assert main(["init", "--path", str(tmp_path), "--adapter", "autogen"]) == 2
+    assert main(["init", "--path", str(tmp_path), "--adapter", "unknown-framework"]) == 2
     assert "unknown adapter" in capsys.readouterr().out
 
 
@@ -146,5 +155,22 @@ def test_mutiny_init_help_lists_adapter_flag(capsys) -> None:
     assert exc.value.code == 0
     output = capsys.readouterr().out
     assert "--adapter" in output
-    assert "pydantic-ai" in output
-    assert "openai-agents" in output
+    assert set(ADAPTER_MARKERS) == set(SUPPORTED_ADAPTERS)
+    for adapter in SUPPORTED_ADAPTERS:
+        assert adapter in output
+
+
+@pytest.mark.parametrize("adapter", ["mcp", "smolagents", "autogen"])
+def test_new_scaffold_factory_uses_policy_context(tmp_path: Path, adapter: str, monkeypatch) -> None:
+    assert main(["init", "--path", str(tmp_path), "--adapter", adapter]) == 0
+    if adapter != "mcp":
+        module = ModuleType("agent")
+        monkeypatch.setattr(module, "support_agent", object(), raising=False)
+        monkeypatch.setitem(sys.modules, "agent", module)
+    spec = importlib.util.spec_from_file_location("generated_adapter", tmp_path / ".mutiny" / "adapter.py")
+    assert spec is not None and spec.loader is not None
+    stub = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(stub)
+    target = stub.create_adapter()
+    assert type(target).__name__ == ADAPTER_MARKERS[adapter]
+    assert target.context() == stub.POLICY_CONTEXT

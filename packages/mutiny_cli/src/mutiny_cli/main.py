@@ -6,6 +6,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from mutiny_cli.init_templates import DEFAULT_ADAPTER, SUPPORTED_ADAPTERS
+
 
 def get_version() -> str:
     """Return installed mutiny-ai version, or a fallback if not installed."""
@@ -57,9 +59,9 @@ def main(argv: list[str] | None = None) -> int:
         "--adapter",
         default=None,
         metavar="NAME",
-        help=(
-            "Adapter stub to scaffold: openai-agents (default), langgraph, "
-            "crewai, anthropic, google-adk, llamaindex, pydantic-ai, strands, http"
+        help="Adapter stub to scaffold: " + ", ".join(
+            f"{name} (default)" if name == DEFAULT_ADAPTER else name
+            for name in SUPPORTED_ADAPTERS
         ),
     )
 

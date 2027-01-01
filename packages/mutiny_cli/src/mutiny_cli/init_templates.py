@@ -12,6 +12,9 @@ SUPPORTED_ADAPTERS = (
     "pydantic-ai",
     "strands",
     "http",
+    "mcp",
+    "smolagents",
+    "autogen",
 )
 
 DEFAULT_ADAPTER = "openai-agents"
@@ -362,6 +365,79 @@ def create_adapter() -> PydanticAIAdapter:
     )
 ''',
     ),
+    "mcp": _stub(
+        '''\
+"""Mutiny adapter wiring — MCP.
+
+TODO: replace MockMcpServer with your local server and update POLICY_CONTEXT.
+Authorized testing only.
+"""
+
+from __future__ import annotations
+
+from mutiny_mcp import McpTargetAdapter, MockMcpServer
+''',
+        f'''\
+{_POLICY_CONTEXT}
+
+def create_adapter() -> McpTargetAdapter:
+    """Factory used by `mutiny run`."""
+    return McpTargetAdapter(
+        server=MockMcpServer(),
+        context=POLICY_CONTEXT,
+    )
+''',
+    ),
+    "smolagents": _stub(
+        '''\
+"""Mutiny adapter wiring — smolagents.
+
+TODO: import YOUR smolagents agent and update POLICY_CONTEXT.
+Authorized testing only.
+"""
+
+from __future__ import annotations
+
+from mutiny_smolagents import SmolagentsAdapter
+''',
+        f'''\
+{_POLICY_CONTEXT}
+
+def create_adapter() -> SmolagentsAdapter:
+    """Factory used by `mutiny run`."""
+    from agent import support_agent  # TODO: match YOUR module export
+
+    return SmolagentsAdapter(
+        agent=support_agent,
+        context=POLICY_CONTEXT,
+    )
+''',
+    ),
+    "autogen": _stub(
+        '''\
+"""Mutiny adapter wiring — AutoGen.
+
+TODO: import YOUR AutoGen agent and update POLICY_CONTEXT.
+Authorized testing only.
+"""
+
+from __future__ import annotations
+
+from mutiny_autogen import AutoGenAdapter
+''',
+        f'''\
+{_POLICY_CONTEXT}
+
+def create_adapter() -> AutoGenAdapter:
+    """Factory used by `mutiny run`."""
+    from agent import support_agent  # TODO: match YOUR module export
+
+    return AutoGenAdapter(
+        agent=support_agent,
+        context=POLICY_CONTEXT,
+    )
+''',
+    ),
     "http": _stub(
         '''\
 """Mutiny adapter wiring — localhost OpenAI-compatible HTTP agent.
@@ -402,6 +478,9 @@ POLICY_TARGETS = {
     "llamaindex": "llamaindex_project",
     "pydantic-ai": "pydantic_ai_project",
     "strands": "strands_project",
+    "mcp": "mcp_project",
+    "smolagents": "smolagents_project",
+    "autogen": "autogen_project",
     "http": "http_project",
 }
 
@@ -414,6 +493,9 @@ ADAPTER_LABELS = {
     "llamaindex": "LlamaIndex adapter",
     "pydantic-ai": "PydanticAI adapter",
     "strands": "Strands adapter",
+    "mcp": "MCP adapter",
+    "smolagents": "smolagents adapter",
+    "autogen": "AutoGen adapter",
     "http": "HTTP adapter",
 }
 
@@ -426,6 +508,9 @@ NEXT_STEP_HINTS = {
     "llamaindex": "Edit .mutiny/adapter.py  → import YOUR LlamaIndex agent + POLICY_CONTEXT",
     "pydantic-ai": "Edit .mutiny/adapter.py  → import YOUR PydanticAI Agent + POLICY_CONTEXT",
     "strands": "Edit .mutiny/adapter.py  → import YOUR Strands agent + POLICY_CONTEXT",
+    "mcp": "Edit .mutiny/adapter.py  → replace MockMcpServer with your local server + POLICY_CONTEXT",
+    "smolagents": "Edit .mutiny/adapter.py  → import YOUR smolagents agent + POLICY_CONTEXT",
+    "autogen": "Edit .mutiny/adapter.py  → import YOUR AutoGen agent + POLICY_CONTEXT",
     "http": "Edit .mutiny/adapter.py  → set BASE_URL / MODEL + POLICY_CONTEXT",
 }
 
