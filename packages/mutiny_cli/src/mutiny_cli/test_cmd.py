@@ -277,6 +277,7 @@ def _finish_exports(
                 policy=policy,
                 policy_path=policy_path,
                 tool_version=_tool_version(),
+                execution_successful=(exit_code == 0),
             )
             if not json_out:
                 print(f"SARIF:   {written}")

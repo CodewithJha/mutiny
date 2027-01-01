@@ -34,6 +34,7 @@ def write_sarif(
     policy: PolicySet | None = None,
     policy_path: Path | None = None,
     tool_version: str | None = None,
+    execution_successful: bool | None = None,
 ) -> Path:
     """Write a SARIF 2.1.0 log for ``report`` to ``path``."""
     out = Path(path)
@@ -43,6 +44,7 @@ def write_sarif(
         policy=policy,
         policy_path=policy_path,
         tool_version=tool_version,
+        execution_successful=execution_successful,
     )
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return out
@@ -68,6 +70,7 @@ def build_sarif(
     policy: PolicySet | None = None,
     policy_path: Path | None = None,
     tool_version: str | None = None,
+    execution_successful: bool | None = None,
 ) -> dict[str, Any]:
     """Build a SARIF 2.1.0 log dict from a ``TestReport``."""
     project = Path(str(getattr(report, "project", ".") or "."))
@@ -96,6 +99,12 @@ def build_sarif(
         if _looks_semver(version):
             driver["semanticVersion"] = version.split()[0]
 
+    successful = (
+        int(getattr(report, "failed", 0) or 0) == 0
+        if execution_successful is None
+        else execution_successful
+    )
+
     return {
         "$schema": SARIF_SCHEMA,
         "version": SARIF_VERSION,
@@ -104,8 +113,7 @@ def build_sarif(
                 "tool": {"driver": driver},
                 "invocations": [
                     {
-                        "executionSuccessful": int(getattr(report, "failed", 0) or 0)
-                        == 0,
+                        "executionSuccessful": successful,
                         "endTimeUtc": str(getattr(report, "generated_at", "") or ""),
                     }
                 ],
