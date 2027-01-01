@@ -35,9 +35,10 @@ _SENSITIVE_SUFFIXES = tuple(
     f"_{name}" for name in sorted(_SENSITIVE_KEYS - {"authorization"})
 )
 
-# Authorization: Bearer <token> (case-insensitive header name / scheme).
+# Authorization: <scheme> <credential> (case-insensitive header name / scheme).
+# Matches Bearer, Basic, Token, and other non-whitespace auth schemes.
 _AUTH_BEARER_RE = re.compile(
-    r"(Authorization\s*:\s*Bearer\s+)\S+",
+    r"(Authorization\s*:\s*[^\s:]+\s+)\S+",
     re.IGNORECASE,
 )
 
@@ -90,7 +91,7 @@ def redact_secrets(value: Any) -> Any:
     """Return a sanitized deep copy. Never mutates ``value``.
 
     Replaces values of known credential keys with ``[REDACTED]`` and rewrites
-    inline ``Authorization: Bearer …`` and ``sk-…`` API key substrings. Ordinary
+    inline ``Authorization: <scheme> …`` and ``sk-…`` API key substrings. Ordinary
     prose containing
     words like ``token`` / ``password`` / ``secret`` is left intact.
     """
