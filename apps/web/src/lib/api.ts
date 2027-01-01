@@ -358,6 +358,7 @@ export type TestsSummary = {
   regression_count: number;
   passed: number;
   failed: number;
+  skipped: number;
   never_run: number;
   pass_rate: number | null;
   recent_runs: TestRun[];

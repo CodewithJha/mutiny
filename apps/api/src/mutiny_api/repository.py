@@ -819,10 +819,12 @@ class Repository:
         return [self._test_run_row(r) for r in rows]
 
     def tests_summary(self) -> dict[str, Any]:
+        """Count each regression by its latest run. Only PASS and FAIL determine the pass rate."""
         regs = self.list_regressions(with_last_run=True)
         total = len(regs)
         passed = 0
         failed = 0
+        skipped = 0
         never = 0
         for r in regs:
             last = r.get("last_run")
@@ -833,13 +835,15 @@ class Repository:
             elif last.get("status") == "FAIL":
                 failed += 1
             else:
-                never += 1
+                skipped += 1
         recent = self.list_test_runs(limit=20)
-        rate = round((passed / total) * 100, 1) if total else None
+        decided = passed + failed
+        rate = round((passed / decided) * 100, 1) if decided else None
         return {
             "regression_count": total,
             "passed": passed,
             "failed": failed,
+            "skipped": skipped,
             "never_run": never,
             "pass_rate": rate,
             "recent_runs": recent,

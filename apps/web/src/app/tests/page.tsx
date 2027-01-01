@@ -244,7 +244,7 @@ export default function TestsPage() {
           </div>
         </div>
         <div className="meta-strip-item">
-          <div className="label">Pass rate</div>
+          <div className="label" title="Passed / (passed + failed)">Pass rate</div>
           <div className="value">
             {summary?.pass_rate != null ? `${summary.pass_rate}%` : "—"}
           </div>
@@ -256,6 +256,10 @@ export default function TestsPage() {
           >
             {summary ? String(summary.failed) : "—"}
           </div>
+        </div>
+        <div className="meta-strip-item">
+          <div className="label">Skipped</div>
+          <div className="value">{summary?.skipped ?? "—"}</div>
         </div>
         <div className="meta-strip-item">
           <div className="label">Never run</div>
