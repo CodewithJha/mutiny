@@ -1,10 +1,11 @@
-"""Compare local test reports without executing an adapter."""
+"""Compare local test reports and run artifacts without executing an adapter."""
 
 import json
 
 import pytest
 
 from mutiny_cli.main import main
+from mutiny_core.regress import RegressionExpected, RegressionProvenance, RegressionTest
 
 
 def case(id, status, *rules):
@@ -50,7 +51,7 @@ def test_fixed_violation(tmp_path, capsys):
 def test_missing_and_skipped_are_not_fixed_or_new(tmp_path, capsys):
     args = reports(
         tmp_path,
-        [case("removed", "FAIL", "r"), case("a", "FAIL", "r"), case("b", "SKIPPED")],
+        [case("removed", "FAIL", "r"), case("a", "PASS"), case("b", "SKIPPED")],
         [case("added", "FAIL", "r"), case("a", "SKIPPED"), case("b", "FAIL", "r")],
     )
     assert main(args + ["--json"]) == 0
@@ -59,9 +60,93 @@ def test_missing_and_skipped_are_not_fixed_or_new(tmp_path, capsys):
     assert out["missing_in_candidate"] == ["removed"]
     assert out["missing_in_baseline"] == ["added"]
     assert out["skipped"] == [
-        {"id": "a", "baseline": "FAIL", "candidate": "SKIPPED"},
+        {"id": "a", "baseline": "PASS", "candidate": "SKIPPED"},
         {"id": "b", "baseline": "SKIPPED", "candidate": "FAIL"},
     ]
+
+
+def test_failing_case_now_skipped_fails_the_gate(tmp_path, capsys):
+    args = reports(tmp_path, [case("one", "FAIL", "r")], [case("one", "SKIPPED")])
+    assert main(args + ["--json"]) == 1
+    captured = capsys.readouterr()
+    out = json.loads(captured.out)
+    assert out["new"] == out["fixed"] == []
+    assert out["skipped"] == [{"id": "one", "baseline": "FAIL", "candidate": "SKIPPED"}]
+    assert "1 failing case(s) were skipped" in captured.err
+    assert main(args + ["--no-fail-on-regression"]) == 0
+
+
+def artifacts(tmp_path, baseline, candidate, targets=("agent", "agent")):
+    paths = []
+    for name, rules, target in zip(("baseline", "candidate"), (baseline, candidate), targets):
+        artifact = RegressionTest(
+            name=name,
+            target=target,
+            policy_rule_ids=rules,
+            conversation=[f"private {name}"],
+            expected=RegressionExpected(must_not_violate=rules),
+            provenance=RegressionProvenance(
+                campaign_id=name, minimized_from_turns=1, minimized_turn_count=1
+            ),
+        )
+        path = tmp_path / f"{name}.json"
+        path.write_text(artifact.model_dump_json(), encoding="utf-8")
+        paths.append(path)
+    return ["diff", *map(str, paths)]
+
+
+@pytest.mark.parametrize("baseline, candidate, code, new, fixed, unchanged", [
+    (["r"], ["r"], 0, [], [], ["r"]),
+    (["r"], ["r", "s"], 1, ["s"], [], ["r"]),
+    (["r", "s"], ["r"], 0, [], ["s"], ["r"]),
+    (["r"], ["s"], 1, ["s"], ["r"], []),
+])
+def test_run_artifacts(tmp_path, capsys, baseline, candidate, code, new, fixed, unchanged):
+    args = artifacts(tmp_path, baseline, candidate)
+    assert main(args + ["--json"]) == code
+    output = capsys.readouterr().out
+    out = json.loads(output)
+    for key, rules in (("new", new), ("fixed", fixed), ("unchanged", unchanged)):
+        assert out[key] == [{"id": "agent", "rule_id": rule} for rule in rules]
+    assert "private" not in output
+    assert main(args + ["--no-fail-on-regression"]) == 0
+
+
+def test_run_artifacts_for_different_targets(tmp_path, capsys):
+    assert main(artifacts(tmp_path, ["r"], ["r"], targets=("agent", "other"))) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "different policy targets" in captured.err
+
+
+def test_run_artifact_with_test_report(tmp_path, capsys):
+    args = artifacts(tmp_path, ["r"], ["r"])
+    (tmp_path / "candidate.json").write_text(
+        json.dumps({"results": [case("one", "PASS")]}), encoding="utf-8"
+    )
+    assert main(args) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "cannot compare a run artifact with a test report" in captured.err
+
+
+@pytest.mark.parametrize("change", [
+    {"policy_rule_ids": []},
+    {"policy_rule_ids": [""]},
+    {"policy_rule_ids": "r"},
+    {"target": ""},
+    {"conversation": "private text"},
+    {"expected": None},
+])
+def test_invalid_run_artifact(tmp_path, capsys, change):
+    args = artifacts(tmp_path, ["r"], ["r"])
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), **change}), encoding="utf-8")
+    assert main(args + ["--json"]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "error: invalid baseline report" in captured.err
+    assert "private" not in captured.err
 
 
 @pytest.mark.parametrize("bad", [
