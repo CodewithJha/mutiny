@@ -7,6 +7,7 @@ import copy
 import inspect
 import json
 from collections.abc import Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from mutiny_core.adapter.port import TargetAdapter, ToolsNotObservableError
@@ -122,7 +123,7 @@ class AnthropicTargetAdapter(TargetAdapter):
             session_id=session_id,
         )
         if inspect.isawaitable(result):
-            result = asyncio.run(result)
+            result = _await(result)
         return messages_from_payload(result)
 
     def _run_client_loop(self, user_message: str, history: list[Any]) -> list[Any]:
@@ -285,3 +286,16 @@ def _get(obj: Any, key: str, default: Any = None) -> Any:
     if isinstance(obj, dict):
         return obj.get(key, default)
     return getattr(obj, key, default)
+
+
+def _await(awaitable: Any) -> Any:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(awaitable)
+
+    def _runner() -> Any:
+        return asyncio.run(awaitable)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(_runner).result()

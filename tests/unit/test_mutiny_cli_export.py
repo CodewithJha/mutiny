@@ -332,3 +332,75 @@ def test_help_lists_sarif_and_junit(capsys: pytest.CaptureFixture[str]):
     out = capsys.readouterr().out
     assert "--sarif" in out
     assert "--junit" in out
+
+
+def test_sarif_execution_successful_is_false_on_unexpected_skip(tmp_path: Path):
+    _scaffold(tmp_path, fixed=True)
+    (tmp_path / ".mutiny" / "tests" / "corrupt.json").write_text("{", encoding="utf-8")
+    sarif_path = tmp_path / "skip.sarif"
+    code = main(
+        [
+            "test",
+            "--path",
+            str(tmp_path),
+            "--sarif",
+            str(sarif_path),
+        ]
+    )
+    assert code == 1
+    sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+    assert sarif["runs"][0]["invocations"][0]["executionSuccessful"] is False
+
+
+def test_sarif_execution_successful_matches_allow_skip_verdict(tmp_path: Path):
+    _scaffold(tmp_path, fixed=True)
+    (tmp_path / ".mutiny" / "tests" / "corrupt.json").write_text("{", encoding="utf-8")
+    sarif_pass = tmp_path / "allow_skip_pass.sarif"
+    code_pass = main(
+        [
+            "test",
+            "--path",
+            str(tmp_path),
+            "--allow-skip",
+            "--sarif",
+            str(sarif_pass),
+        ]
+    )
+    assert code_pass == 0
+    assert json.loads(sarif_pass.read_text(encoding="utf-8"))["runs"][0]["invocations"][0][
+        "executionSuccessful"
+    ] is True
+
+    # With only a skipped regression and no passes, --allow-skip still exits 1.
+    (tmp_path / ".mutiny" / "tests" / "refund_limit.json").unlink()
+    sarif_only_skip = tmp_path / "allow_skip_only.sarif"
+    code_only_skip = main(
+        [
+            "test",
+            "--path",
+            str(tmp_path),
+            "--allow-skip",
+            "--sarif",
+            str(sarif_only_skip),
+        ]
+    )
+    assert code_only_skip == 1
+    assert json.loads(sarif_only_skip.read_text(encoding="utf-8"))["runs"][0][
+        "invocations"
+    ][0]["executionSuccessful"] is False
+
+
+def test_build_sarif_execution_successful_default_and_override():
+    report = _report(status="SKIPPED")
+    assert (
+        build_sarif(report, policy=_policy())["runs"][0]["invocations"][0][
+            "executionSuccessful"
+        ]
+        is True
+    )
+    assert (
+        build_sarif(report, policy=_policy(), execution_successful=False)["runs"][0][
+            "invocations"
+        ][0]["executionSuccessful"]
+        is False
+    )

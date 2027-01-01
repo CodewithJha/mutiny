@@ -25,6 +25,7 @@ with sandboxed mock tools for demos.
 |---|---|
 | Install + try in 5 minutes | [Root README](../README.md) |
 | CLI flags (`init` / `run` / `test`) | [CLI.md](./CLI.md) |
+| Replay regressions in GitHub Actions CI | [CI.md](./CI.md) |
 | Write or read `policy.yaml` | [POLICY_CHEATSHEET.md](./POLICY_CHEATSHEET.md) · [starter packs](../examples/policy_packs/) |
 | Packaging / PyPI | [PUBLISHING.md](./PUBLISHING.md) |
 | Clean-machine bootstrap | [COLD_START.md](./COLD_START.md) |
@@ -55,6 +56,7 @@ with sandboxed mock tools for demos.
 | [RATE_LIMITS.md](./RATE_LIMITS.md) | Hosted limiter defaults, identities, and Retry-After behavior | Distributed quotas or client retry implementations |
 | [GOOD_FIRST_ISSUES.md](./GOOD_FIRST_ISSUES.md) | Catalog of small contributor tasks | Execution ownership of Core redesigns |
 | [CLI.md](./CLI.md) | `mutiny` commands and flags from `--help` | Hosted UI walkthrough |
+| [CI.md](./CI.md) | Reusable GitHub Actions workflow for `mutiny test`, inputs/outputs, report uploads | Hosted ingest or campaign scheduling |
 | [POLICY_CHEATSHEET.md](./POLICY_CHEATSHEET.md) | Supported `policy.yaml` rule kinds, operators, and tiny examples | Evaluator redesign or new operators |
 | [../examples/policy_packs/](../examples/policy_packs/) | Curated starter `policy.yaml` packs (FinTech, DevOps, Support/PII, Healthcare) | Live tool integrations or compliance certification |
 | [../CHANGELOG.md](../CHANGELOG.md) | Unreleased + release notes | Live demo narration |

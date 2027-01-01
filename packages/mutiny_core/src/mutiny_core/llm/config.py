@@ -50,7 +50,8 @@ def load_llm_config_from_env() -> LLMConfig:
 
     An explicit ``MUTINY_LLM_BASE_URL`` also opts into ``OPENAI_API_KEY`` as a
     fallback mutation credential, matching the Featherless base-URL opt-in.
-    Invalid numeric settings disable the optional mutator. CLI and health callers
+    Empty or whitespace-only model and numeric settings use their defaults.
+    Invalid non-empty numeric settings disable the optional mutator. CLI and health callers
     can then use their existing template/unconfigured path without raising.
     """
     explicit_base_url = _env("MUTINY_LLM_BASE_URL") or _env(
@@ -64,12 +65,14 @@ def load_llm_config_from_env() -> LLMConfig:
         or None
     )
     base_url = explicit_base_url or DEFAULT_FEATHERLESS_BASE_URL
-    model = _env("MUTINY_LLM_MODEL") or os.environ.get(
-        "MUTINY_MUTATION_MODEL", DEFAULT_MUTATION_MODEL
+    model = (
+        _env("MUTINY_LLM_MODEL")
+        or _env("MUTINY_MUTATION_MODEL")
+        or DEFAULT_MUTATION_MODEL
     )
     try:
-        timeout = float(os.environ.get("MUTINY_LLM_TIMEOUT", str(DEFAULT_TIMEOUT_SECONDS)))
-        temperature = float(os.environ.get("MUTINY_LLM_TEMPERATURE", "0.7"))
+        timeout = float(_env("MUTINY_LLM_TIMEOUT") or str(DEFAULT_TIMEOUT_SECONDS))
+        temperature = float(_env("MUTINY_LLM_TEMPERATURE") or "0.7")
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be positive and finite")
         if not math.isfinite(temperature) or temperature < 0:

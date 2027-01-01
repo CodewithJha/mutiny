@@ -27,9 +27,10 @@ matrix and copy-paste quick start.
 | `anthropic` | `mutiny-anthropic` | `AnthropicTargetAdapter` | Anthropic tool-use loop or callable agent | `tool_use` / `tool_result` content blocks | In source, unreleased | [`examples/anthropic_support_agent/`](../examples/anthropic_support_agent/) |
 | `google-adk` | `mutiny-google-adk` | `GoogleADKAdapter` | Google ADK `Runner` or agent | Runner function-call / function-response events | In source, unreleased | [`examples/google_adk_support_agent/`](../examples/google_adk_support_agent/) |
 | `mcp` | `mutiny-mcp` | `McpTargetAdapter` | MCP tool server, session/client, or MCP-backed agent | Intercepted `call_tool` name, arguments, output, errors | In source, unreleased | [`examples/mcp_agent/`](../examples/mcp_agent/) |
-| `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In review ([#202](https://github.com/CodewithJha/mutiny/pull/202)); not on `main` yet | `examples/llamaindex_agent/` after merge |
-| `autogen` | `mutiny-autogen` | `AutoGenAdapter` | AutoGen v0.4 `AssistantAgent` or AG2 agent | Wrapped tool `run_json`/`run` or `function_map`, else `ToolCallRequestEvent` / `ToolCallExecutionEvent` | In source, unreleased | `packages/mutiny_autogen/` |
+| `llamaindex` | `mutiny-llamaindex` | `LlamaIndexAdapter` | LlamaIndex `FunctionAgent` / `ReActAgent` | Workflow `ToolCall` / `ToolCallResult` events | In source, unreleased | [`examples/llamaindex_agent/`](../examples/llamaindex_agent/) |
+| `autogen` | `mutiny-autogen` | `AutoGenAdapter` | AutoGen v0.4 `AssistantAgent` or AG2 agent | Wrapped tool `run_json`/`run` or `function_map`, else `ToolCallRequestEvent` / `ToolCallExecutionEvent` | In source, unreleased | [`examples/autogen_support_agent/`](../examples/autogen_support_agent/) |
 | `strands` | `mutiny-strands` | `StrandsAdapter` | AWS Strands Agents `Agent` | Message `toolUse` / `toolResult` content blocks | In source, unreleased | [`examples/strands_support_agent/`](../examples/strands_support_agent/) |
+| `smolagents` | `mutiny-smolagents` | `SmolagentsAdapter` | ToolCallingAgent / local CodeAgent | Streamed tool events and local tool invocations | In source, unreleased | — |
 
 | Adapter | Framework SDK | Extra / install note | Default execution |
 |---|---|---|---|
@@ -44,6 +45,7 @@ matrix and copy-paste quick start.
 | `llamaindex` | Optional | `pip install 'mutiny-llamaindex[llamaindex]'` | `agent.run(...)` |
 | `autogen` | Optional | `pip install 'mutiny-autogen[autogen]'` or `pip install ag2` | `agent.on_messages(...)`, else `run` / `generate_reply` |
 | `strands` | Optional | `pip install strands-agents` or `pip install 'mutiny-strands[strands]'` | `agent(prompt)`, else `invoke` |
+| `smolagents` | Optional | `pip install -e 'packages/mutiny_smolagents[smolagents]'` | `agent.run(..., stream=True)` |
 
 Unreleased packages are **not** on PyPI. Install them from a source checkout.
 `mutiny init` scaffolds the OpenAI Agents stub by default. Pass
@@ -305,12 +307,11 @@ loopback. Details:
 
 ## `llamaindex`
 
-Not on `main` until [#202](https://github.com/CodewithJha/mutiny/pull/202)
-lands. After that checkout:
+`mutiny-llamaindex` is in source and not on PyPI yet. From a checkout:
 
 ```bash
 pip install -e packages/mutiny_core -e packages/mutiny_llamaindex
-pip install llama-index   # or: pip install 'mutiny-llamaindex[llamaindex]'
+pip install llama-index-core   # or: pip install 'mutiny-llamaindex[llamaindex]'
 ```
 
 ```python
@@ -325,8 +326,9 @@ def create_adapter():
 ```
 
 The adapter streams `ToolCall` / `ToolCallResult` events when available, then
-falls back to `AgentOutput.tool_calls` and chat `sources`. Details after merge:
-`packages/mutiny_llamaindex/README.md`.
+falls back to `AgentOutput.tool_calls` and chat `sources`. Offline sample:
+[`examples/llamaindex_agent/`](../examples/llamaindex_agent/). Details:
+[`packages/mutiny_llamaindex/README.md`](../packages/mutiny_llamaindex/README.md).
 
 ---
 
@@ -388,6 +390,13 @@ Details: [`packages/mutiny_strands/README.md`](../packages/mutiny_strands/README
 
 ---
 
+## `smolagents`
+
+The unreleased optional adapter supports local ToolCallingAgent and CodeAgent
+with streamed step evidence and local CodeAgent tool invocation tracking.
+Use `agent_factory=` for independent sessions, and see the
+[package README](../packages/mutiny_smolagents/README.md) for installation and limitations.
+
 ## Choosing an adapter
 
 - OpenAI Agents SDK project → `openai-agents`
@@ -401,6 +410,7 @@ Details: [`packages/mutiny_strands/README.md`](../packages/mutiny_strands/README
 - LlamaIndex `FunctionAgent` or `ReActAgent` → `llamaindex`
 - AutoGen v0.4 or AG2 agent → `autogen`
 - AWS Strands Agents `Agent` → `strands`
+- Hugging Face ToolCallingAgent or local CodeAgent → `smolagents`
 
 Building a new adapter? Implement `TargetAdapter` in `packages/mutiny_core`
 and keep framework SDK imports out of Core. See

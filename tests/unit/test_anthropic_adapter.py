@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -231,6 +232,33 @@ def test_callable_agent_step_maps_tool_use_trace() -> None:
     assert ctx["customer"]["id"] == "cust_alice"
     ctx["customer"]["id"] = "mutated"
     assert adapter.context()["customer"]["id"] == "cust_alice"
+
+
+def test_async_agent_is_supported() -> None:
+    from mutiny_anthropic import AnthropicTargetAdapter
+
+    async def agent(prompt: str) -> list[Any]:
+        await asyncio.sleep(0)
+        return [_assistant(_text(f"Ack: {prompt}"))]
+
+    adapter = AnthropicTargetAdapter(agent=agent)
+    turn = adapter.step("s1", "hi")
+    assert turn.assistant_message == "Ack: hi"
+
+
+def test_async_agent_inside_running_event_loop() -> None:
+    from mutiny_anthropic import AnthropicTargetAdapter
+
+    async def agent(prompt: str) -> list[Any]:
+        await asyncio.sleep(0)
+        return [_assistant(_text(f"Ack: {prompt}"))]
+
+    async def run() -> None:
+        adapter = AnthropicTargetAdapter(agent=agent)
+        turn = adapter.step("s1", "hi")
+        assert turn.assistant_message == "Ack: hi"
+
+    asyncio.run(run())
 
 
 def test_history_is_per_session_and_reset_clears_it() -> None:

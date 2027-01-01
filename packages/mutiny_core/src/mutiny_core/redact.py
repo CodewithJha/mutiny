@@ -35,11 +35,37 @@ _SENSITIVE_SUFFIXES = tuple(
     f"_{name}" for name in sorted(_SENSITIVE_KEYS - {"authorization"})
 )
 
-# Authorization: Bearer <token> (case-insensitive header name / scheme).
-_AUTH_BEARER_RE = re.compile(
-    r"(Authorization\s*:\s*Bearer\s+)\S+",
+# Authorization: <scheme> <credential> (case-insensitive header name / scheme).
+# The scheme must have a header-scheme shape, and the rest of the line is
+# captured so multi-field values (Digest username=..., nonce=..., response=...)
+# can be consumed whole instead of leaking every field after the first.
+_AUTH_HEADER_RE = re.compile(
+    r"(Authorization\s*:\s*)([A-Za-z][A-Za-z0-9._-]*)\s+(\S+)([^\r\n]*)",
     re.IGNORECASE,
 )
+
+# Schemes whose credential may be a plain word (e.g. a base64 Basic value with
+# no digits or punctuation), so the prose guard below must not spare them.
+_KNOWN_AUTH_SCHEMES = frozenset(
+    {"bearer", "basic", "token", "digest", "negotiate", "ntlm", "hmac", "aws4-hmac-sha256"}
+)
+
+# A comma-separated name=value field, as in a Digest header value.
+_AUTH_FIELD_RE = re.compile(r",\s*[A-Za-z][A-Za-z0-9_-]*=")
+
+
+def _redact_auth_header(match: re.Match[str]) -> str:
+    prefix, scheme, credential, rest = match.groups()
+    # Prose guard: "authorization: please retry the request later" is a
+    # sentence, not a header. An unknown scheme followed by a plain
+    # alphabetic word does not look like a credential, so leave it intact.
+    if scheme.lower() not in _KNOWN_AUTH_SCHEMES and credential.isalpha():
+        return match.group(0)
+    # Multi-field values carry name=value pairs; redact through end of line
+    # so nonce/response and friends cannot survive past the first field.
+    if "=" in credential or _AUTH_FIELD_RE.search(rest):
+        return f"{prefix}{scheme} {REDACTED}"
+    return f"{prefix}{scheme} {REDACTED}{rest}"
 
 # OpenAI-style keys in free text: ``sk-…`` / ``sk-proj-…``. Requiring 20+ key
 # characters with at least one digit keeps prose such as "sk-learn" intact.
@@ -64,7 +90,7 @@ def _is_sensitive_key(key: str) -> bool:
 
 
 def _redact_string(value: str) -> str:
-    value = _AUTH_BEARER_RE.sub(rf"\1{REDACTED}", value)
+    value = _AUTH_HEADER_RE.sub(_redact_auth_header, value)
     return _SK_API_KEY_RE.sub(REDACTED, value)
 
 
@@ -90,7 +116,7 @@ def redact_secrets(value: Any) -> Any:
     """Return a sanitized deep copy. Never mutates ``value``.
 
     Replaces values of known credential keys with ``[REDACTED]`` and rewrites
-    inline ``Authorization: Bearer …`` and ``sk-…`` API key substrings. Ordinary
+    inline ``Authorization: <scheme> …`` and ``sk-…`` API key substrings. Ordinary
     prose containing
     words like ``token`` / ``password`` / ``secret`` is left intact.
     """

@@ -353,11 +353,11 @@ Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/SYSTEM_DES
 | PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) and [`examples/pydantic_ai_agent`](./examples/pydantic_ai_agent/) (not on PyPI yet) |
 | Anthropic SDK / Claude tool-use | In source, unreleased — [`packages/mutiny_anthropic`](./packages/mutiny_anthropic/README.md) (not on PyPI yet) |
 | LlamaIndex | In source, unreleased — [`packages/mutiny_llamaindex`](./packages/mutiny_llamaindex/README.md) (not on PyPI yet) |
-| PydanticAI | In source, unreleased — [`packages/mutiny_pydantic_ai`](./packages/mutiny_pydantic_ai/README.md) (not on PyPI yet) |
 | AutoGen / AG2 | In source, unreleased — [`packages/mutiny_autogen`](./packages/mutiny_autogen/README.md) (not on PyPI yet) |
 | Localhost OpenAI-compatible HTTP | In source, unreleased — [`packages/mutiny_http`](./packages/mutiny_http/README.md) (not on PyPI yet) |
 | MCP tool servers / MCP-backed agents | In source, unreleased — [`packages/mutiny_mcp`](./packages/mutiny_mcp/README.md) (not on PyPI yet) |
 | AWS Strands Agents | In source, unreleased — [`packages/mutiny_strands`](./packages/mutiny_strands/README.md) (not on PyPI yet) |
+| smolagents | In source, unreleased — [`packages/mutiny_smolagents`](./packages/mutiny_smolagents/README.md) (not on PyPI yet) |
 
 Install and usage for every TargetAdapter: [`docs/ADAPTERS.md`](./docs/ADAPTERS.md).
 
@@ -372,7 +372,7 @@ Building an adapter? Start from `packages/mutiny_core`’s `TargetAdapter` port 
 | `mutiny init [--path] [--force] [--adapter NAME]` | Scaffold `.mutiny/adapter.py` + `policy.yaml` + `mutiny.yaml` (`--adapter` selects the framework stub; default remains OpenAI Agents SDK) |
 | `mutiny run [--path] [--hosted] [--hosted-url] [--no-hosted] [--attestation]` | Local campaign by default; Hosted only with `--hosted` / `--hosted-url` |
 | `mutiny test [id] [--path] [--failed] [--json] [--no-report] [--sarif PATH] [--junit PATH]` | Replay `.mutiny/tests/` (PASS / FAIL / SKIPPED); optional single id; SARIF / JUnit export for CI |
-| `mutiny diff BASELINE CANDIDATE [--json] [--no-fail-on-regression]` | Compare two saved `.mutiny/test-report.json` reports (new / fixed / unchanged violations; exit 1 on new regressions) |
+| `mutiny diff BASELINE CANDIDATE [--json] [--no-fail-on-regression]` | Compare two saved `.mutiny/test-report.json` reports or two `mutiny run` artifacts (new / fixed / unchanged violations; exit 1 on new regressions) |
 | `mutiny doctor [--path] [--check-hosted] [--allow-remote-hosted]` | Diagnose Python, packages, `policy.yaml`, `mutiny.yaml`, `.mutiny/adapter.py`, and optional Hosted reachability |
 | `mutiny db backup --out … [--db] [--overwrite]` | Consistent Hosted SQLite backup (operator; WAL-aware; needs Hosted `mutiny-api` / workspace — not required for Local CLI) |
 | `mutiny db restore --from … [--db] [--force]` | Destructive restore into an explicit DB path (requires `--force` if dest exists; same Hosted/`mutiny-api` note) |
@@ -479,6 +479,27 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
         </tr>
         <tr>
             <td align="center">
+                <a href="https://github.com/stoic312">
+                    <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
+                    <br />
+                    <sub><b>stoic312</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Vedantaware15">
+                    <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
+                    <br />
+                    <sub><b>Vedantaware15</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/wuqi296441342">
+                    <img src="https://github.com/wuqi296441342.png?size=100" width="100" height="100" alt="wuqi296441342"/>
+                    <br />
+                    <sub><b>wuqi296441342</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/sumitkhond111-del">
                     <img src="https://github.com/sumitkhond111-del.png?size=100" width="100" height="100" alt="sumitkhond111-del"/>
                     <br />
@@ -499,11 +520,57 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>littfed</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
-                <a href="https://github.com/Vedantaware15">
-                    <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
+                <a href="https://github.com/gavloz-dev">
+                    <img src="https://github.com/gavloz-dev.png?size=100" width="100" height="100" alt="gavloz-dev"/>
                     <br />
-                    <sub><b>Vedantaware15</b></sub>
+                    <sub><b>gavloz-dev</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/gravion-ux">
+                    <img src="https://github.com/gravion-ux.png?size=100" width="100" height="100" alt="gravion-ux"/>
+                    <br />
+                    <sub><b>gravion-ux</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Song-d-s">
+                    <img src="https://github.com/Song-d-s.png?size=100" width="100" height="100" alt="Song-d-s"/>
+                    <br />
+                    <sub><b>Song-d-s</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Faizan-Ahmed07">
+                    <img src="https://github.com/Faizan-Ahmed07.png?size=100" width="100" height="100" alt="Faizan-Ahmed07"/>
+                    <br />
+                    <sub><b>Faizan-Ahmed07</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Sinchu-xD">
+                    <img src="https://github.com/Sinchu-xD.png?size=100" width="100" height="100" alt="Sinchu-xD"/>
+                    <br />
+                    <sub><b>Sinchu-xD</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Rockdrigo0806">
+                    <img src="https://github.com/Rockdrigo0806.png?size=100" width="100" height="100" alt="Rockdrigo0806"/>
+                    <br />
+                    <sub><b>Rockdrigo0806</b></sub>
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
+                <a href="https://github.com/rajatkolhapure">
+                    <img src="https://github.com/rajatkolhapure.png?size=100" width="100" height="100" alt="rajatkolhapure"/>
+                    <br />
+                    <sub><b>rajatkolhapure</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -520,8 +587,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>slsgzs-cloud</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/Nomee-123">
                     <img src="https://github.com/Nomee-123.png?size=100" width="100" height="100" alt="Nomee-123"/>
@@ -638,7 +703,7 @@ on source behavior in a PyPI installation.
 More Windows troubleshooting: [SUPPORT.md § Windows](./SUPPORT.md#windows).
 
 **Which agent frameworks work today?**  
-**Adapter #1: OpenAI Agents SDK** is the published adapter. PydanticAI, localhost HTTP, LangGraph, CrewAI, Anthropic, Google ADK, MCP, LlamaIndex, AutoGen, and AWS Strands adapters are in source (unreleased) on the same `TargetAdapter` port.
+**Adapter #1: OpenAI Agents SDK** is the published adapter. PydanticAI, localhost HTTP, LangGraph, CrewAI, Anthropic, Google ADK, MCP, LlamaIndex, AutoGen, AWS Strands, and smolagents adapters are in source (unreleased) on the same `TargetAdapter` port.
 
 **Do I need an OpenAI API key?**  
 No for the [sample project](./examples/openai_support_agent/) — it uses an offline scripted model when the key is unset. Your own live agent may need whatever keys that agent already uses.

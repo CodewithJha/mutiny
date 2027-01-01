@@ -24,6 +24,9 @@ source checkout for these changes until maintainers publish another release.
 
 ### Added
 
+- `mutiny diff` also compares two regressions saved by `mutiny run`, matched by
+  policy target and violated rule IDs. A case that goes from `FAIL` to `SKIPPED`
+  now prints a warning and exits 1 (`--no-fail-on-regression` to disable).
 - `mutiny-strands` (`packages/mutiny_strands`) adds a `StrandsAdapter` for local
   AWS Strands Agents runs, reading `toolUse` / `toolResult` content blocks from
   agent messages; `strands-agents` stays optional. Also scaffolds via

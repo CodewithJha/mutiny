@@ -99,6 +99,35 @@ def test_mutiny_test_failed_filter(tmp_path: Path):
     assert code == 0
 
 
+@pytest.mark.parametrize(
+    "report", [[], "x", None, {}, {"results": "x"}, {"results": [None]}]
+)
+def test_failed_rejects_invalid_report(tmp_path: Path, capsys: pytest.CaptureFixture[str], report):
+    _scaffold(tmp_path)
+    path = tmp_path / ".mutiny" / "test-report.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+
+    assert main(["test", "--path", str(tmp_path), "--failed"]) == 2
+    assert "error: --failed requires a prior report" in capsys.readouterr().err
+
+
+def test_failed_accepts_empty_results(tmp_path: Path):
+    _scaffold(tmp_path)
+    path = tmp_path / ".mutiny" / "test-report.json"
+    path.write_text('{"results": []}', encoding="utf-8")
+
+    assert run_tests(project_root=tmp_path, failed_only=True) == 0
+
+
+def test_failed_ignores_non_object_rows_alongside_failures(tmp_path: Path):
+    _scaffold(tmp_path)
+    report = {"results": [None, {"id": "refund_limit", "status": "FAIL"}]}
+    path = tmp_path / ".mutiny" / "test-report.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+
+    assert run_tests(project_root=tmp_path, failed_only=True) == 1
+
+
 def test_mutiny_test_no_regressions_exit_zero(tmp_path: Path):
     (tmp_path / ".mutiny").mkdir()
     shutil.copy(DEMO_POLICY, tmp_path / "policy.json")
@@ -223,3 +252,31 @@ def test_mutiny_test_prints_reason_for_corrupt_regression(
 
     assert run_tests(project_root=tmp_path) == 1
     assert "SKIPPED corrupt: invalid regression JSON: corrupt.json" in capsys.readouterr().out
+
+
+def test_mutiny_test_json_with_no_regressions(tmp_path: Path, capsys):
+    _scaffold(tmp_path)
+    for case in (tmp_path / ".mutiny" / "tests").glob("*.json"):
+        case.unlink()
+    code = run_tests(project_root=tmp_path, json_out=True)
+    assert code == 0
+    out = capsys.readouterr().out
+    report = json.loads(out)
+    assert report["results"] == []
+    assert (report["passed"], report["failed"], report["skipped"]) == (0, 0, 0)
+    assert "no regressions found" not in out
+
+
+def test_mutiny_test_failed_json_with_no_matching_failures(tmp_path: Path, capsys):
+    _scaffold(tmp_path, fixed=True)
+    (tmp_path / ".mutiny" / "test-report.json").write_text(
+        json.dumps({"results": [{"id": "other-case", "status": "FAIL"}]}),
+        encoding="utf-8",
+    )
+    code = run_tests(project_root=tmp_path, failed_only=True, json_out=True)
+    assert code == 0
+    out = capsys.readouterr().out
+    report = json.loads(out)
+    assert report["results"] == []
+    assert (report["passed"], report["failed"], report["skipped"]) == (0, 0, 0)
+    assert "No previously failed" not in out

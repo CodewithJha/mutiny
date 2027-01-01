@@ -168,12 +168,10 @@ cp "$SAMPLE/.mutiny/adapter.py" "$SAMPLE_SMOKE/.mutiny/adapter.py"
 
   # Hosted URL in mutiny.yaml must NOT auto-select Hosted
   mutiny run --no-hosted | tee "$WORK/run.out"
-  grep -q "Execution mode: local" "$WORK/run.out"
-  grep -vq "Execution mode: local + Hosted sync" "$WORK/run.out" || true
+  bash "$ROOT/scripts/check_release_run_output.sh" "$WORK/run.out"
   # Deterministic violation + minimize + regression save
   test -d .mutiny/tests
   test "$(find .mutiny/tests -name '*.json' | wc -l | tr -d ' ')" -ge 1
-  grep -Eiq "violat|minimize|saved|regression" "$WORK/run.out" || true
 
   # First replay should FAIL on the buggy agent
   set +e

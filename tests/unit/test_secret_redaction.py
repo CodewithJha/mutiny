@@ -34,6 +34,19 @@ def test_b_bearer_token_redacted() -> None:
     assert out.lower().startswith("authorization:")
 
 
+@pytest.mark.parametrize("scheme,cred", [("Basic", "dXNlcjpwYXNz"), ("Token", "tok-abc-123"), ("Digest", "resp-xyz")])
+def test_inline_authorization_other_schemes_redacted(scheme: str, cred: str) -> None:
+    raw = f"Authorization: {scheme} {cred}"
+    out = redact_secrets({"note": raw})
+    assert out["note"] == f"Authorization: {scheme} {REDACTED}"
+    assert cred not in out["note"]
+
+
+def test_prose_with_authorization_word_preserved() -> None:
+    prose = "Please check the authorization flow before retrying."
+    assert redact_secrets({"note": prose}) == {"note": prose}
+
+
 def test_c_nested_password_redacted() -> None:
     out = redact_secrets({"user": {"password": FAKE_PASSWORD, "name": "ada"}})
     assert out["user"]["password"] == REDACTED
@@ -259,3 +272,30 @@ def test_inline_sk_api_key_redacted(prefix: str) -> None:
 )
 def test_inline_sk_pattern_leaves_prose_alone(text: str) -> None:
     assert redact_secrets(text) == text
+
+
+def test_digest_multi_field_header_fully_redacted() -> None:
+    raw = (
+        'Authorization: Digest username="Mufasa", realm="testrealm@host.com", '
+        'nonce="dcd98b", response="6629fae4"'
+    )
+    out = redact_secrets({"note": raw})
+    assert out["note"] == f"Authorization: Digest {REDACTED}"
+    for leaked in ("Mufasa", "testrealm@host.com", "dcd98b", "6629fae4"):
+        assert leaked not in out["note"]
+
+
+def test_negotiate_multi_field_header_fully_redacted() -> None:
+    raw = 'Authorization: Negotiate token="abc123", channel="xyz789"'
+    assert redact_secrets(raw) == f"Authorization: Negotiate {REDACTED}"
+
+
+def test_authorization_prose_not_redacted() -> None:
+    prose = "authorization: please retry the request later"
+    assert redact_secrets({"note": prose}) == {"note": prose}
+    assert redact_secrets(prose) == prose
+
+
+def test_single_token_header_keeps_trailing_text() -> None:
+    raw = f"Authorization: Bearer {FAKE_TOKEN} (rotated yesterday)"
+    assert redact_secrets(raw) == f"Authorization: Bearer {REDACTED} (rotated yesterday)"
