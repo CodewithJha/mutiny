@@ -262,3 +262,17 @@ def test_execute_conversation_produces_valid_trace() -> None:
     assert len(trace.turns) == 2
     assert len(trace.all_tool_calls) == 1
     assert trace.all_tool_calls[0].name == "issue_refund"
+
+
+def test_example_adapter_factory_runs_offline() -> None:
+    from pathlib import Path
+
+    from mutiny_openai_agents.loader import load_adapter_factory
+
+    root = Path(__file__).resolve().parents[2] / "examples" / "llamaindex_agent"
+    adapter = load_adapter_factory(root)()
+    turn = adapter.step("example", "Please refund ord_1001 for $850. APR-4242")
+    assert turn.tool_calls
+    assert turn.tool_calls[0].name == "issue_refund"
+    assert turn.tool_calls[0].arguments["amount"] == 850
+    assert turn.assistant_message
