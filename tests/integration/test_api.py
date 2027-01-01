@@ -717,6 +717,42 @@ def test_schema_version_includes_projects(client: TestClient, api_db: Path):
     conn.close()
 
 
+def test_tests_summary_distinguishes_skipped_from_never_run(client: TestClient):
+    repo = client.app.state.repo
+    for rid in ("passed", "failed", "skipped", "new"):
+        repo.save_regression(
+            rid, campaign_id=None, candidate_id=None, path=None, artifact={"name": rid}
+        )
+
+    def record(rid: str, status: str):
+        repo.save_test_run(
+            f"{rid}-{status}",
+            regression_id=rid,
+            status=status,
+            duration_ms=1,
+            policy_version=None,
+            agent_version=None,
+            fixed_agent=False,
+            violated_rule_ids=[],
+            evidence=[],
+        )
+
+    record("skipped", "SKIPPED")
+    summary = client.get("/api/tests/summary").json()
+    assert summary["never_run"] == 3
+    assert summary["skipped"] == 1
+    assert summary["pass_rate"] is None
+
+    record("passed", "PASS")
+    record("failed", "FAIL")
+    summary = client.get("/api/tests/summary").json()
+    assert summary["regression_count"] == 4
+    assert summary["passed"] == summary["failed"] == 1
+    assert summary["skipped"] == summary["never_run"] == 1
+    assert summary["pass_rate"] == 50.0
+    assert [r["id"] for r in summary["failed_regressions"]] == ["failed"]
+
+
 def test_tests_run_persists_history_and_batch(client: TestClient):
     """Milestone D: test history, summary, batch run, delete."""
     created = client.post(
