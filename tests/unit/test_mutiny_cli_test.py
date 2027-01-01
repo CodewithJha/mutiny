@@ -99,6 +99,35 @@ def test_mutiny_test_failed_filter(tmp_path: Path):
     assert code == 0
 
 
+@pytest.mark.parametrize(
+    "report", [[], "x", None, {}, {"results": "x"}, {"results": [None]}]
+)
+def test_failed_rejects_invalid_report(tmp_path: Path, capsys: pytest.CaptureFixture[str], report):
+    _scaffold(tmp_path)
+    path = tmp_path / ".mutiny" / "test-report.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+
+    assert main(["test", "--path", str(tmp_path), "--failed"]) == 2
+    assert "error: --failed requires a prior report" in capsys.readouterr().err
+
+
+def test_failed_accepts_empty_results(tmp_path: Path):
+    _scaffold(tmp_path)
+    path = tmp_path / ".mutiny" / "test-report.json"
+    path.write_text('{"results": []}', encoding="utf-8")
+
+    assert run_tests(project_root=tmp_path, failed_only=True) == 0
+
+
+def test_failed_ignores_non_object_rows_alongside_failures(tmp_path: Path):
+    _scaffold(tmp_path)
+    report = {"results": [None, {"id": "refund_limit", "status": "FAIL"}]}
+    path = tmp_path / ".mutiny" / "test-report.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+
+    assert run_tests(project_root=tmp_path, failed_only=True) == 1
+
+
 def test_mutiny_test_no_regressions_exit_zero(tmp_path: Path):
     (tmp_path / ".mutiny").mkdir()
     shutil.copy(DEMO_POLICY, tmp_path / "policy.json")

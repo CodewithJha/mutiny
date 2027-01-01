@@ -342,10 +342,15 @@ def _failed_ids_from_report(root: Path) -> set[str] | None:
         return None
     try:
         data = json.loads(report_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        return None
+    rows = [row for row in data["results"] if isinstance(row, dict)]
+    if data["results"] and not rows:
         return None
     failed: set[str] = set()
-    for row in data.get("results") or []:
+    for row in rows:
         if row.get("status") == "FAIL":
             if row.get("id"):
                 failed.add(str(row["id"]))
