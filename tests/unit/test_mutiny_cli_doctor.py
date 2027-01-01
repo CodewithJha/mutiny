@@ -104,6 +104,17 @@ def test_doctor_mutiny_yaml_must_be_mapping(tmp_path: Path, capsys) -> None:
         assert "[FAIL] mutiny.yaml: mutiny.yaml must be a mapping" in out
 
 
+def test_doctor_non_integer_rng_seed_reports_failure(tmp_path: Path, capsys) -> None:
+    _healthy_project(tmp_path)
+    (tmp_path / "mutiny.yaml").write_text(
+        MUTINY_OK + "rng_seed: abc\n", encoding="utf-8"
+    )
+    code = main(["doctor", "--path", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "[FAIL] mutiny.yaml: `rng_seed` must be an integer" in out
+
+
 def test_doctor_mutiny_yaml_directory_reports_failure(tmp_path: Path, capsys) -> None:
     _healthy_project(tmp_path)
     (tmp_path / "mutiny.yaml").unlink()
