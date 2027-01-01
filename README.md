@@ -479,17 +479,17 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
         </tr>
         <tr>
             <td align="center">
-                <a href="https://github.com/Vedantaware15">
-                    <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
-                    <br />
-                    <sub><b>Vedantaware15</b></sub>
-                </a>
-            </td>
-            <td align="center">
                 <a href="https://github.com/stoic312">
                     <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
                     <br />
                     <sub><b>stoic312</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Vedantaware15">
+                    <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
+                    <br />
+                    <sub><b>Vedantaware15</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -522,6 +522,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
             </td>
         </tr>
         <tr>
+            <td align="center">
+                <a href="https://github.com/gavloz-dev">
+                    <img src="https://github.com/gavloz-dev.png?size=100" width="100" height="100" alt="gavloz-dev"/>
+                    <br />
+                    <sub><b>gavloz-dev</b></sub>
+                </a>
+            </td>
             <td align="center">
                 <a href="https://github.com/gravion-ux">
                     <img src="https://github.com/gravion-ux.png?size=100" width="100" height="100" alt="gravion-ux"/>
@@ -557,6 +564,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Rockdrigo0806</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/rajatkolhapure">
                     <img src="https://github.com/rajatkolhapure.png?size=100" width="100" height="100" alt="rajatkolhapure"/>
@@ -564,8 +573,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>rajatkolhapure</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/maxlongartist">
                     <img src="https://github.com/maxlongartist.png?size=100" width="100" height="100" alt="maxlongartist"/>
