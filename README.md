@@ -514,14 +514,21 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/stoic312">
+                    <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
+                    <br />
+                    <sub><b>stoic312</b></sub>
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
                 <a href="https://github.com/Song-d-s">
                     <img src="https://github.com/Song-d-s.png?size=100" width="100" height="100" alt="Song-d-s"/>
                     <br />
                     <sub><b>Song-d-s</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/Faizan-Ahmed07">
                     <img src="https://github.com/Faizan-Ahmed07.png?size=100" width="100" height="100" alt="Faizan-Ahmed07"/>
@@ -557,6 +564,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>maxlongartist</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/slsgzs-cloud">
                     <img src="https://github.com/slsgzs-cloud.png?size=100" width="100" height="100" alt="slsgzs-cloud"/>
@@ -564,8 +573,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>slsgzs-cloud</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/Nomee-123">
                     <img src="https://github.com/Nomee-123.png?size=100" width="100" height="100" alt="Nomee-123"/>
