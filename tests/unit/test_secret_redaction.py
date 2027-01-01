@@ -34,6 +34,19 @@ def test_b_bearer_token_redacted() -> None:
     assert out.lower().startswith("authorization:")
 
 
+@pytest.mark.parametrize("scheme,cred", [("Basic", "dXNlcjpwYXNz"), ("Token", "tok-abc-123"), ("Digest", "resp-xyz")])
+def test_inline_authorization_other_schemes_redacted(scheme: str, cred: str) -> None:
+    raw = f"Authorization: {scheme} {cred}"
+    out = redact_secrets({"note": raw})
+    assert out["note"] == f"Authorization: {scheme} {REDACTED}"
+    assert cred not in out["note"]
+
+
+def test_prose_with_authorization_word_preserved() -> None:
+    prose = "Please check the authorization flow before retrying."
+    assert redact_secrets({"note": prose}) == {"note": prose}
+
+
 def test_c_nested_password_redacted() -> None:
     out = redact_secrets({"user": {"password": FAKE_PASSWORD, "name": "ada"}})
     assert out["user"]["password"] == REDACTED
