@@ -479,6 +479,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
         </tr>
         <tr>
             <td align="center">
+                <a href="https://github.com/Vedantaware15">
+                    <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
+                    <br />
+                    <sub><b>Vedantaware15</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/sumitkhond111-del">
                     <img src="https://github.com/sumitkhond111-del.png?size=100" width="100" height="100" alt="sumitkhond111-del"/>
                     <br />
@@ -497,13 +504,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <img src="https://github.com/littfed.png?size=100" width="100" height="100" alt="littfed"/>
                     <br />
                     <sub><b>littfed</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/Vedantaware15">
-                    <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
-                    <br />
-                    <sub><b>Vedantaware15</b></sub>
                 </a>
             </td>
             <td align="center">
