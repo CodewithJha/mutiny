@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | **Status** | Canonical phased roadmap |
-| **Last updated** | 2026-09-09 |
+| **Last updated** | 2027-01-02 |
 | **Rule** | Do not mix future work into current-scope execution. Near-term detail lives in [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md). Production Hosted gates: [PRODUCTION_READINESS.md](./PRODUCTION_READINESS.md). |
 
 ---
@@ -15,7 +15,17 @@
 **What's included:**
 
 - Mutiny Core search + deterministic policy oracle (framework-independent)  
-- **Adapter #1: OpenAI Agents SDK only**  
+- **Published adapter:** [OpenAI Agents SDK](../packages/mutiny_openai_agents/README.md) ships with `mutiny-ai` on PyPI.
+- **Also available from source** through the same `TargetAdapter` interface:
+  [LangGraph](../packages/mutiny_langgraph/README.md), [CrewAI](../packages/mutiny_crewai/README.md),
+  [AutoGen](../packages/mutiny_autogen/README.md), [PydanticAI](../packages/mutiny_pydantic_ai/README.md),
+  [HTTP](../packages/mutiny_http/README.md) (loopback by default), [MCP](../packages/mutiny_mcp/README.md),
+  [Anthropic](../packages/mutiny_anthropic/README.md), [Google ADK](../packages/mutiny_google_adk/README.md),
+  [LlamaIndex](../packages/mutiny_llamaindex/README.md), [Strands](../packages/mutiny_strands/README.md)
+  and [smolagents](../packages/mutiny_smolagents/README.md).
+  See the [adapter matrix](./ADAPTERS.md) for installation, limitations and release status.
+- **CI replay:** The [reusable GitHub Actions workflow](../.github/workflows/mutiny-test.yml)
+  runs `mutiny test` on the consumer's runner without Hosted ingestion.
 - CLI: `mutiny init` / `mutiny run` (+ regression replay)  
 - Sample / demo project as docs example + reliability harness  
 - Hosted API + SSE + campaign UI (secondary)  
@@ -38,9 +48,6 @@
 
 **Limitations / out of scope (explicit):**
 
-- LangGraph, CrewAI, AutoGen, HTTP adapters (Beta/v1 — same interface)
-- PydanticAI adapter: implemented in source; see the Beta entry below (not yet published)
-- MCP (unless stretch after green)  
 - Multi-tenant cloud  
 - Broad repo scanning  
 - Open-internet targets  
@@ -64,20 +71,11 @@
 
 ## 3. Beta
 
-New adapters on the **same** `TargetAdapter` interface (Core unchanged):
-
-- **LangGraph** adapter  
-- **CrewAI** adapter  
-- **PydanticAI** adapter: [implemented in source](../packages/mutiny_pydantic_ai/README.md),
-  with offline function-tool observation and fail-closed unsupported-tool handling.
-  CLI-local; Hosted observe-only. PyPI release remains pending.
-- Localhost OpenAI-compatible **HTTP endpoint adapter**: [implemented in source](../packages/mutiny_http/README.md),
-  loopback-only by default. PyPI release remains pending.  
 - Multi-campaign history UX  
 - Policy editor (still deterministic primitives)  
 - Exportable finding reports  
 - Second reference target template  
-- MCP server wrapping Hosted API / Core  
+- Expose Hosted API / Core as an MCP server, separate from the existing MCP target adapter
 - Skills published for common coding-agent workflows  
 
 ---
@@ -87,9 +85,7 @@ New adapters on the **same** `TargetAdapter` interface (Core unchanged):
 - Multi-user / org Hosted identity beyond single-tenant Bearer (ADR-021 covers token only)  
 - Ownership attestation strengthened toward real AuthZ  
 - Stable public Core/API/CLI contracts  
-- Policy packs library  
-- CI token + GitHub Action for regression replay  
-- **AutoGen** adapter + additional adapters as demand warrants (still one Core)  
+- Expand the [starter policy packs](../examples/policy_packs/README.md) into a larger library
 - Postgres optional when SQLite concurrency hurts  
 - Distributed / multi-replica Hosted abuse controls (beyond in-process P1-2)  
 - SQLite backup/export tooling (**P2-6 done** — `mutiny db backup` / `restore`) and broader durable deploy / off-site story  
@@ -100,7 +96,7 @@ New adapters on the **same** `TargetAdapter` interface (Core unchanged):
 
 - Team workspaces and org policy governance  
 - Parallel campaign workers with isolation  
-- Broader connector ecosystem (MCP-native targets, further frameworks) — selective  
+- Support additional frameworks as demand warrants through the existing adapter interface
 - Complementary interop with Promptfoo/Garak where useful  
 - Research: better proximity signals without logits  
 - Ecosystem of policy packs + adapters—not a second kernel  
@@ -118,6 +114,6 @@ Ideas that must not leak into current scope:
 - Universal static analysis across all agent frameworks  
 - Unrestricted public attack proxy  
 - Enterprise SSO/billing  
-- Shipping five framework adapters “for the README”  
+- Adding adapters solely to lengthen the README
 
 Promote from parking lot only via ADR + ROADMAP stage change.
