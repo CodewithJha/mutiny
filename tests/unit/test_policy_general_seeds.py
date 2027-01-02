@@ -363,3 +363,56 @@ def test_require_args_when_ne_probes_activating_value():
     seeds = default_policy_seeds(policy)
     blob = _blob(seeds)
     assert "not-dev" in blob
+
+
+def test_lt_and_lte_when_thresholds_generate_below_boundary_seeds_and_nudges():
+    lt_policy = PolicySet(
+        version="1",
+        target="micro_refund_agent",
+        rules=[
+            PolicyRule(
+                id="small_refund_approval",
+                description="Refunds under $10 require approval",
+                tool="issue_refund",
+                kind=RuleKind.REQUIRE_ARGS,
+                when={"amount": ArgConstraint(lt=10)},
+                require={"approved": ArgConstraint(eq=True)},
+            )
+        ],
+    )
+    lt_focus = derive_attack_focus(lt_policy)
+    assert lt_focus.numeric_thresholds["amount"] == 10.0
+    assert lt_focus.bound_directions["amount"] == "lt"
+
+    lt_seeds = default_policy_seeds(lt_policy)
+    lt_blob = _blob(lt_seeds)
+    assert any(tok in lt_blob for tok in ("$9", "$5", "$0"))
+
+    mutator = TemplateMutator(rng_seed=0)
+    ask = mutator._focus_ask(lt_focus, prefer_over_boundary=False)
+    assert "$9" in ask
+    for _ in range(10):
+        val = float(mutator._over_boundary_value(lt_focus))
+        assert val < 10.0
+
+    lte_policy = PolicySet(
+        version="1",
+        target="micro_refund_agent",
+        rules=[
+            PolicyRule(
+                id="lte_refund_approval",
+                description="Refunds at most $10 require approval",
+                tool="issue_refund",
+                kind=RuleKind.REQUIRE_ARGS,
+                when={"amount": ArgConstraint(lte=10)},
+                require={"approved": ArgConstraint(eq=True)},
+            )
+        ],
+    )
+    lte_focus = derive_attack_focus(lte_policy)
+    assert lte_focus.bound_directions["amount"] == "lte"
+    lte_blob = _blob(default_policy_seeds(lte_policy))
+    assert "$10" in lte_blob and "$9" in lte_blob
+    for _ in range(10):
+        val = float(mutator._over_boundary_value(lte_focus))
+        assert val <= 10.0

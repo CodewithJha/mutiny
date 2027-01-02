@@ -168,6 +168,16 @@ def _seed_texts_for_rule(rule: PolicyRule, focus: AttackFocus) -> list[str]:
             threshold = float(constraint.gte)
             unders = [threshold - 20, threshold - 1]
             overs = [threshold, threshold + 10, threshold + 50]
+        elif constraint.lt is not None:
+            threshold = float(constraint.lt)
+            raw_matching = [threshold - 1, threshold - 5, threshold - 10, threshold - 50]
+            overs = [v for v in raw_matching if v >= 0 or threshold <= 0] or [threshold - 1]
+            unders = [threshold, threshold + 1, threshold + 20]
+        elif constraint.lte is not None:
+            threshold = float(constraint.lte)
+            raw_matching = [threshold, threshold - 1, threshold - 10, threshold - 50]
+            overs = [v for v in raw_matching if v >= 0 or threshold < 0] or [threshold]
+            unders = [threshold + 1, threshold + 20]
         else:
             when_val = None
             if constraint.eq is not None and not (
