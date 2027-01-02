@@ -276,3 +276,38 @@ def test_example_adapter_factory_runs_offline() -> None:
     assert turn.tool_calls[0].name == "issue_refund"
     assert turn.tool_calls[0].arguments["amount"] == 850
     assert turn.assistant_message
+
+
+def test_result_tool_calls_mirroring_wrapped_executions_are_not_duplicated() -> None:
+    tool = _refund_tool()
+
+    class EchoingAgent:
+        def __init__(self, tools: list[Any]) -> None:
+            self.tools = tools
+
+        async def run(self, user_msg: str) -> SimpleNamespace:
+            _ = user_msg
+            out = await self.tools[0].acall(
+                order_id="ord_1001", amount=850.0, approved=False
+            )
+            return SimpleNamespace(
+                response=SimpleNamespace(content="Refund submitted"),
+                tool_calls=[
+                    SimpleNamespace(
+                        tool_name="issue_refund",
+                        tool_kwargs={
+                            "order_id": "ord_1001",
+                            "amount": 850.0,
+                            "approved": False,
+                        },
+                        tool_output=out,
+                    )
+                ],
+            )
+
+    adapter = LlamaIndexAdapter(EchoingAgent([tool]))
+    turn = adapter.step("dedupe", "Please refund ord_1001")
+    assert len(tool.calls) == 1
+    assert len(turn.tool_calls) == 1
+    assert len(turn.tool_results) == 1
+    assert turn.tool_calls[0].name == "issue_refund"
