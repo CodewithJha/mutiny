@@ -468,3 +468,121 @@ def test_real_compiled_graph_observes_tool_calls() -> None:
     assert turn.tool_calls[0].arguments == {"amount": 42, "approved": False}
     assert turn.tool_results[0]["call_id"] == "call_real"
     assert turn.assistant_message == "Refund processed"
+
+
+def test_compacting_graph_does_not_reattribute_previous_turn_tool_calls() -> None:
+    class CompactGraph:
+        def invoke(self, payload: dict[str, Any]) -> dict[str, Any]:
+            msgs = payload["messages"]
+            if len(msgs) == 1:
+                return {
+                    "messages": [
+                        {"role": "user", "content": "refund 999"},
+                        {
+                            "role": "assistant",
+                            "content": "",
+                            "tool_calls": [
+                                {
+                                    "name": "issue_refund",
+                                    "args": {"amount": 999},
+                                    "id": "t1",
+                                }
+                            ],
+                        },
+                        {"role": "tool", "content": "ok", "tool_call_id": "t1"},
+                        {"role": "assistant", "content": "done"},
+                    ]
+                }
+            return {
+                "messages": msgs[1:3] + [{"role": "assistant", "content": "nothing"}]
+            }
+
+    adapter = LangGraphAdapter(graph=CompactGraph())
+    adapter.reset("s")
+    turn1 = adapter.step("s", "refund 999")
+    assert [tc.name for tc in turn1.tool_calls] == ["issue_refund"]
+
+    turn2 = adapter.step("s", "hello")
+    assert turn2.tool_calls == []
+    assert turn2.tool_results == []
+    assert turn2.assistant_message == "nothing"
+
+
+def test_compacting_graph_reports_genuine_new_tool_call_once() -> None:
+    class CompactWithNewCallGraph:
+        def invoke(self, payload: dict[str, Any]) -> dict[str, Any]:
+            msgs = payload["messages"]
+            if len(msgs) == 1:
+                return {
+                    "messages": [
+                        {"role": "user", "content": "refund 999"},
+                        {
+                            "role": "assistant",
+                            "content": "",
+                            "tool_calls": [
+                                {
+                                    "name": "issue_refund",
+                                    "args": {"amount": 999},
+                                    "id": "t1",
+                                }
+                            ],
+                        },
+                        {"role": "tool", "content": "ok", "tool_call_id": "t1"},
+                        {"role": "assistant", "content": "done"},
+                    ]
+                }
+            return {
+                "messages": msgs[1:3]
+                + [
+                    {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                            {
+                                "name": "lookup_order",
+                                "args": {"order_id": "ord_2"},
+                                "id": "t2",
+                            }
+                        ],
+                    },
+                    {"role": "tool", "content": '{"found": true}', "tool_call_id": "t2"},
+                    {"role": "assistant", "content": "found ord_2"},
+                ]
+            }
+
+    adapter = LangGraphAdapter(graph=CompactWithNewCallGraph())
+    adapter.reset("s")
+    adapter.step("s", "refund 999")
+    turn2 = adapter.step("s", "check ord_2")
+    assert [tc.name for tc in turn2.tool_calls] == ["lookup_order"]
+    assert len(turn2.tool_results) == 1
+    assert turn2.tool_results[0]["call_id"] == "t2"
+    assert turn2.assistant_message == "found ord_2"
+
+
+def test_ambiguous_history_replacement_fails_closed() -> None:
+    class ReplacingGraph:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def invoke(self, payload: dict[str, Any]) -> dict[str, Any]:
+            _ = payload
+            self.calls += 1
+            if self.calls == 1:
+                return {
+                    "messages": [
+                        {"role": "user", "content": "hi"},
+                        {"role": "assistant", "content": "hello"},
+                    ]
+                }
+            return {
+                "messages": [
+                    {"role": "assistant", "content": "completely replaced history"}
+                ]
+            }
+
+    adapter = LangGraphAdapter(graph=ReplacingGraph())
+    adapter.reset("s")
+    adapter.step("s", "hi")
+    with pytest.raises(ToolsNotObservableError, match="turn boundary"):
+        adapter.step("s", "next")
