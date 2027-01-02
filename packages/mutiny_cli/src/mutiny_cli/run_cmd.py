@@ -630,7 +630,7 @@ def _load_mutiny_yaml(path: Path) -> dict[str, Any] | None:
         return None
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         print(f"error: invalid {path.name} — {exc}", file=sys.stderr)
         return None
     if not isinstance(data, dict):
