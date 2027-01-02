@@ -180,13 +180,17 @@ def matches_constraint(
 
 
 def _values_equal(a: Any, b: Any) -> bool:
-    """Equality with numeric softening (10 == 10.0) but not bool/int collapse."""
+    """Equality with numeric coercion for mixed string/number pairs, not booleans."""
     if isinstance(a, bool) and isinstance(b, bool):
         return a == b
     if isinstance(a, bool) or isinstance(b, bool):
         return False
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         return float(a) == float(b)
+    if isinstance(a, str) and isinstance(b, (int, float)):
+        return _as_number(a) == b
+    if isinstance(b, str) and isinstance(a, (int, float)):
+        return a == _as_number(b)
     return a == b
 
 
