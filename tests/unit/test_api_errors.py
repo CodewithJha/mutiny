@@ -186,3 +186,37 @@ def test_json_formatter_and_configure_logging_idempotence() -> None:
         logger.handlers.extend(saved_handlers)
         logger.setLevel(saved_level)
         logger.propagate = saved_propagate
+
+
+def test_health_reports_degraded_when_sqlite_is_closed_or_query_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = create_app(tmp_path / "health_degraded.sqlite")
+    with TestClient(app, raise_server_exceptions=False) as client:
+        ok = client.get("/api/health")
+        assert ok.status_code == 200
+        assert ok.json()["status"] == "ok"
+        assert ok.json()["db"] is True
+
+        # Failure inside list_running_campaigns() even if ping() succeeded
+        def _broken_running() -> list[dict[str, object]]:
+            raise RuntimeError("corrupt campaigns index")
+
+        monkeypatch.setattr(app.state.repo, "list_running_campaigns", _broken_running)
+        degraded_query = client.get("/api/health")
+        assert degraded_query.status_code == 200
+        body_q = degraded_query.json()
+        assert body_q["status"] == "degraded"
+        assert body_q["db"] is False
+        assert body_q["running_campaigns"] == 0
+        assert body_q["db_latency_ms"] is None
+
+        # Closed SQLite connection
+        monkeypatch.undo()
+        app.state.repo.conn.close()
+        degraded_closed = client.get("/api/health")
+        assert degraded_closed.status_code == 200
+        body_c = degraded_closed.json()
+        assert body_c["status"] == "degraded"
+        assert body_c["db"] is False
+        assert body_c["running_campaigns"] == 0
