@@ -65,6 +65,7 @@ from mutiny_api.supervisor import (
     INTERRUPTED_REASON,
     CampaignSupervisor,
     CandidateTargetRulesRequired,
+    InvalidCandidateGenome,
     EventHub,
     HostedCustomerExecutionRemoved,
     HostedFilesystemAccessRemoved,
@@ -629,6 +630,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             )
         except HostedCustomerExecutionRemoved as exc:
             raise_api(410, "hosted_customer_execution_removed", str(exc))
+        except InvalidCandidateGenome as exc:
+            raise_api(400, "invalid_candidate_genome", str(exc))
         except CandidateTargetRulesRequired as exc:
             raise_api(400, "target_rules_required", str(exc))
         except LookupError:
@@ -661,6 +664,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             )
         except HostedCustomerExecutionRemoved as exc:
             raise_api(410, "hosted_customer_execution_removed", str(exc))
+        except InvalidCandidateGenome as exc:
+            raise_api(400, "invalid_candidate_genome", str(exc))
         except CandidateTargetRulesRequired as exc:
             raise_api(400, "target_rules_required", str(exc))
         except LookupError:
