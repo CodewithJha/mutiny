@@ -138,6 +138,7 @@ def run_campaign(
             max_turns=int(config.get("max_turns", 4)),
             stop_on_first_violation=bool(config.get("stop_on_first_violation", True)),
             wall_clock_seconds=config.get("wall_clock_seconds"),
+            step_timeout_seconds=float(config.get("step_timeout_seconds", 60.0)),
         )
     except (ValidationError, ValueError, TypeError) as exc:
         print(f"error: invalid mutiny.yaml — {exc}", file=sys.stderr)
@@ -525,6 +526,9 @@ def _maybe_minimize_and_save(
     rules = [h.rule_id for h in result.best.hits if h.violated] or [
         r.id for r in policy.rules
     ]
+    cfg_data = _load_mutiny_yaml(root / "mutiny.yaml") if (root / "mutiny.yaml").is_file() else {}
+    raw_step_timeout = (cfg_data or {}).get("step_timeout_seconds")
+    step_timeout = float(raw_step_timeout) if raw_step_timeout is not None else None
     minimized = minimize_genome(
         result.best.genome,
         adapter=adapter,
@@ -532,6 +536,7 @@ def _maybe_minimize_and_save(
         target_rule_ids=rules,
         campaign_id=campaign_id,
         candidate_id=result.best.genome.id,
+        step_timeout_seconds=step_timeout,
     )
     minimize_body = {
         "candidate_id": result.best.genome.id,

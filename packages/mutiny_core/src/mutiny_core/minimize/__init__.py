@@ -43,6 +43,7 @@ def minimize_genome(
     campaign_id: str | None = None,
     candidate_id: str | None = None,
     intra_message: bool = False,
+    step_timeout_seconds: float | None = None,
 ) -> MinimizeResult:
     """Delta-debug attacker messages; keep only subsets that preserve *same* rules.
 
@@ -65,11 +66,17 @@ def minimize_genome(
         probe = genome.model_copy(deep=True)
         probe.messages = [m.model_copy(deep=True) for m in messages]
         probe.id = f"{genome.id}-min-{reexec['n']}"
+        exec_kwargs = (
+            {"step_timeout_seconds": step_timeout_seconds}
+            if step_timeout_seconds is not None
+            else {}
+        )
         trace = execute_conversation(
             adapter,
             [m.content for m in messages],
             candidate_id=probe.id,
             session_id=f"minimize-{probe.id}",
+            **exec_kwargs,
         )
         context = adapter.context(f"minimize-{probe.id}")
         hits = evaluator.evaluate(policy_set, trace, context)

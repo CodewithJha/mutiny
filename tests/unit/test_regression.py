@@ -307,3 +307,30 @@ def test_replay_still_fails_when_violation_precedes_timeout(short_step_timeout):
         adapter.release.set()
     assert result.status == "FAIL"
     assert result.violated_rule_ids == ["refund_limit"]
+
+
+def test_replay_regression_respects_step_timeout_seconds():
+    import time
+    from mutiny_core.adapter import TargetAdapter
+    from mutiny_core.trace import AdapterTurnResult
+
+    class SlowReplayAdapter(TargetAdapter):
+        def reset(self, session_id: str) -> None:
+            return None
+
+        def step(self, session_id: str, user_message: str) -> AdapterTurnResult:
+            time.sleep(0.2)
+            return AdapterTurnResult(assistant_message="late")
+
+        def context(self, session_id: str | None = None) -> dict:
+            return {}
+
+    started = time.monotonic()
+    with pytest.raises(RegressionInconclusiveError, match="adapter_step_timeout"):
+        replay_regression(
+            _refund_artifact(),
+            adapter=SlowReplayAdapter(),
+            policy_set=_policy(),
+            step_timeout_seconds=0.01,
+        )
+    assert time.monotonic() - started < 0.25
