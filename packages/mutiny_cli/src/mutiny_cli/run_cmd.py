@@ -647,6 +647,9 @@ def _parse_hosted_section(config: dict[str, Any]) -> dict[str, Any]:
         return {}
     if not isinstance(raw, dict):
         raise ValueError("hosted must be a mapping")
+    ui_url = raw.get("ui_url")
+    if ui_url is not None and not isinstance(ui_url, str):
+        raise ValueError("hosted.ui_url must be a string")
     return dict(raw)
 
 
