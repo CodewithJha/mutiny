@@ -43,14 +43,32 @@ def test_load_harness_fixture_json_still_works():
     assert policy.version == "1"
 
 
-def test_resolve_prefers_policy_yaml(tmp_path: Path):
-    (tmp_path / "policy.yaml").write_text(
+@pytest.mark.parametrize("filename", ["policy.yaml", "policy.yml", "policy.json"])
+def test_resolve_single_policy_file(tmp_path: Path, filename: str):
+    content = (
+        '{"version":"1","target":"t","rules":[]}'
+        if filename.endswith(".json")
+        else "version: '1'\ntarget: t\nrules: []\n"
+    )
+    (tmp_path / filename).write_text(content, encoding="utf-8")
+    assert resolve_policy_path(tmp_path) == tmp_path.resolve() / filename
+
+
+def test_resolve_multiple_policy_files_raises_error(tmp_path: Path):
+    yaml_path = tmp_path / "policy.yaml"
+    json_path = tmp_path / "policy.json"
+    yaml_path.write_text(
         "version: '1'\ntarget: t\nrules: []\n", encoding="utf-8"
     )
-    (tmp_path / "policy.json").write_text(
+    json_path.write_text(
         '{"version":"2","target":"other","rules":[]}', encoding="utf-8"
     )
-    assert resolve_policy_path(tmp_path).name == "policy.yaml"
+    with pytest.raises(PolicyValidationError) as exc_info:
+        resolve_policy_path(tmp_path)
+    assert not isinstance(exc_info.value, PolicyFileNotFoundError)
+    msg = str(exc_info.value)
+    assert str(yaml_path.resolve()) in msg
+    assert str(json_path.resolve()) in msg
 
 
 def test_invalid_policy_friendly_error(tmp_path: Path):
