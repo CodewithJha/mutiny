@@ -530,6 +530,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/bobo2626">
+                    <img src="https://github.com/bobo2626.png?size=100" width="100" height="100" alt="bobo2626"/>
+                    <br />
+                    <sub><b>bobo2626</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/quantai1314">
                     <img src="https://github.com/quantai1314.png?size=100" width="100" height="100" alt="quantai1314"/>
                     <br />
@@ -557,6 +564,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>gravion-ux</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/Song-d-s">
                     <img src="https://github.com/Song-d-s.png?size=100" width="100" height="100" alt="Song-d-s"/>
@@ -564,8 +573,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Song-d-s</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/Faizan-Ahmed07">
                     <img src="https://github.com/Faizan-Ahmed07.png?size=100" width="100" height="100" alt="Faizan-Ahmed07"/>
@@ -601,6 +608,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>slsgzs-cloud</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/Nomee-123">
                     <img src="https://github.com/Nomee-123.png?size=100" width="100" height="100" alt="Nomee-123"/>
@@ -608,8 +617,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Nomee-123</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/Mr-Neutr0n">
                     <img src="https://github.com/Mr-Neutr0n.png?size=100" width="100" height="100" alt="Mr-Neutr0n"/>
