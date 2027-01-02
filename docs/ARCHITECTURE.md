@@ -28,7 +28,7 @@ We optimize for:
 3. A clean path from customer project → adapter layer → Core campaign  
 4. Future OSS extensibility without rewriting the kernel  
 
-We explicitly do **not** optimize for microservice sprawl, multi-cloud topology, or shipping every framework adapter in current scope (**one production-quality adapter: OpenAI Agents SDK**).
+We explicitly do **not** optimize for microservice sprawl, multi-cloud topology, or publishing every framework adapter to PyPI at once (**`mutiny-openai-agents` is published on PyPI with `mutiny-ai`; additional adapters live in source under `packages/mutiny_*`, see [ADAPTERS.md](./ADAPTERS.md)**).
 
 ---
 
@@ -65,8 +65,11 @@ These principles are binding. New features must not violate them without an ADR 
 │                   (framework-independent engine)         │
 ├──────────────────────────────────────────────────────────┤
 │  Adapter Layer    TargetAdapter port + implementations   │
-│                   • OpenAI Agents SDK Adapter (#1)      │
-│                   • Future: LangGraph, CrewAI, …         │
+│                   • OpenAI Agents SDK Adapter (#1, PyPI) │
+│                   • Source adapters: LangGraph, CrewAI,  │
+│                     HTTP, PydanticAI, Anthropic, ADK,    │
+│                     MCP, LlamaIndex, AutoGen, Strands,   │
+│                     smolagents (see ADAPTERS.md)         │
 │                   • Example: demo_agent adapter          │
 ├──────────────────────────────────────────────────────────┤
 │  Targets          Customer agent project                 │
@@ -82,7 +85,7 @@ These principles are binding. New features must not violate them without an ADR 
 Local CLI → mutiny_core → Adapter Layer → OpenAI Agents SDK Adapter → Customer project
          ↘ optional sanitized Hosted ingestion (observe/lineage)
          ↘ example: demo_agent (reference harness)
-         ↘ future adapters (same port; Core unchanged)
+         ↘ source adapters in packages/mutiny_* (same port; Core unchanged)
 
 Hosted Web/API → SQLite observational data (ingest + trusted in_process_demo only)
                ✗ customer project_path exec / filesystem
@@ -90,14 +93,15 @@ Hosted Web/API → SQLite observational data (ingest + trusted in_process_demo o
 Planned integrations/* → api (preferred) or mutiny_core (offline replay)
 ```
 
-Canonical product hierarchy (never reverse):
+Canonical product hierarchy (never reverse; full matrix in [ADAPTERS.md](./ADAPTERS.md)):
 
 ```
 Mutiny (behavioral fuzz-testing engine)
-  → Adapter Layer
-    → OpenAI Agents SDK Adapter   (Adapter #1)
-    → PydanticAI Adapter          (source package; CLI-local)
-    → Future adapters             (LangGraph, CrewAI, AutoGen, HTTP, …)
+  → Adapter Layer (TargetAdapter port)
+    → mutiny-openai-agents        (Adapter #1; published on PyPI with mutiny-ai)
+    → Unreleased source adapters  (langgraph, crewai, http, pydantic-ai,
+                                   anthropic, google-adk, mcp, llamaindex,
+                                   autogen, strands, smolagents)
       → Customer Project
 ```
 
@@ -229,19 +233,23 @@ remains the engine; optional Hosted sync uploads redacted local results.
 
 ### Future / secondary integrations
 
-These paths are roadmap placeholders, not shipped adapter locations. Adapter #1
-is in `packages/mutiny_openai_agents`; [integrations/README.md](../integrations/README.md)
-documents the reserved directory. MCP, published Skills, and a reusable CI Action
-are not shipped there; the repository's own CI workflow is separate.
-The additional [PydanticAI adapter](../packages/mutiny_pydantic_ai/README.md)
-lives in `packages/mutiny_pydantic_ai` and is implemented but not yet published.
-The [HTTP adapter](../packages/mutiny_http/README.md) lives in
-`packages/mutiny_http` for localhost OpenAI-compatible endpoints.
+Adapter packages live under `packages/mutiny_*` — never under `integrations/`.
+Adapter #1 (`packages/mutiny_openai_agents`) is published on PyPI with `mutiny-ai`.
+Eleven additional source adapter packages (`mutiny_langgraph`, `mutiny_crewai`,
+`mutiny_http`, `mutiny_pydantic_ai`, `mutiny_anthropic`, `mutiny_google_adk`,
+`mutiny_mcp`, `mutiny_llamaindex`, `mutiny_autogen`, `mutiny_strands`, and
+`mutiny_smolagents`) are implemented and tested in source (unreleased on PyPI);
+see [ADAPTERS.md](./ADAPTERS.md) for the canonical matrix.
+
+[integrations/README.md](../integrations/README.md) documents the reserved
+directory for non-adapter client integrations (an MCP server exposing Mutiny
+itself, published Skills, and a reusable CI Action; the repository's own CI
+workflow is separate).
 
 | Path | Role |
 |---|---|
-| LangGraph / CrewAI adapters | Roadmap (Beta/v1) — see [ROADMAP](./ROADMAP.md) |
-| `integrations/mcp` | MCP tool wrappers around API/Core (roadmap) |
+| `packages/mutiny_*` | Shipped (`mutiny_openai_agents`) and source-only `TargetAdapter` packages — see [ADAPTERS.md](./ADAPTERS.md) |
+| `integrations/mcp` | MCP server wrapper around Mutiny API/Core (roadmap; distinct from `packages/mutiny_mcp`, which tests MCP targets) |
 | `integrations/skills` | Instructional Skill markdown (roadmap) |
 
 **Must not contain** mutation, policy, or fitness logic.
@@ -359,8 +367,8 @@ These exist to prevent demo failure and architecture drift. Override only via AD
 
 | Constraint | Rule |
 |---|---|
-| Supported adapters | OpenAI Agents SDK; PydanticAI source package (unreleased). Both implement the same Core port and execute locally. |
-| LangGraph, CrewAI, AutoGen, MCP targets | Out of current scope — ROADMAP |
+| Published PyPI adapter | `mutiny-openai-agents` (OpenAI Agents SDK; bundled with `mutiny-ai`) |
+| Source-checkout adapters (unreleased on PyPI) | `mutiny-langgraph`, `mutiny-crewai`, `mutiny-http`, `mutiny-pydantic-ai`, `mutiny-anthropic`, `mutiny-google-adk`, `mutiny-mcp`, `mutiny-llamaindex`, `mutiny-autogen`, `mutiny-strands`, `mutiny-smolagents` — all implement `TargetAdapter` and execute locally (see [ADAPTERS.md](./ADAPTERS.md)) |
 
 ---
 
@@ -373,7 +381,7 @@ These exist to prevent demo failure and architecture drift. Override only via AD
 | Dual engines waste time | One Core; CLI + Hosted clients |
 | UI logic drifting into “soft” security claims | Web cannot evaluate policies |
 | Persistence coupling blocking tests | Core pure; API owns SQLite |
-| Framework sprawl | Hard current-scope lock to OpenAI Agents SDK |
+| Framework sprawl in Core | Framework SDKs stay isolated in `packages/mutiny_*` adapters behind `TargetAdapter`; only `mutiny-openai-agents` is published on PyPI |
 | Future CLI/MCP forks | Clients call Core/API; no logic copy |
 
 ---
@@ -410,7 +418,7 @@ Without a new ADR and a concrete current-scope need:
 - Multi-tenant control planes  
 - Second policy engine in the agent under test for the vulnerable sample path  
 - LLM-as-judge acceptance path  
-- Multiple framework adapters in current scope  
+- Framework-specific SDK logic inside `mutiny_core` (adapters belong in `packages/mutiny_*`; PyPI expansion beyond `mutiny-openai-agents` follows [ADAPTERS.md](./ADAPTERS.md))  
 
 ---
 
