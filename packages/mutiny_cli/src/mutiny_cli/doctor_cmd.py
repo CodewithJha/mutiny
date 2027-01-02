@@ -211,8 +211,13 @@ def _check_adapter(root: Path) -> DoctorCheck:
         ensure_project_on_path(root)
         factory = load_adapter_factory(root)
         adapter = factory()
-        if hasattr(adapter, "_get_agent"):
-            adapter._get_agent()
+        try:
+            if hasattr(adapter, "_get_agent"):
+                adapter._get_agent()
+        finally:
+            close = getattr(adapter, "close", None)
+            if callable(close):
+                close()
     except Exception as exc:  # noqa: BLE001
         return DoctorCheck(
             "adapter",

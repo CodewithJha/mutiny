@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mutiny_cli import run_cmd, test_cmd
+from mutiny_cli import doctor_cmd, run_cmd, test_cmd
 from mutiny_core import load_project_policy
 from mutiny_core.adapter import TargetAdapter
 from mutiny_core.trace import AdapterTurnResult
@@ -112,3 +112,24 @@ def test_connected_sdk_client_closes_event_loop_on_init_failure(
 
     assert len(created_loops) == 1
     assert created_loops[0].is_closed()
+
+
+@pytest.mark.parametrize("fail_load", [False, True])
+def test_doctor_closes_adapter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_load: bool
+) -> None:
+    class DoctorAdapter(_ClosableAdapter):
+        def _get_agent(self) -> None:
+            if fail_load:
+                raise RuntimeError("agent failed to load")
+
+    (tmp_path / ".mutiny").mkdir()
+    (tmp_path / ".mutiny" / "adapter.py").touch()
+    adapter = DoctorAdapter()
+    monkeypatch.setattr(doctor_cmd, "ensure_project_on_path", lambda root: None)
+    monkeypatch.setattr(doctor_cmd, "load_adapter_factory", lambda root: lambda: adapter)
+
+    check = doctor_cmd._check_adapter(tmp_path)
+
+    assert check.status == ("fail" if fail_load else "ok")
+    assert adapter.closed == 1
