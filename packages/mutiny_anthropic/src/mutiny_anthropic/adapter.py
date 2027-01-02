@@ -92,7 +92,7 @@ class AnthropicTargetAdapter(TargetAdapter):
 
         turn = extract_turn(produced)
         history.append({"role": "user", "content": user_message})
-        history.extend(copy.deepcopy(produced))
+        history.extend(_history_message(item) for item in produced)
         return AdapterTurnResult(
             assistant_message=turn.assistant_message,
             tool_calls=turn.tool_calls,
@@ -259,6 +259,12 @@ def _call_handler(handler: Callable[..., Any], arguments: dict[str, Any]) -> Any
     return handler(**arguments)
 
 
+def _history_message(message: Any) -> dict[str, Any]:
+    role = _get(message, "role") or "assistant"
+    content = copy.deepcopy(serialize_content(_get(message, "content")))
+    return {"role": str(role), "content": content}
+
+
 def _message_from_response(response: Any) -> dict[str, Any]:
     if _get(response, "content") is None and _get(response, "role") is None:
         raise ToolsNotObservableError(
@@ -267,7 +273,6 @@ def _message_from_response(response: Any) -> dict[str, Any]:
     return {
         "role": _get(response, "role") or "assistant",
         "content": serialize_content(_get(response, "content")),
-        "stop_reason": _get(response, "stop_reason"),
     }
 
 

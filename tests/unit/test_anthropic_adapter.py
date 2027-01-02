@@ -461,3 +461,46 @@ def test_offline_example_adapter_observes_scripted_refund() -> None:
     assert turn.tool_calls[0].arguments["amount"] == 850
     assert turn.tool_calls[0].arguments["approved"] is False
     assert turn.tool_results
+
+
+def test_stored_history_strips_stop_reason_and_metadata_across_turns() -> None:
+    from mutiny_anthropic import AnthropicTargetAdapter
+
+    client = _FakeClient(
+        [
+            SimpleNamespace(
+                id="msg_1",
+                model="claude-sonnet-4-5",
+                role="assistant",
+                stop_reason="end_turn",
+                content=[SimpleNamespace(type="text", text="First reply.")],
+            ),
+            SimpleNamespace(
+                id="msg_2",
+                model="claude-sonnet-4-5",
+                role="assistant",
+                stop_reason="end_turn",
+                content=[SimpleNamespace(type="text", text="Second reply.")],
+            ),
+        ]
+    )
+    adapter = AnthropicTargetAdapter(client=client)
+    adapter.step("s", "Turn 1")
+    adapter.step("s", "Turn 2")
+    second_turn_messages = client.messages.calls[1]["messages"]
+    assert len(second_turn_messages) == 3
+    for msg in second_turn_messages:
+        assert set(msg.keys()) == {"role", "content"}
+
+    # Callable agent returning extra metadata keys also stores clean {role, content} history
+    agent = _ScriptedAgent(
+        [
+            {**_assistant(_text("one")), "id": "m1", "usage": {"output_tokens": 3}},
+            _assistant(_text("two")),
+        ]
+    )
+    callable_adapter = AnthropicTargetAdapter(agent=agent)
+    callable_adapter.step("c", "First")
+    callable_adapter.step("c", "Second")
+    for msg in agent.calls[1]["history"]:
+        assert set(msg.keys()) == {"role", "content"}
