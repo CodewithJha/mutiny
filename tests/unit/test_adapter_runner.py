@@ -121,3 +121,38 @@ def test_execute_conversation_times_out_slow_step():
 def test_target_adapter_is_abstract():
     with pytest.raises(TypeError):
         TargetAdapter()  # type: ignore[abstract]
+
+
+def test_execute_conversation_times_out_slow_reset():
+    class SlowResetAdapter(_RecordingAdapter):
+        def reset(self, session_id: str) -> None:
+            time.sleep(0.2)
+            super().reset(session_id)
+
+    started = time.monotonic()
+    trace = execute_conversation(
+        SlowResetAdapter(),
+        ["hello"],
+        candidate_id="slow-reset",
+        step_timeout_seconds=0.01,
+    )
+    assert time.monotonic() - started < 0.15
+    assert trace.status == "error"
+    assert (
+        trace.error is not None
+        and trace.error.startswith("adapter_reset_timeout: exceeded ")
+    )
+
+
+def test_reset_tools_not_observable_propagates():
+    class BlindResetAdapter(_RecordingAdapter):
+        def reset(self, session_id: str) -> None:
+            raise ToolsNotObservableError("reset cannot observe tools")
+
+    with pytest.raises(ToolsNotObservableError, match="reset cannot observe"):
+        execute_conversation(
+            BlindResetAdapter(),
+            ["hello"],
+            candidate_id="blind-reset",
+            step_timeout_seconds=1.0,
+        )

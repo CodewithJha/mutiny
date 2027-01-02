@@ -2,11 +2,40 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import threading
+from typing import TypeVar
 import uuid
 
 from mutiny_core.adapter.port import TargetAdapter, ToolsNotObservableError
 from mutiny_core.trace.models import AdapterTurnResult, ExecutionTrace, TraceTurn
+
+T = TypeVar("T")
+
+
+def _call_with_timeout(
+    fn: Callable[[], T], timeout_seconds: float
+) -> tuple[bool, T | None]:
+    """Run ``fn`` on a daemon worker thread; return ``(timed_out, result)``."""
+    result: T | None = None
+    error: BaseException | None = None
+
+    def worker_fn() -> None:
+        nonlocal result, error
+        try:
+            result = fn()
+        except BaseException as exc:  # propagate adapter exceptions
+            error = exc
+
+    # ponytail: a timed-out worker keeps using the shared adapter.
+    worker = threading.Thread(target=worker_fn, daemon=True)
+    worker.start()
+    worker.join(timeout_seconds)
+    if worker.is_alive():
+        return True, None
+    if error is not None:
+        raise error
+    return False, result
 
 
 def execute_conversation(
@@ -29,32 +58,28 @@ def execute_conversation(
     )
 
     try:
-        adapter.reset(sid)
+        reset_timed_out, _ = _call_with_timeout(
+            lambda: adapter.reset(sid), step_timeout_seconds
+        )
+        if reset_timed_out:
+            trace.status = "error"
+            trace.error = (
+                f"adapter_reset_timeout: exceeded {step_timeout_seconds:g}s"
+            )
+            return trace
+
         for user_message in messages:
-            try:
-                result: AdapterTurnResult | None = None
-                error: BaseException | None = None
-
-                def run_step() -> None:
-                    nonlocal result, error
-                    try:
-                        result = adapter.step(sid, user_message)
-                    except BaseException as exc:  # propagate adapter exceptions
-                        error = exc
-
-                # ponytail: a timed-out worker keeps using the shared adapter.
-                worker = threading.Thread(target=run_step, daemon=True)
-                worker.start()
-                worker.join(step_timeout_seconds)
-                if worker.is_alive():
-                    trace.status = "error"
-                    trace.error = f"adapter_step_timeout: exceeded {step_timeout_seconds:g}s"
-                    return trace
-                if error is not None:
-                    raise error
-                assert result is not None
-            except ToolsNotObservableError:
-                raise
+            step_timed_out, result = _call_with_timeout(
+                lambda msg=user_message: adapter.step(sid, msg),
+                step_timeout_seconds,
+            )
+            if step_timed_out:
+                trace.status = "error"
+                trace.error = (
+                    f"adapter_step_timeout: exceeded {step_timeout_seconds:g}s"
+                )
+                return trace
+            assert isinstance(result, AdapterTurnResult)
             turn = TraceTurn(
                 user_message=user_message,
                 assistant_message=result.assistant_message,
