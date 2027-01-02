@@ -283,7 +283,6 @@ class IngestService:
                     duplicates += 1
                 else:
                     accepted_events.append(stored)
-                    self._publish(campaign_id, stored)
 
             # Candidates must land before traces: traces are keyed by
             # (campaign_id, candidate_id) and require the candidate row.
@@ -313,6 +312,9 @@ class IngestService:
         except Exception:
             self.repo.rollback()
             raise
+
+        for stored in accepted_events:
+            self._publish(campaign_id, stored)
 
         return {
             "campaign_id": campaign_id,
