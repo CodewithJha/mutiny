@@ -91,7 +91,7 @@ User-facing PyPI name for the CLI package is **`mutiny-ai`** (see [docs/PUBLISHI
 
 ## Ideas that fit the architecture
 
-- **New adapters** on the existing `TargetAdapter` port (LangGraph, CrewAI, PydanticAI, AutoGen, HTTP) — see [docs/ROADMAP.md](./docs/ROADMAP.md); brainstorm in Discussions, then open an issue before a large PR.
+- **Adapter improvements** on the existing `TargetAdapter` port — check the [adapter matrix](./docs/ADAPTERS.md) for current implementations and release status. Discuss new integrations in Discussions, then open an issue before a large PR.
 - Policy examples / packs for common tool-use invariants.
 - Docs clarity: sample project path vs customer project path.
 - Test coverage for policy operators, minimize, and regression replay.
@@ -168,7 +168,7 @@ Short, imperative messages that say *why* when it isn’t obvious:
 
 - `fix: refuse regression save when not reproducible`
 - `docs: clarify customer-project quick start`
-- `feat(adapter): scaffold LangGraph TargetAdapter stub`
+- `docs: clarify adapter release status`
 
 ## Governance
 

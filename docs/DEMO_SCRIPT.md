@@ -37,7 +37,7 @@ Do not invent a different demo narrative in README or slides without updating th
 | Time | Say | Show |
 |---|---|---|
 | 0:00–0:15 | “Agents don’t just chat—they call tools that move money. Prompts aren’t tests.” | Sample project tree |
-| 0:15–0:30 | “Mutiny is a behavioral fuzz-testing engine. You install it into *your* agent project.” | From-source install (`uv sync`) → `mutiny init` artifacts (PyPI planned) |
+| 0:15–0:30 | “Mutiny is a behavioral fuzz-testing engine. You install it into *your* agent project.” | Install from PyPI (`pip install mutiny-ai`) → `mutiny init` artifacts |
 | 0:30–0:45 | “You connect via an adapter and declare invariants—e.g. refunds over $200 need approval. Adapter #1: OpenAI Agents SDK.” | `.mutiny/adapter.py` + `policy.yaml` / `refund_limit` |
 | 0:45–1:05 | “`mutiny run` fuzzes your agent against those invariants.” | Campaign progress (CLI or Hosted) |
 | 1:05–1:20 | “Violation—deterministic proof from the tool call.” | `issue_refund(amount=…, approved=false)` + rule id |
@@ -58,7 +58,7 @@ Do not invent a different demo narrative in README or slides without updating th
 Use the 2-minute spine, then deepen:
 
 1. **Problem (45s):** tool-call failures as software defects in *shipped* agents.  
-2. **Install path (45s):** engine + adapter layer; Adapter #1 = OpenAI Agents SDK; future adapters same Core.  
+2. **Install path (45s):** engine + adapter layer; Adapter #1 = OpenAI Agents SDK; other adapters use the same Core.
 3. **Principles (30s):** AI proposes; code proves.  
 4. **Live campaign (2:00):** init → run → violation.  
 5. **Hosted lineage (30s):** optional.  
@@ -80,7 +80,7 @@ Audience: engineers who will poke holes.
 7. Honest competitor answer (see §6).  
 8. Optional: CLI `mutiny test` as same Core replay path.  
 
-Avoid: claiming LangGraph/CrewAI support today; MCP setup; cloud multi-tenant claims; “the product is our demo agent”; “Mutiny is an OpenAI Agents SDK tool.”
+Avoid: presenting source-only adapters as PyPI releases; MCP setup; cloud multi-tenant claims; “the product is our demo agent”; “Mutiny is an OpenAI Agents SDK tool.”
 
 ---
 
@@ -119,7 +119,7 @@ If live search or CLI path fails:
 | vs Promptfoo? | Strong overlap on policies/trajectories/CI. Mutiny productizes evolutionary search + deterministic tool oracle + minimize→regress as an installable engine. |
 | vs Garak Agent Breaker? | They attack tools well. We center user invariants, deterministic acceptance, lineage, regression artifacts, local install. |
 | Why no LLM judge? | Tool-arg violations are predicates; judges add flake. |
-| Why only OpenAI Agents SDK? | Adapter #1 is OpenAI Agents SDK. LangGraph/CrewAI/PydanticAI/AutoGen/HTTP are Beta/v1 adapters—same Core. |
+| Why demo the OpenAI Agents SDK? | Its adapter ships with `mutiny-ai` on PyPI. See the [adapter matrix](./ADAPTERS.md) for other implementations and their release status. |
 | Isn’t the sample agent weak on purpose? | Yes—like a fuzz harness. Integrity = real execution + oracle. Product is the engine testing *your* agent. |
 | Production zero-days? | Mutiny finds breaks of **defined** policies; search is incomplete; false negatives expected. |
 | Safety? | Authorized use; local/localhost; mock tools in demos; no open proxy. |
