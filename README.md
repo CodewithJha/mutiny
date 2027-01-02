@@ -463,12 +463,21 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/bobo2626">
+                    <img src="https://github.com/bobo2626.png?size=100" width="100" height="100" alt="bobo2626"/>
+                    <br />
+                    <sub><b>bobo2626</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/stoic312">
                     <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
                     <br />
                     <sub><b>stoic312</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/fatihcvs">
                     <img src="https://github.com/fatihcvs.png?size=100" width="100" height="100" alt="fatihcvs"/>
@@ -476,20 +485,11 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>fatihcvs</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/DYNOSuprovo">
                     <img src="https://github.com/DYNOSuprovo.png?size=100" width="100" height="100" alt="DYNOSuprovo"/>
                     <br />
                     <sub><b>DYNOSuprovo</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/bobo2626">
-                    <img src="https://github.com/bobo2626.png?size=100" width="100" height="100" alt="bobo2626"/>
-                    <br />
-                    <sub><b>bobo2626</b></sub>
                 </a>
             </td>
             <td align="center">
