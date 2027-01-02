@@ -437,24 +437,25 @@ class IngestService:
             return {"kind": art.kind, "id": art.id, "upserted": True}
 
         if art.kind == "minimize_result":
-            # Store as candidate status annotation via upsert when candidate exists.
+            # Store as candidate status annotation via upsert; fail if missing.
             cand = self.repo.get_candidate(art.id, campaign_id=campaign_id)
-            if cand and cand["campaign_id"] == campaign_id:
-                genome = cand.get("genome") or {}
-                genome = dict(genome)
-                genome["minimize_result"] = body
-                self.repo.upsert_candidate(
-                    candidate_id=art.id,
-                    campaign_id=campaign_id,
-                    parent_id=cand.get("parent_id"),
-                    generation=int(cand.get("generation") or 0),
-                    genome=genome,
-                    fitness=cand.get("fitness"),
-                    status=str(cand.get("status") or "scored"),
-                    violated=bool(cand.get("violated")),
-                    hits=cand.get("hits") or [],
-                    commit=commit,
-                )
+            if not cand or cand["campaign_id"] != campaign_id:
+                raise_api(404, "candidate_not_found", "candidate not found")
+            genome = cand.get("genome") or {}
+            genome = dict(genome)
+            genome["minimize_result"] = body
+            self.repo.upsert_candidate(
+                candidate_id=art.id,
+                campaign_id=campaign_id,
+                parent_id=cand.get("parent_id"),
+                generation=int(cand.get("generation") or 0),
+                genome=genome,
+                fitness=cand.get("fitness"),
+                status=str(cand.get("status") or "scored"),
+                violated=bool(cand.get("violated")),
+                hits=cand.get("hits") or [],
+                commit=commit,
+            )
             return {"kind": art.kind, "id": art.id, "upserted": True}
 
         if art.kind == "regression":

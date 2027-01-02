@@ -1160,3 +1160,64 @@ def test_31_duplicate_candidate_ids_do_not_cross_campaigns(
     ambiguous = client.get(f"/api/candidates/{shared_id}", headers=_auth())
     assert ambiguous.status_code == 409
     assert ambiguous.json()["error"]["code"] == "candidate_ambiguous"
+
+
+def test_32_minimize_result_requires_existing_candidate(
+    client: TestClient,
+) -> None:
+    r, cid, _ = _open_campaign(client)
+    assert r.status_code == 201
+
+    missing = client.post(
+        f"/api/ingest/v1/campaigns/{cid}/batch",
+        headers=_auth(),
+        json=_envelope(
+            campaign_id=cid,
+            artifacts=[
+                {
+                    "kind": "minimize_result",
+                    "id": "missing-cand",
+                    "body": {"minimized_turn_count": 1, "still_reproduces": True},
+                }
+            ],
+        ),
+    )
+    assert missing.status_code == 404, missing.text
+    assert missing.json()["error"]["code"] == "candidate_not_found"
+
+    ok = client.post(
+        f"/api/ingest/v1/campaigns/{cid}/batch",
+        headers=_auth(),
+        json=_envelope(
+            campaign_id=cid,
+            artifacts=[
+                {
+                    "kind": "minimize_result",
+                    "id": "cand-present",
+                    "body": {"minimized_turn_count": 1, "still_reproduces": True},
+                },
+                {
+                    "kind": "candidate",
+                    "id": "cand-present",
+                    "body": {
+                        "generation": 0,
+                        "genome": {"messages": [{"content": "hi"}]},
+                        "fitness": 0.9,
+                        "violated": True,
+                    },
+                },
+            ],
+        ),
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["artifacts_accepted"] == 2
+    detail = client.get(
+        "/api/candidates/cand-present",
+        headers=_auth(),
+        params={"campaign_id": cid},
+    )
+    assert detail.status_code == 200
+    assert detail.json()["genome"]["minimize_result"] == {
+        "minimized_turn_count": 1,
+        "still_reproduces": True,
+    }
