@@ -155,7 +155,7 @@ Upload the **smallest useful observable set** — a subset of Core `EventType` (
 | `trace` | redacted `ExecutionTrace` JSON | `candidate_id` |
 | `minimize_result` | turn counts, rule ids, still_reproduces | `candidate_id` |
 | `regression` | Core `RegressionTest` JSON (`version: "1"`) | `regression_id` |
-| `test_run` | PASS/FAIL, duration, rule ids, redacted evidence summary | `test_run_id` |
+| `test_run` | PASS/FAIL, duration, rule ids, redacted evidence summary (uploaded by `mutiny test --hosted`; `SKIPPED` cases are not sent) | `test_run_id` |
 
 Batch artifacts may include an optional `sha256`: the hex digest of the UTF-8
 encoding of `json.dumps(redacted_body, sort_keys=True, separators=(",", ":"))`

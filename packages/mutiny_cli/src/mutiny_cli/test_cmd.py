@@ -10,7 +10,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+import yaml
+
 from mutiny_cli.export import write_junit, write_sarif
+from mutiny_cli.hosted_sync import (
+    SYNC_FAILED_EXIT,
+    HostedSyncError,
+    sync_local_test_runs,
+    validate_hosted_url,
+)
 from mutiny_core import PolicyFileNotFoundError, PolicyValidationError, load_project_policy
 from mutiny_core.redact import redact_secrets
 from mutiny_core.regress import RegressionTest, ReplayResult, replay_regression
@@ -69,10 +77,60 @@ def run_tests(
     allow_skip: bool = False,
     sarif_path: Path | str | None = None,
     junit_path: Path | str | None = None,
+    hosted: bool = False,
+    hosted_url: str | None = None,
+    allow_remote_hosted: bool = False,
+    no_hosted: bool = False,
 ) -> int:
-    """Discover and replay project regressions. Exit 0 all pass, 1 failures/unexpected skips, 2 error."""
+    """Discover and replay project regressions. Exit 0 all pass, 1 failures/unexpected skips, 2 error, 3 sync fail."""
     root = project_root.resolve()
     ensure_project_on_path(root)
+
+    if no_hosted and (hosted or hosted_url):
+        print(
+            "error: --no-hosted conflicts with --hosted / --hosted-url",
+            file=sys.stderr,
+        )
+        return 2
+
+    want_hosted = bool(hosted or hosted_url) and not no_hosted
+    if allow_remote_hosted and not want_hosted:
+        print(
+            "error: --allow-remote-hosted requires --hosted / --hosted-url",
+            file=sys.stderr,
+        )
+        return 2
+
+    resolved_api_url = ""
+    if want_hosted:
+        api_candidate, cfg_err = _resolve_test_hosted_api_url(root, hosted_url)
+        if cfg_err is not None:
+            print(f"error: {cfg_err}", file=sys.stderr)
+            return 2
+        if not api_candidate:
+            print(
+                "error: Hosted selected but no api_url "
+                "(set hosted.api_url in mutiny.yaml or pass --hosted-url)",
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            host = validate_hosted_url(
+                api_candidate, allow_remote_hosted=allow_remote_hosted
+            )
+        except HostedSyncError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        resolved_api_url = api_candidate.rstrip("/")
+        if not json_out:
+            print(f"  Hosted destination host: {host}", flush=True)
+        if allow_remote_hosted:
+            print(
+                f"warning: remote Hosted access enabled for {host}; this host "
+                "will receive test-run data and MUTINY_API_TOKEN when set. "
+                "Use HTTPS for remote uploads.",
+                file=sys.stderr,
+            )
 
     try:
         policy, policy_path = load_project_policy(root)
@@ -232,7 +290,7 @@ def run_tests(
         exit_code = 1
     else:
         exit_code = 0
-    return _finish_exports(
+    final_exit = _finish_exports(
         report,
         policy=policy,
         policy_path=policy_path,
@@ -241,6 +299,58 @@ def run_tests(
         json_out=json_out,
         exit_code=exit_code,
     )
+    if not want_hosted or final_exit == 2:
+        return final_exit
+
+    if not json_out:
+        print("→ Hosted sync (test-run ingest) …")
+    sync = sync_local_test_runs(
+        results,
+        api_url=resolved_api_url,
+        allow_remote_hosted=allow_remote_hosted,
+    )
+    if sync.ok:
+        if not json_out:
+            print(f"✓ {sync.message}")
+            print()
+        return final_exit
+
+    print(f"warning: Hosted synchronization failed — {sync.message}", file=sys.stderr)
+    if sync.error_code:
+        print(f"  sync_error: {sync.error_code}", file=sys.stderr)
+    print(
+        "  note: local test report above remains authoritative "
+        "(exit distinguishes sync failure)",
+        file=sys.stderr,
+    )
+    if final_exit != 0:
+        return final_exit
+    return SYNC_FAILED_EXIT
+
+
+def _resolve_test_hosted_api_url(
+    root: Path, hosted_url: str | None
+) -> tuple[str, str | None]:
+    cfg_path = root / "mutiny.yaml"
+    hosted_cfg: dict[str, Any] = {}
+    if cfg_path.exists():
+        try:
+            data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+            return "", f"invalid mutiny.yaml — {exc}"
+        if not isinstance(data, dict):
+            return "", "mutiny.yaml must be a mapping"
+        raw_hosted = data.get("hosted")
+        if raw_hosted is not None:
+            if not isinstance(raw_hosted, dict):
+                return "", "invalid mutiny.yaml — hosted must be a mapping"
+            hosted_cfg = dict(raw_hosted)
+    if hosted_url:
+        hosted_cfg["api_url"] = hosted_url
+    raw_url = hosted_cfg.get("api_url")
+    if raw_url is not None and not isinstance(raw_url, str):
+        return "", "invalid mutiny.yaml — hosted.api_url must be a string"
+    return (raw_url or "").strip(), None
 
 
 def _empty_report(root: Path, policy: Any) -> TestReport:

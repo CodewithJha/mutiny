@@ -174,12 +174,19 @@ regression file, or delete the regression if it is obsolete.
 | `--allow-skip` | off | Exit `0` when some cases passed even if others were skipped |
 | `--sarif PATH` | off | Write a SARIF 2.1.0 report to `PATH` for GitHub Code Scanning |
 | `--junit PATH` | off | Write a JUnit XML report to `PATH` for CI test summaries |
+| `--hosted` | off | Explicit opt-in: upload one redacted test-run envelope per `PASS`/`FAIL` case to `/api/ingest/v1/test-runs` (`SKIPPED` cases omitted) |
+| `--hosted-url HOSTED_URL` | from `mutiny.yaml` | Hosted API base URL (implies `--hosted` sync; overrides `mutiny.yaml`) |
+| `--allow-remote-hosted` | off | Permit test-run uploads to a trusted non-loopback host; requires `--hosted` or `--hosted-url` |
+| `--no-hosted` | off | Force local replay without Hosted upload (default behavior; conflicts with `--hosted` / `--hosted-url`) |
+
+**Hosted test-run sync:** Uses the same loopback destination guard, `--allow-remote-hosted` opt-in, `MUTINY_API_TOKEN` bearer header, and bounded `429` retry policy as `mutiny run --hosted`. Local output, `.mutiny/test-report.json`, and failure exit codes (`1`) remain authoritative; when local replay exits `0` and Hosted upload fails, `mutiny test --hosted` exits **`3`**.
 
 ```bash
 mutiny test
 mutiny test --failed
 mutiny test some_regression_id --json
 mutiny test --sarif mutiny.sarif --junit mutiny.xml
+MUTINY_API_TOKEN=… mutiny test --hosted --hosted-url http://127.0.0.1:8000
 ```
 
 Example human output:

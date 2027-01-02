@@ -476,6 +476,66 @@ def build_test_run_payload(
     }
 
 
+def sync_local_test_runs(
+    results: list[Any],
+    *,
+    api_url: str,
+    allow_remote_hosted: bool = False,
+    client: HostedIngestClient | None = None,
+) -> SyncOutcome:
+    """Upload PASS/FAIL replay outcomes via ``POST /api/ingest/v1/test-runs``."""
+    try:
+        validate_hosted_url(api_url, allow_remote_hosted=allow_remote_hosted)
+    except HostedSyncError as exc:
+        return SyncOutcome(ok=False, message=str(exc), error_code=exc.error_code)
+    try:
+        ensure_redaction_allowed_for_upload()
+    except RedactionDisabledError as exc:
+        return SyncOutcome(ok=False, message=str(exc), error_code="redaction_disabled")
+
+    uploadable = [
+        r for r in results if getattr(r, "status", None) in ("PASS", "FAIL")
+    ]
+    ingest = client or HostedIngestClient(
+        api_url,
+        headers=auth_headers_from_env(),
+        allow_remote_hosted=allow_remote_hosted,
+    )
+    uploaded = 0
+    try:
+        for r in uploadable:
+            payload = build_test_run_payload(
+                test_run_id=str(uuid.uuid4()),
+                regression_id=str(r.id),
+                status=r.status,
+                duration_ms=r.duration_ms,
+                policy_version=r.policy_version,
+                violated_rule_ids=list(r.violated_rule_ids or []),
+                evidence=list(r.evidence or []),
+                summary=r.summary or None,
+            )
+            ingest.post_test_run(payload)
+            uploaded += 1
+    except HostedSyncError as exc:
+        return SyncOutcome(
+            ok=False,
+            message=str(exc),
+            error_code=exc.error_code,
+            http_status=exc.http_status,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return SyncOutcome(
+            ok=False,
+            message=f"Hosted unreachable ({exc})",
+            error_code="hosted_unavailable",
+        )
+
+    return SyncOutcome(
+        ok=True,
+        message=f"Hosted test-run sync ok · {uploaded} test run(s) uploaded",
+    )
+
+
 def pending_dir(project_root: Path) -> Path:
     return project_root / ".mutiny" / "hosted-pending"
 
