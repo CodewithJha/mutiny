@@ -466,3 +466,64 @@ def test_18_backup_does_not_mutate_source_schema_meta(tmp_path: Path) -> None:
         "SELECT value FROM schema_meta WHERE key='version'"
     ).fetchone()[0]
     assert before == after == SCHEMA_VERSION
+
+
+def test_19_restore_clears_stale_destination_wal_and_shm_sidecars(
+    tmp_path: Path,
+) -> None:
+    # Source backup has ONLY project 'restored-source'
+    src = tmp_path / "source_clean.sqlite"
+    conn_src = connect(src)
+    proj_src = Repository(conn_src).create_project(
+        name="restored-source",
+        path="local_key:restored-source",
+        adapter="openai_agents",
+    )
+    conn_src.close()
+    bak = tmp_path / "source_clean.bak.sqlite"
+    backup_database(src, bak)
+
+    # Destination DB has uncheckpointed WAL frames containing 'stale-wal-project'
+    dest = tmp_path / "dest_active.sqlite"
+    conn_dest = connect(dest)
+    conn_dest.execute("PRAGMA wal_autocheckpoint = 0")
+    proj_old = Repository(conn_dest).create_project(
+        name="stale-wal-project",
+        path="local_key:stale-wal-project",
+        adapter="openai_agents",
+    )
+    wal_path = Path(f"{dest}-wal")
+    shm_path = Path(f"{dest}-shm")
+    assert wal_path.is_file() and wal_path.stat().st_size > 0
+    # Snapshot raw main + WAL bytes before clean close checkpoints them,
+    # reproducing an uncheckpointed destination DB with live -wal/-shm sidecars
+    # cross-platform (without holding Windows OS file locks during os.replace).
+    raw_main = dest.read_bytes()
+    raw_wal = wal_path.read_bytes()
+    raw_shm = shm_path.read_bytes() if shm_path.exists() else b"stale-shm"
+    conn_dest.close()
+    dest.write_bytes(raw_main)
+    wal_path.write_bytes(raw_wal)
+    shm_path.write_bytes(raw_shm)
+
+    restored_path, rollback = restore_database(bak, dest, force=True)
+    assert restored_path == dest
+    assert rollback is not None and rollback.is_file()
+    assert Path(f"{rollback}-wal").is_file()
+    assert Path(f"{rollback}-wal").read_bytes() == raw_wal
+    assert Path(f"{rollback}-shm").is_file()
+
+    conn_after = sqlite3.connect(str(dest))
+    try:
+        rows = conn_after.execute("SELECT id, name FROM projects").fetchall()
+    finally:
+        conn_after.close()
+    assert rows == [(proj_src["id"], "restored-source")]
+
+    # Rollback + moved sidecars still preserve the pre-restore uncheckpointed row
+    conn_rb = sqlite3.connect(str(rollback))
+    try:
+        rb_ids = {r[0] for r in conn_rb.execute("SELECT id FROM projects").fetchall()}
+    finally:
+        conn_rb.close()
+    assert proj_old["id"] in rb_ids
