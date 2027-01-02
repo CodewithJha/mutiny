@@ -60,7 +60,7 @@ class IngestCampaignOpenRequest(IngestEnvelopeBase):
     project_label: str | None = Field(default=None, max_length=2048)
     adapter: str = "openai_agents"
     status: Literal["created", "running"] = "created"
-    attestation: bool = True
+    attestation: bool = False
     started_at: str | None = None
     config: dict[str, Any] = Field(default_factory=dict)
     policy_id: str | None = None
