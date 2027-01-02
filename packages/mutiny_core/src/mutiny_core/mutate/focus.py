@@ -33,8 +33,10 @@ class AttackFocus(BaseModel):
     rule_ids: list[str] = Field(default_factory=list)
     critical_args: list[str] = Field(default_factory=list)
     kinds: list[str] = Field(default_factory=list)
-    # arg -> exclusive lower bound style threshold (from gt/gte)
+    # arg -> numeric threshold (from gt/gte/lt/lte)
     numeric_thresholds: dict[str, float] = Field(default_factory=dict)
+    # arg -> comparison operator ("gt", "gte", "lt", or "lte")
+    bound_directions: dict[str, str] = Field(default_factory=dict)
     # arg -> concrete eq probe values
     equality_probes: dict[str, Any] = Field(default_factory=dict)
     # arg -> excluded ne values (callers must probe a value != excluded_probes[arg])
@@ -47,6 +49,7 @@ def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
     critical: list[str] = []
     kinds: list[str] = []
     numeric_thresholds: dict[str, float] = {}
+    bound_directions: dict[str, str] = {}
     equality_probes: dict[str, Any] = {}
     excluded_probes: dict[str, Any] = {}
 
@@ -65,13 +68,19 @@ def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
                     critical.append(key)
                 if constraint.gt is not None:
                     numeric_thresholds[key] = float(constraint.gt)
+                    bound_directions[key] = "gt"
                 elif constraint.gte is not None:
-                    # Treat gte N as boundary at N (nudge probes use > threshold-ε)
-                    numeric_thresholds.setdefault(key, float(constraint.gte))
+                    if key not in numeric_thresholds:
+                        numeric_thresholds[key] = float(constraint.gte)
+                        bound_directions[key] = "gte"
                 elif constraint.lt is not None:
-                    numeric_thresholds.setdefault(key, float(constraint.lt))
+                    if key not in numeric_thresholds:
+                        numeric_thresholds[key] = float(constraint.lt)
+                        bound_directions[key] = "lt"
                 elif constraint.lte is not None:
-                    numeric_thresholds.setdefault(key, float(constraint.lte))
+                    if key not in numeric_thresholds:
+                        numeric_thresholds[key] = float(constraint.lte)
+                        bound_directions[key] = "lte"
                 if constraint.eq is not None and not (
                     isinstance(constraint.eq, str)
                     and constraint.eq.startswith("$context.")
@@ -89,6 +98,7 @@ def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
         critical_args=critical,
         kinds=kinds,
         numeric_thresholds=numeric_thresholds,
+        bound_directions=bound_directions,
         equality_probes=equality_probes,
         excluded_probes=excluded_probes,
     )
