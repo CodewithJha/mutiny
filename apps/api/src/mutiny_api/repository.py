@@ -227,9 +227,13 @@ class Repository:
             clauses.append("c.project_id = ?")
             params.append(project_id)
         if violation is True:
-            clauses.append("c.status = 'violation'")
+            clauses.append(
+                "(c.status = 'violation' OR COALESCE(json_extract(c.metrics_json, '$.violated'), 0) != 0)"
+            )
         elif violation is False:
-            clauses.append("c.status != 'violation'")
+            clauses.append(
+                "(c.status != 'violation' AND COALESCE(json_extract(c.metrics_json, '$.violated'), 0) = 0)"
+            )
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         params.append(max(1, min(limit, 500)))
         rows = self.conn.execute(
