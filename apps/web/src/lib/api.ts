@@ -7,8 +7,15 @@ export type Project = {
   updated_at: string;
 };
 
+export type ProjectPolicyMetadata = {
+  project_path: string;
+  filesystem_access: string;
+  code: string;
+  note: string;
+};
+
 export type ProjectDetail = Project & {
-  policies?: PolicyEntry | { error: string };
+  policies?: ProjectPolicyMetadata;
   recent_campaigns?: Campaign[];
   recent_regressions?: Array<{
     id: string;
