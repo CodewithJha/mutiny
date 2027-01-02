@@ -89,7 +89,10 @@ async def campaign_event_stream(
     after_id: int,
 ) -> AsyncIterator[str]:
     """Replay persisted events, then stream live events without a handoff gap."""
-    header_last_id = request.headers.get("last-event-id", "").strip()
+    req_headers = getattr(request, "headers", None)
+    header_last_id = (
+        req_headers.get("last-event-id", "") if req_headers is not None else ""
+    ).strip()
     if header_last_id.isdigit():
         after_id = max(after_id, int(header_last_id))
 
