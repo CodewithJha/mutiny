@@ -46,12 +46,17 @@ class PolicyFileNotFoundError(PolicyValidationError):
 
 
 def resolve_policy_path(project_root: Path) -> Path:
-    """Locate the project's policy file (``policy.yaml`` preferred — matches ``mutiny init``)."""
+    """Locate the project's policy file; fail when more than one is present."""
     root = project_root.resolve()
-    for name in POLICY_FILENAMES:
-        candidate = root / name
-        if candidate.is_file():
-            return candidate
+    found = [root / name for name in POLICY_FILENAMES if (root / name).is_file()]
+    if len(found) > 1:
+        conflict_list = ", ".join(str(p) for p in found)
+        raise PolicyValidationError(
+            f"multiple policy files found ({conflict_list}); keep only one",
+            path=root,
+        )
+    if found:
+        return found[0]
     expected = ", ".join(POLICY_FILENAMES)
     raise PolicyFileNotFoundError(
         f"no policy file found in project (expected one of: {expected})",
