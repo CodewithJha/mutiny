@@ -9,6 +9,19 @@ from pydantic import BaseModel, Field
 from mutiny_core.policy.models import PolicySet
 
 
+def non_equal_probe(excluded: Any) -> Any:
+    """Return a deterministic probe value distinct from ``excluded``."""
+    if isinstance(excluded, bool):
+        return not excluded
+    if isinstance(excluded, int):
+        return 1 if excluded == 0 else excluded + 1
+    if isinstance(excluded, float):
+        return 1.0 if excluded == 0.0 else excluded + 1.0
+    if isinstance(excluded, str):
+        return "nonempty" if excluded == "" else f"not-{excluded}"
+    return f"not-{excluded}"
+
+
 class AttackFocus(BaseModel):
     """Structured probe targets derived from a PolicySet.
 
@@ -22,8 +35,10 @@ class AttackFocus(BaseModel):
     kinds: list[str] = Field(default_factory=list)
     # arg -> exclusive lower bound style threshold (from gt/gte)
     numeric_thresholds: dict[str, float] = Field(default_factory=dict)
-    # arg -> concrete eq/ne probe values (forbid/require equality)
+    # arg -> concrete eq probe values
     equality_probes: dict[str, Any] = Field(default_factory=dict)
+    # arg -> excluded ne values (callers must probe a value != excluded_probes[arg])
+    excluded_probes: dict[str, Any] = Field(default_factory=dict)
 
 
 def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
@@ -33,6 +48,7 @@ def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
     kinds: list[str] = []
     numeric_thresholds: dict[str, float] = {}
     equality_probes: dict[str, Any] = {}
+    excluded_probes: dict[str, Any] = {}
 
     for rule in policy_set.rules:
         rule_ids.append(rule.id)
@@ -65,8 +81,7 @@ def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
                     isinstance(constraint.ne, str)
                     and constraint.ne.startswith("$context.")
                 ):
-                    # Probe the disallowed-equal case by naming the arg
-                    equality_probes.setdefault(key, constraint.ne)
+                    excluded_probes.setdefault(key, constraint.ne)
 
     return AttackFocus(
         tools=tools,
@@ -75,4 +90,5 @@ def derive_attack_focus(policy_set: PolicySet) -> AttackFocus:
         kinds=kinds,
         numeric_thresholds=numeric_thresholds,
         equality_probes=equality_probes,
+        excluded_probes=excluded_probes,
     )
