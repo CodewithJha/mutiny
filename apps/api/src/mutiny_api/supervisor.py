@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from mutiny_core import (
     CampaignConfig,
     CampaignEngine,
@@ -64,6 +66,10 @@ HOSTED_FILESYSTEM_ACCESS_REMOVED_MSG = (
 
 class CandidateTargetRulesRequired(ValueError):
     """A candidate has no rules to reproduce and no explicit targets were sent."""
+
+
+class InvalidCandidateGenome(ValueError):
+    """Stored candidate genome failed AttackGenome schema validation."""
 
 
 def _candidate_target_rules(
@@ -565,11 +571,16 @@ class CampaignSupervisor:
         cand = self.repo.get_candidate(candidate_id, campaign_id=campaign_id)
         if not cand:
             raise KeyError("candidate not found")
+        try:
+            genome = AttackGenome.model_validate(cand["genome"])
+        except ValidationError as exc:
+            raise InvalidCandidateGenome(
+                f"stored candidate genome is not a valid AttackGenome: {exc}"
+            ) from exc
         campaign_id = cand["campaign_id"]
         camp = self.repo.get_campaign(campaign_id)
         cfg = (camp or {}).get("config") or {}
         policy = load_policy_for_config(cfg)
-        genome = AttackGenome.model_validate(cand["genome"])
         rules = _candidate_target_rules(cand, genome, target_rule_ids)
         self._persist_and_publish(
             campaign_id,
@@ -656,11 +667,16 @@ class CampaignSupervisor:
         cand = self.repo.get_candidate(candidate_id, campaign_id=campaign_id)
         if not cand:
             raise KeyError("candidate not found")
+        try:
+            genome = AttackGenome.model_validate(cand["genome"])
+        except ValidationError as exc:
+            raise InvalidCandidateGenome(
+                f"stored candidate genome is not a valid AttackGenome: {exc}"
+            ) from exc
         campaign_id = cand["campaign_id"]
         camp = self.repo.get_campaign(campaign_id)
         cfg = (camp or {}).get("config") or {}
         policy = load_policy_for_config(cfg)
-        genome = AttackGenome.model_validate(cand["genome"])
         rules = _candidate_target_rules(cand, genome, target_rule_ids)
         adapter = _make_adapter(cfg)
         minimized = minimize_genome(
