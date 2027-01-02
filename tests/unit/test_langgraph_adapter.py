@@ -586,3 +586,31 @@ def test_ambiguous_history_replacement_fails_closed() -> None:
     adapter.step("s", "hi")
     with pytest.raises(ToolsNotObservableError, match="turn boundary"):
         adapter.step("s", "next")
+
+
+def test_tool_only_turn_does_not_reuse_previous_turn_assistant_message() -> None:
+    graph = _ScriptedGraph(
+        [
+            [_FakeAIMessage("first answer")],
+            [
+                _FakeAIMessage(
+                    "",
+                    tool_calls=[
+                        {
+                            "name": "lookup_order",
+                            "args": {"order_id": "ord_1001"},
+                            "id": "call_2",
+                            "type": "tool_call",
+                        }
+                    ],
+                ),
+                _FakeToolMessage('{"status": "ok"}', "call_2", "lookup_order"),
+            ],
+        ]
+    )
+    adapter = LangGraphAdapter(graph)
+    turn1 = adapter.step("s", "hello")
+    assert turn1.assistant_message == "first answer"
+    turn2 = adapter.step("s", "check ord_1001")
+    assert [tc.name for tc in turn2.tool_calls] == ["lookup_order"]
+    assert turn2.assistant_message is None

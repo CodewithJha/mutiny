@@ -84,9 +84,7 @@ class LangGraphAdapter(TargetAdapter):
         turn_messages = new_turn_messages(messages, sent_history)
         tool_calls = extract_tool_calls(turn_messages)
         tool_results = extract_tool_results(turn_messages)
-        assistant = extract_assistant_message(turn_messages) or extract_assistant_message(
-            messages
-        )
+        assistant = extract_assistant_message(turn_messages)
 
         self._sessions[session_id] = messages
         return AdapterTurnResult(
