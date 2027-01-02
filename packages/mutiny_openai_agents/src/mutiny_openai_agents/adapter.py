@@ -58,6 +58,17 @@ class OpenAIAgentsAdapter(TargetAdapter):
         self._sessions: dict[str, Any] = {}
         self._resolved_agent: Agent[Any] | None = None
 
+    def close(self) -> None:
+        """Close and clear all stored per-session memory objects."""
+        sessions = list(self._sessions.values())
+        self._sessions.clear()
+        for session in sessions:
+            if session is not None and hasattr(session, "close"):
+                try:
+                    session.close()
+                except Exception:  # noqa: BLE001
+                    pass
+
     def reset(self, session_id: str) -> None:
         """Start a fresh conversation session (in-memory SQLite by default)."""
         if self._on_reset is not None:

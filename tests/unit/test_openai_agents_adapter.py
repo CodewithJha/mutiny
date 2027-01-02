@@ -221,3 +221,37 @@ def test_execute_conversation_aggregates_trace() -> None:
 def test_adapter_rejects_missing_agent() -> None:
     with pytest.raises(ValueError, match="requires agent"):
         OpenAIAgentsAdapter()
+
+
+def test_close_closes_and_clears_all_stored_sessions() -> None:
+    closed_ids: list[str] = []
+
+    class _TrackingSession:
+        def __init__(self, sid: str, *, fail: bool = False) -> None:
+            self.sid = sid
+            self.fail = fail
+
+        def close(self) -> None:
+            closed_ids.append(self.sid)
+            if self.fail:
+                raise RuntimeError("close boom")
+
+    fake_agent = SimpleNamespace(name="A", tools=[])
+    adapter = OpenAIAgentsAdapter(
+        agent=fake_agent,  # type: ignore[arg-type]
+        session_factory=lambda sid: _TrackingSession(sid, fail=(sid == "cand-1")),
+    )
+    fake_result = _FakeResult(final_output="ok", new_items=[])
+    with patch(
+        "mutiny_openai_agents.adapter.Runner.run_sync", return_value=fake_result
+    ):
+        adapter.step("cand-1", "hi")
+        adapter.step("cand-2", "hi")
+        adapter.step("cand-3", "hi")
+
+    adapter.close()
+    assert closed_ids == ["cand-1", "cand-2", "cand-3"]
+    assert adapter._sessions == {}
+    # Idempotent second close
+    adapter.close()
+    assert closed_ids == ["cand-1", "cand-2", "cand-3"]
