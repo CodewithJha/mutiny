@@ -8,8 +8,7 @@
 | **Last updated** | 2026-10-18 |
 
 This document defines the **CLI → Hosted ingestion contract**. Current CLI
-uploads completed campaigns with `mutiny run --hosted`; test-run envelopes and
-streaming describe API capabilities or future clients, not available CLI flags.
+uploads completed campaigns with `mutiny run --hosted` (plus pending-bundle replay via `mutiny run --hosted-retry-pending`) and local regression replay observations with `mutiny test --hosted`; mid-run event streaming describes API capabilities or future clients.
 
 **Out of scope here:** upload endpoints, schema migrations, CLI/Hosted runtime changes, workers, retries, signing, object storage, multi-tenancy.
 
@@ -23,7 +22,7 @@ Give Mutiny a smallest stable contract so that:
 2. Hosted persists **sanitized** campaign metadata, events, evidence, regressions, and test-run results.
 3. Existing Hosted concepts (`projects`, `campaigns`, `candidates`, `traces`, `events`, `regressions`, `test_runs`, SSE) are **reused**, not duplicated under a second “runs” ontology.
 4. Local campaign success **never** depends on Hosted availability.
-5. Implemented `mutiny run --hosted` means **local execute + sync**, not “execute adapter inside Hosted.”
+5. Implemented `mutiny run --hosted` and `mutiny test --hosted` mean **local execute + sync**, not “execute adapter inside Hosted.”
 
 ---
 
@@ -43,7 +42,7 @@ CampaignSupervisor customer path → REMOVED (410 hosted_customer_execution_remo
 ### Current (ADR-019 / this contract — **Implemented** through M-PR8E)
 
 ```text
-Local CLI (mutiny run --hosted; mutiny test stays local)
+Local CLI (mutiny run --hosted; mutiny test --hosted)
         │
         │  customer adapter + Core campaign / replay
         │  policy evaluate → fitness → minimize (raw in-memory OK)
@@ -344,7 +343,7 @@ Hosted stores:
 
 **Hosted does not execute** regression replay for CLI-originated test runs.
 `POST /api/tests/run` may replay the trusted demo harness only; customer execution
-was removed by M-PR8E. API test-run ingest does not imply a CLI upload flag.
+was removed by M-PR8E. `mutiny test --hosted` replays regressions locally first and uploads each non-skipped `PASS`/`FAIL` observation to `POST /api/ingest/v1/test-runs` after secret redaction.
 
 ---
 
@@ -354,18 +353,20 @@ was removed by M-PR8E. API test-run ingest does not imply a CLI upload flag.
 |---|---|
 | `mutiny run` | Local execution only (M-PR2). No upload. |
 | `mutiny run --hosted` / `--hosted-url` | **Local Core execution**, then **end-of-run** redacted ingest to Hosted. **Does not** mean “run adapter inside Hosted.” |
-| `mutiny test` | Local replay only by default. |
-| `mutiny test --hosted` | **Not implemented in M-PR8C** (payload helper exists; CLI flag deferred). |
-| `mutiny sync` | **Not implemented**; future retry tooling only, not an available command. |
+| `mutiny test` | Local replay only by default. No upload. |
+| `mutiny test --hosted` / `--hosted-url` | **Local regression replay**, then **end-of-run** redacted test-run ingest (`POST /api/ingest/v1/test-runs`) for non-skipped cases. Local results and exit code `1` remain authoritative; local pass + sync failure exits `3`. |
+| `mutiny run --hosted-retry-pending` | Replays sanitized pending campaign bundles under `.mutiny/hosted-pending/`, removing each file on success. |
+| `mutiny sync` | **Not implemented**; standalone sync subcommand is not an available CLI command. |
 
-Neither deferred command appears in CLI help. Run `mutiny test` locally; do not
-use the future flag or retry command as onboarding steps.
+`mutiny sync` does not appear in CLI help.
 
 **Semantics:**
 
 ```text
 mutiny run              = local
 mutiny run --hosted     = local + Hosted sync (observe-only ingest)
+mutiny test             = local
+mutiny test --hosted    = local + Hosted test-run sync (observe-only ingest)
 ```
 
 `hosted.api_url` in `mutiny.yaml` alone never activates sync (M-PR2). Auth header: `Authorization: Bearer` from `MUTINY_API_TOKEN` when set.
@@ -474,7 +475,7 @@ CLI ingest batch
 | **M-PR8C** | CLI local-exec + end-of-run sync for `--hosted`; pending-file on sync fail | **Done (CLI)** |
 | **M-PR8D** | Web copy “run locally, observe here” (SSE already wired from ingest) | **Done (Web)** |
 | **M-PR8E** | Remove/disable Production Hosted customer `project_path` `exec_module` path; keep `in_process_demo` | **Done** |
-| **Later** | Optional `mutiny sync` / `mutiny test --hosted`; size-limit tuning | Deferred |
+| **Later** | Optional standalone `mutiny sync` command; size-limit tuning | Deferred |
 
 Each stage ships behind tests. M-PR8E completes the ADR-019 Hosted execution boundary (customer Python never in shared API process).
 
@@ -492,6 +493,5 @@ Preserved by M-PR8E (customer Hosted exec retired; demo + ingest retained):
 
 ### Current limitations (post M-PR8E)
 
-- `mutiny test --hosted` not wired (payload builder only) — remaining CLI sync work / later
-- Pending-file replay / `mutiny sync` command deferred; immediate HTTP 429 retries are bounded as described above (pending JSON written on final sync failure)
+- Mid-run event streaming and standalone `mutiny sync` subcommand remain deferred (`mutiny test --hosted` and `mutiny run --hosted-retry-pending` are shipped; immediate HTTP 429 retries are bounded as described above, with pending JSON written on final campaign sync failure)
 - Web cannot distinguish local-success + sync-failure from a missing Hosted row: sync failures do not fully ingest, so Hosted never claims those runs were received. A terminal `failed` status on an ingested `execution_mode=local_cli` campaign means the CLI reported campaign failure, not Hosted sync failure.
