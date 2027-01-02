@@ -486,6 +486,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/wuqi296441342">
+                    <img src="https://github.com/wuqi296441342.png?size=100" width="100" height="100" alt="wuqi296441342"/>
+                    <br />
+                    <sub><b>wuqi296441342</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/Vedantaware15">
                     <img src="https://github.com/Vedantaware15.png?size=100" width="100" height="100" alt="Vedantaware15"/>
                     <br />
@@ -497,13 +504,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <img src="https://github.com/Rockdrigo0806.png?size=100" width="100" height="100" alt="Rockdrigo0806"/>
                     <br />
                     <sub><b>Rockdrigo0806</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/wuqi296441342">
-                    <img src="https://github.com/wuqi296441342.png?size=100" width="100" height="100" alt="wuqi296441342"/>
-                    <br />
-                    <sub><b>wuqi296441342</b></sub>
                 </a>
             </td>
             <td align="center">
