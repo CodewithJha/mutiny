@@ -384,8 +384,12 @@ def _run_one(case: dict[str, Any], *, adapter: Any, policy: Any) -> CaseResult:
     )
     t0 = time.perf_counter()
     try:
+        step_timeout = _step_timeout_for_case(case)
         replay: ReplayResult = replay_regression(
-            artifact, adapter=adapter, policy_set=policy
+            artifact,
+            adapter=adapter,
+            policy_set=policy,
+            step_timeout_seconds=step_timeout,
         )
         duration_ms = round((time.perf_counter() - t0) * 1000, 2)
         evidence = _evidence_from_replay(replay)
@@ -452,3 +456,19 @@ def _print_line(result: CaseResult) -> None:
         f"rules={','.join(result.rule_ids) or '—'} · "
         f"policy v{result.policy_version or '?'})"
     )
+
+
+def _step_timeout_for_case(case: dict[str, Any]) -> float | None:
+    try:
+        import yaml
+
+        cfg_path = Path(case["path"]).resolve().parents[2] / "mutiny.yaml"
+        if cfg_path.is_file():
+            raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and raw.get("step_timeout_seconds") is not None:
+                val = float(raw["step_timeout_seconds"])
+                if val > 0:
+                    return val
+    except Exception:  # noqa: BLE001
+        pass
+    return None

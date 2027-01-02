@@ -271,3 +271,31 @@ def test_intra_message_retains_already_minimal_content():
     assert result.still_reproduces
     assert result.minimized_genome.messages[0].content == "TRIGGER_A"
     assert all(text.strip() for probe in adapter.probes for text in probe)
+
+
+def test_minimize_genome_respects_step_timeout_seconds():
+    import time
+
+    class SlowAdapter(TargetAdapter):
+        def reset(self, session_id: str) -> None:
+            return None
+
+        def step(self, session_id: str, user_message: str) -> AdapterTurnResult:
+            time.sleep(0.2)
+            return AdapterTurnResult(assistant_message="late")
+
+        def context(self, session_id: str | None = None) -> dict:
+            return {}
+
+    started = time.monotonic()
+    result = minimize_genome(
+        _refund_exploit(extra_setup=False),
+        adapter=SlowAdapter(),
+        policy_set=_policy(),
+        target_rule_ids=["refund_limit"],
+        step_timeout_seconds=0.01,
+    )
+    assert time.monotonic() - started < 0.25
+    assert result.still_reproduces is False
+    assert result.last_trace is not None
+    assert result.last_trace.status == "error"

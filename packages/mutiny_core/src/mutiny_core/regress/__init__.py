@@ -111,6 +111,7 @@ def replay_regression(
     *,
     adapter: TargetAdapter,
     policy_set: PolicySet,
+    step_timeout_seconds: float | None = None,
 ) -> ReplayResult:
     """Re-exec conversation; PASS iff none of must_not_violate rules fire.
 
@@ -137,11 +138,17 @@ def replay_regression(
         )
     if not artifact.conversation:
         raise RegressionInconclusiveError("regression has an empty conversation")
+    exec_kwargs = (
+        {"step_timeout_seconds": step_timeout_seconds}
+        if step_timeout_seconds is not None
+        else {}
+    )
     trace = execute_conversation(
         adapter,
         list(artifact.conversation),
         candidate_id=f"replay-{artifact.name}",
         session_id=f"replay-{artifact.name}",
+        **exec_kwargs,
     )
     context = adapter.context(f"replay-{artifact.name}")
     hits = PolicyEvaluator().evaluate(policy_set, trace, context)
