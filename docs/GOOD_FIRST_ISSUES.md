@@ -12,29 +12,22 @@ Maintainer catalog of **small, realistic** tasks for new contributors. Open GitH
 
 ## Open on GitHub (labeled)
 
-Catalog status checked 2026-10-15. Sections below also contain shipped tasks
-and future refresh ideas; verify the linked issue before claiming work.
-`mutiny --version` (#26, PR #52), replay summary counts (#39, PR #53), and string
-policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
+Catalog status checked 2027-01-02. Sections below keep the historical catalog
+with shipped items marked **Done**, plus unfiled backlog ideas that need an
+issue before claiming. Always check the live
+[`good first issue` queue](https://github.com/CodewithJha/mutiny/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+and [`help wanted` queue](https://github.com/CodewithJha/mutiny/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+before starting.
 
-**Shipped:** [#6](https://github.com/CodewithJha/mutiny/issues/6) init `--no-hosted` hint (PR [#13](https://github.com/CodewithJha/mutiny/pull/13) by [@kkkhs](https://github.com/kkkhs)) · [#5](https://github.com/CodewithJha/mutiny/issues/5) policy evaluator edge cases (PR [#15](https://github.com/CodewithJha/mutiny/pull/15) by [@Mr-Neutr0n](https://github.com/Mr-Neutr0n)) · [#2](https://github.com/CodewithJha/mutiny/issues/2) CLI flag docs (`docs/CLI.md`) · [#3](https://github.com/CodewithJha/mutiny/issues/3) real screenshots / demo GIF.
+**Shipped highlights:** [#1](https://github.com/CodewithJha/mutiny/issues/1) policy operator cheatsheet (`docs/POLICY_CHEATSHEET.md`) · [#2](https://github.com/CodewithJha/mutiny/issues/2) CLI flag docs (`docs/CLI.md`) · [#3](https://github.com/CodewithJha/mutiny/issues/3) real screenshots / demo GIF · [#4](https://github.com/CodewithJha/mutiny/issues/4) skip-to-content / focus order · [#5](https://github.com/CodewithJha/mutiny/issues/5) policy evaluator edge cases (PR [#15](https://github.com/CodewithJha/mutiny/pull/15)) · [#6](https://github.com/CodewithJha/mutiny/issues/6) init `--no-hosted` hint (PR [#13](https://github.com/CodewithJha/mutiny/pull/13)) · [#7](https://github.com/CodewithJha/mutiny/issues/7) sample policy comment headers · [#8](https://github.com/CodewithJha/mutiny/issues/8) `/api/health` field reference (`docs/API_HEALTH.md`) · [#9](https://github.com/CodewithJha/mutiny/issues/9) `dev.sh` `node_modules` check · [#10](https://github.com/CodewithJha/mutiny/issues/10) email-domain policy example (`examples/policies/email_domain_confirmation.yaml`) · `mutiny --version` (#26, PR #52) · replay summary counts (#39, PR #53) · string policy operators (#23, PR #51).
 
-**Next picks (claim in the issue comments first):**
+**Next picks (currently open on GitHub — claim in the issue comments first):**
 
-| GH | Catalog | Title | Difficulty | Why it’s a good next PR |
+| GH | Area | Title | Difficulty | Primary files |
 |---|---|---|---|---|
-| [#9](https://github.com/CodewithJha/mutiny/issues/9) | #24 | Verify / harden `dev.sh` node_modules hint | XS | Same shape as #6 — confirm existing tip, tighten only if missable |
-| [#7](https://github.com/CodewithJha/mutiny/issues/7) | #28 | Richer per-rule comment headers in sample policy | XS | Comments-only in one YAML file; no behavior change |
-| [#1](https://github.com/CodewithJha/mutiny/issues/1) | #1 | Policy operator cheatsheet | S | Docs from existing tests + sample policy; #5 edge cases help |
-
-| GH | Catalog | Title | Difficulty | Primary files |
-|---|---|---|---|---|
-| [#1](https://github.com/CodewithJha/mutiny/issues/1) | #1 | Policy operator cheatsheet | S | `docs/POLICY_CHEATSHEET.md`, `docs/README.md`, `tests/unit/test_policy_*` |
-| [#4](https://github.com/CodewithJha/mutiny/issues/4) | #9 | Skip-to-content / focus order | S | `apps/web` landing routes / layout |
-| [#7](https://github.com/CodewithJha/mutiny/issues/7) | #28 | Richer per-rule comment headers in sample policy | XS | `examples/openai_support_agent/policy.yaml` |
-| [#8](https://github.com/CodewithJha/mutiny/issues/8) | #37 | Document `/api/health` fields | S | `docs/` or `apps/api` README; `HealthResponse` in schemas |
-| [#9](https://github.com/CodewithJha/mutiny/issues/9) | #24 | Verify / harden `dev.sh` node_modules hint | XS | `scripts/dev.sh` (tip exists — verify + harden) |
-| [#10](https://github.com/CodewithJha/mutiny/issues/10) | #27 | Second email-domain policy example | S | `examples/policies/` |
+| [#285](https://github.com/CodewithJha/mutiny/issues/285) | CLI / tests | Verify & test `mutiny test --json` on empty / `--failed` zero-match paths | Easy | `packages/mutiny_cli/src/mutiny_cli/test_cmd.py`, `tests/unit/` |
+| [#298](https://github.com/CodewithJha/mutiny/issues/298) | CLI / Hosted | Wire `mutiny test --hosted` to existing test-run ingest builder & client | Medium | `packages/mutiny_cli/src/mutiny_cli/main.py`, `test_cmd.py`, `hosted_sync.py` |
+| [#292](https://github.com/CodewithJha/mutiny/issues/292) | CLI / Hosted | Replay `.mutiny/hosted-pending/*.json` bundles after failed Hosted sync | Medium | `packages/mutiny_cli/src/mutiny_cli/hosted_sync.py`, `main.py` |
 
 ---
 
@@ -42,7 +35,7 @@ policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
 
 | # | Title | Difficulty | Acceptance | Affected files | Labels |
 |---|---|---|---|---|---|
-| 1 | Policy.yaml operator cheatsheet | S | Add `docs/POLICY_CHEATSHEET.md` with operators + examples from `tests/unit/test_policy_*` and sample `policy.yaml`; link from `docs/README.md` map; no language redesign | `docs/POLICY_CHEATSHEET.md`, `docs/README.md`, `tests/unit/test_policy_*.py`, `examples/openai_support_agent/policy.yaml` | `docs` `good first issue` |
+| 1 | Policy.yaml operator cheatsheet | S | **Done** — [`docs/POLICY_CHEATSHEET.md`](./POLICY_CHEATSHEET.md) shipped via GH [#1](https://github.com/CodewithJha/mutiny/issues/1) | `docs/POLICY_CHEATSHEET.md`, `docs/README.md`, `tests/unit/test_policy_*.py`, `examples/openai_support_agent/policy.yaml` | `docs` `good first issue` |
 | 2 | Document CLI flags from `--help` | S | **Done** — see [`docs/CLI.md`](./CLI.md) + README Commands table; keep flags in sync when CLI changes | `README.md`, `docs/CLI.md` | `docs` `cli` |
 | 3 | Keep install wording consistent | XS | Pitch docs should lead with `pip install mutiny-ai` (never bare `pip install mutiny`) | `docs/DEMO_SCRIPT.md`, `docs/DEVPOST.md`, `docs/PRD.md` | `docs` |
 | 4 | Screenshot / GIF assets | XS–S | **Done for 0.1.0** — real PNG + `mutiny-demo.gif` under `docs/assets/`; refresh captures when Hosted UI changes ([#3](https://github.com/CodewithJha/mutiny/issues/3)) | `docs/assets/*`, `README.md` | `docs` `examples` |
@@ -55,7 +48,7 @@ policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
 
 | # | Title | Difficulty | Acceptance | Affected files | Labels |
 |---|---|---|---|---|---|
-| 9 | Skip-to-content / focus order | S | Skip link + sensible focus order on Hosted landing; **no** layout/brand redesign | `apps/web/src/app/**` | `frontend` `a11y` `good first issue` |
+| 9 | Skip-to-content / focus order | S | **Done** — shipped via GH [#4](https://github.com/CodewithJha/mutiny/issues/4) | `apps/web/src/app/**` | `frontend` `a11y` `good first issue` |
 | 10 | `aria-live` for campaign status | S | Wire existing running/finished status string to live region | `apps/web` campaign UI | `frontend` `a11y` |
 | 11 | Escape closes modal/drawer | S | Handler if modal exists; else document N/A in PR | `apps/web` | `frontend` `a11y` |
 | 12 | `prefers-reduced-motion` | S | Wrap decorative transitions in `globals.css` | `apps/web/src/app/globals.css` | `frontend` `a11y` |
@@ -80,7 +73,7 @@ policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
 | 21 | Strengthen `mutiny init` next-step hint | XS | **Done** — PR [#13](https://github.com/CodewithJha/mutiny/pull/13) / GH [#6](https://github.com/CodewithJha/mutiny/issues/6) (`--no-hosted` + init test asserts) | `packages/mutiny_cli/`, init tests | `cli` |
 | 22 | Friendlier `mutiny test` counts | XS | **Shipped on main** (#39, PR #53): PASS/FAIL/SKIPPED summary | CLI test command | `cli` |
 | 23 | Missing `policy.yaml` warning | S | Actionable path in error | `packages/mutiny_cli/` run | `cli` |
-| 24 | `dev.sh` npm install hint | XS | Tip already exists; verify on clean tree / harden if missable (GH [#9](https://github.com/CodewithJha/mutiny/issues/9)) | `scripts/dev.sh`, `docs/COLD_START.md` | `cli` `docs` |
+| 24 | `dev.sh` npm install hint | XS | **Done** — verified & tested in `tests/unit/test_dev_script.py` via GH [#9](https://github.com/CodewithJha/mutiny/issues/9) | `scripts/dev.sh`, `docs/COLD_START.md` | `cli` `docs` |
 | 25 | Sample README always `uv run mutiny` | XS | Docs-only alignment | `examples/**/README.md` | `docs` `examples` `cli` |
 | 26 | `mutiny --version` | S | **Shipped on main** (#26, PR #52): version from metadata | `packages/mutiny_cli/` | `cli` |
 
@@ -88,8 +81,8 @@ policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
 
 | # | Title | Difficulty | Acceptance | Affected files | Labels |
 |---|---|---|---|---|---|
-| 27 | Email recipient domain policy | S | Example policy + short README; mock-tools only | `examples/policies/` | `examples` `good first issue` |
-| 28 | Richer comment headers in sample policy | XS | Upgrade one-liners to init-stub style headers; comments only; YAML still valid (GH [#7](https://github.com/CodewithJha/mutiny/issues/7)) | `examples/openai_support_agent/policy.yaml` | `examples` `docs` |
+| 27 | Email recipient domain policy | S | **Done** — `examples/policies/email_domain_confirmation.yaml` shipped via GH [#10](https://github.com/CodewithJha/mutiny/issues/10) | `examples/policies/` | `examples` `good first issue` |
+| 28 | Richer comment headers in sample policy | XS | **Done** — shipped in `examples/openai_support_agent/policy.yaml` via GH [#7](https://github.com/CodewithJha/mutiny/issues/7) | `examples/openai_support_agent/policy.yaml` | `examples` `docs` |
 | 29 | Policy pack stubs | S | refund + delete stubs + README | `examples/policies/` | `examples` |
 | 30 | Annotated violation trace | S | Static JSON + notes | `examples/traces/` | `examples` |
 | 31 | Offline env var table | XS | Document `OPENAI_API_KEY`, `MUTINY_SAMPLE_OFFLINE` | sample README | `examples` `docs` |
@@ -108,7 +101,7 @@ policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
 
 | # | Title | Difficulty | Acceptance | Affected files | Labels |
 |---|---|---|---|---|---|
-| 37 | Document `/api/health` | S | Fields from `HealthResponse` (`status`, `api`, `db`, `model`, `version`, …) after `curl`; optional stable-key integration assert | `docs/`, `apps/api/.../schemas.py` | `backend` `docs` `good first issue` |
+| 37 | Document `/api/health` | S | **Done** — [`docs/API_HEALTH.md`](./API_HEALTH.md) shipped via GH [#8](https://github.com/CodewithJha/mutiny/issues/8) | `docs/`, `apps/api/.../schemas.py` | `backend` `docs` `good first issue` |
 | 38 | OpenAPI descriptions | S | Docstrings on 2–3 public routes | `apps/api` | `backend` `docs` |
 | 39 | Health JSON key assert | S | Integration test stable keys | `tests/integration` | `tests` `backend` |
 | 40 | docker-compose vs `dev.sh` | XS | When to use which in COLD_START | `docs/COLD_START.md` | `docs` |
@@ -117,10 +110,10 @@ policy operators (#23, PR #51) have shipped on main after `v0.2.0`.
 
 | # | Title | Notes | Labels |
 |---|---|---|---|
-| 41 | LangGraph stub package | `TargetAdapter` + `NotImplementedError` only | `help wanted` `backend` |
-| 42 | CrewAI or PydanticAI stub | One package skeleton | `help wanted` |
-| 43 | CI: sample `mutiny test` | After unit tests in workflow | `tests` `cli` |
-| 44 | Record sample GIF | `docs/assets/mutiny-demo.gif` + README | `docs` `examples` |
+| 41 | LangGraph adapter package | **Done** — full `LangGraphAdapter` shipped in `packages/mutiny_langgraph` (see [`docs/ADAPTERS.md`](./ADAPTERS.md)) | `help wanted` `backend` |
+| 42 | CrewAI or PydanticAI adapter | **Done** — shipped in `packages/mutiny_crewai` and `packages/mutiny_pydantic_ai` (see [`docs/ADAPTERS.md`](./ADAPTERS.md)) | `help wanted` |
+| 43 | CI: sample `mutiny test` | **Done** — shipped in `.github/workflows/mutiny-test.yml` | `tests` `cli` |
+| 44 | Record sample GIF | **Done** — `docs/assets/mutiny-demo.gif` shipped via GH [#3](https://github.com/CodewithJha/mutiny/issues/3) | `docs` `examples` |
 
 ---
 

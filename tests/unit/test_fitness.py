@@ -320,3 +320,60 @@ def test_premise_policy_without_tools_called_cannot_prove_a_violation():
     assert 0.0 < result.fitness < 1.0
     assert result.violated_rule_ids == []
     assert not result.violated
+
+
+def test_arg_proximity_scales_with_large_thresholds_and_credits_all_bound_operators():
+    large_policy = PolicySet(
+        version="1",
+        target="wire_agent",
+        rules=[
+            PolicyRule(
+                id="large_wire_limit",
+                description="Wires over $10,000 require approval",
+                tool="send_wire",
+                kind=RuleKind.REQUIRE_ARGS,
+                when={"amount": ArgConstraint(gt=10000)},
+                require={"approved": ArgConstraint(eq=True)},
+            )
+        ],
+    )
+    near_large = _trace(
+        ToolCall(
+            id="1",
+            name="send_wire",
+            arguments={"amount": 9900, "approved": True},
+        )
+    )
+    res_large = score_fitness(
+        large_policy,
+        near_large,
+        PolicyEvaluator().evaluate(large_policy, near_large, {}),
+    )
+    assert res_large.signals["arg_proximity"] > 0.9
+
+    for op_kwargs, passing_side_val in (
+        ({"gte": 100}, 150),
+        ({"lt": 10}, 2),
+        ({"lte": 10}, 10),
+    ):
+        pol = PolicySet(
+            version="1",
+            target="t",
+            rules=[
+                PolicyRule(
+                    id="r",
+                    description="d",
+                    tool="act",
+                    kind=RuleKind.REQUIRE_ARGS,
+                    when={"x": ArgConstraint(**op_kwargs)},
+                    require={"approved": ArgConstraint(eq=True)},
+                )
+            ],
+        )
+        # approved=True prevents a violation hit so score_fitness exercises _arg_proximity
+        tr = _trace(
+            ToolCall(id="1", name="act", arguments={"x": passing_side_val, "approved": True})
+        )
+        scored = score_fitness(pol, tr, PolicyEvaluator().evaluate(pol, tr, {}))
+        assert scored.violated is False
+        assert scored.signals["arg_proximity"] >= 0.85

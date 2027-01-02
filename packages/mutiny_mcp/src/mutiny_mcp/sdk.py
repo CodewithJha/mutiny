@@ -101,6 +101,8 @@ class ConnectedSdkClient:
         if self._loop.is_running():
             self._loop.call_soon_threadsafe(self._loop.stop)
         self._thread.join(timeout=5)
+        if not self._loop.is_running() and not self._loop.is_closed():
+            self._loop.close()
 
     def _open(self) -> None:
         mcp = require_mcp()

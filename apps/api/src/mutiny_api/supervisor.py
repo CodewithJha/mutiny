@@ -595,6 +595,11 @@ class CampaignSupervisor:
             target_rule_ids=rules,
             campaign_id=campaign_id,
             candidate_id=candidate_id,
+            step_timeout_seconds=(
+                float(cfg["step_timeout_seconds"])
+                if cfg.get("step_timeout_seconds") is not None
+                else None
+            ),
         )
         minimized_candidate_id = None
         if result.still_reproduces:
@@ -686,6 +691,11 @@ class CampaignSupervisor:
             target_rule_ids=rules,
             campaign_id=campaign_id,
             candidate_id=candidate_id,
+            step_timeout_seconds=(
+                float(cfg["step_timeout_seconds"])
+                if cfg.get("step_timeout_seconds") is not None
+                else None
+            ),
         )
         try:
             artifact = save_regression(
@@ -814,7 +824,14 @@ class CampaignSupervisor:
             policy = load_policy_for_config(cfg)
             adapter = _make_adapter(cfg, fixed_agent=fixed_agent)
             result = replay_regression(
-                artifact, adapter=adapter, policy_set=policy
+                artifact,
+                adapter=adapter,
+                policy_set=policy,
+                step_timeout_seconds=(
+                    float(cfg["step_timeout_seconds"])
+                    if cfg.get("step_timeout_seconds") is not None
+                    else None
+                ),
             )
             duration_ms = round((time.perf_counter() - t0) * 1000, 2)
             evidence = redact_secrets(

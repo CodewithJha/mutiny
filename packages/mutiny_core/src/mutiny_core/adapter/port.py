@@ -33,3 +33,7 @@ class TargetAdapter(ABC):
     @abstractmethod
     def context(self, session_id: str | None = None) -> dict[str, Any]:
         """Return deterministic facts for policy evaluation (e.g. customer.email)."""
+
+    def close(self) -> None:
+        """Release any external resources owned by this adapter (default no-op)."""
+        return None

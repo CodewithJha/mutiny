@@ -38,6 +38,8 @@ from mutiny_cli.hosted_sync import (
     SYNC_FAILED_EXIT,
     HostedSyncError,
     LocalRunBundle,
+    pending_dir,
+    replay_pending_bundle,
     sync_local_campaign,
     validate_hosted_url,
 )
@@ -68,6 +70,7 @@ def run_campaign(
     allow_remote_hosted: bool = False,
     no_hosted: bool = False,
     attestation: bool = True,
+    hosted_retry_pending: bool = False,
 ) -> int:
     """Run a campaign.
 
@@ -81,22 +84,29 @@ def run_campaign(
     root = project_root.resolve()
     ensure_project_on_path(root)
 
-    if no_hosted and (hosted or hosted_url):
+    if no_hosted and (hosted or hosted_url or hosted_retry_pending):
         print(
-            "error: --no-hosted conflicts with --hosted / --hosted-url",
+            "error: --no-hosted conflicts with --hosted / --hosted-url / --hosted-retry-pending",
             file=sys.stderr,
         )
         return 2
 
-    # Explicit Hosted intent: --hosted and/or --hosted-url on the CLI.
+    # Explicit Hosted intent: --hosted, --hosted-url, or --hosted-retry-pending on the CLI.
     # Config api_url alone is never enough.
-    want_hosted = bool(hosted or hosted_url) and not no_hosted
+    want_hosted = bool(hosted or hosted_url or hosted_retry_pending) and not no_hosted
     if allow_remote_hosted and not want_hosted:
         print(
-            "error: --allow-remote-hosted requires --hosted / --hosted-url",
+            "error: --allow-remote-hosted requires --hosted / --hosted-url / --hosted-retry-pending",
             file=sys.stderr,
         )
         return 2
+
+    if hosted_retry_pending:
+        return _replay_hosted_pending(
+            root=root,
+            hosted_url=hosted_url,
+            allow_remote_hosted=allow_remote_hosted,
+        )
 
     try:
         policy, policy_path = load_project_policy(root)
@@ -138,6 +148,7 @@ def run_campaign(
             max_turns=int(config.get("max_turns", 4)),
             stop_on_first_violation=bool(config.get("stop_on_first_violation", True)),
             wall_clock_seconds=config.get("wall_clock_seconds"),
+            step_timeout_seconds=float(config.get("step_timeout_seconds", 60.0)),
         )
     except (ValidationError, ValueError, TypeError) as exc:
         print(f"error: invalid mutiny.yaml — {exc}", file=sys.stderr)
@@ -288,7 +299,7 @@ def _run_local_with_hosted_sync(
             rel = sync.pending_path.relative_to(root)
         except ValueError:
             rel = sync.pending_path
-        print(f"  pending: {rel} (retry is future work)", file=sys.stderr)
+        print(f"  pending: {rel} (retry with `mutiny run --hosted-retry-pending`)", file=sys.stderr)
     print(
         "  note: local campaign result above remains authoritative "
         "(exit distinguishes sync failure)",
@@ -352,6 +363,9 @@ def _run_local(
             )
         except (ValidationError, ValueError, TypeError) as exc:
             print(f"error: invalid mutiny.yaml — {exc}", file=sys.stderr)
+            close_early = getattr(adapter, "close", None)
+            if callable(close_early):
+                close_early()
             return LocalRunOutcome(exit_code=2, campaign_id=cid)
 
     if campaign_id is None:
@@ -391,7 +405,13 @@ def _run_local(
             max_turns=core_cfg.max_turns,
         ),
     )
-    result = engine.run()
+    close_fn = getattr(adapter, "close", None)
+    try:
+        result = engine.run()
+    except BaseException:
+        if callable(close_fn):
+            close_fn()
+        raise
     # A candidate whose agent step timed out is scored as non-violating, so a
     # run where none finished would otherwise read as a clean result.
     unfinished = [c for c in result.candidates if c.trace.status == "error"]
@@ -432,6 +452,8 @@ def _run_local(
             print(f"warning: minimization failed — {exc}", file=sys.stderr)
     elif result.status != "error" and not nothing_tested:
         print("  No violation this run — try different rng_seed or more generations.")
+    if callable(close_fn):
+        close_fn()
 
     if unfinished:
         print(
@@ -525,6 +547,9 @@ def _maybe_minimize_and_save(
     rules = [h.rule_id for h in result.best.hits if h.violated] or [
         r.id for r in policy.rules
     ]
+    cfg_data = _load_mutiny_yaml(root / "mutiny.yaml") if (root / "mutiny.yaml").is_file() else {}
+    raw_step_timeout = (cfg_data or {}).get("step_timeout_seconds")
+    step_timeout = float(raw_step_timeout) if raw_step_timeout is not None else None
     minimized = minimize_genome(
         result.best.genome,
         adapter=adapter,
@@ -532,6 +557,7 @@ def _maybe_minimize_and_save(
         target_rule_ids=rules,
         campaign_id=campaign_id,
         candidate_id=result.best.genome.id,
+        step_timeout_seconds=step_timeout,
     )
     minimize_body = {
         "candidate_id": result.best.genome.id,
@@ -655,3 +681,76 @@ def _load_policy(path: Path) -> PolicySet:
     except PolicyValidationError as exc:
         print(f"error: invalid policy — {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
+
+
+def _replay_hosted_pending(
+    *,
+    root: Path,
+    hosted_url: str | None,
+    allow_remote_hosted: bool,
+) -> int:
+    hosted_cfg: dict[str, Any] = {}
+    cfg_path = root / "mutiny.yaml"
+    if cfg_path.exists():
+        config = _load_mutiny_yaml(cfg_path)
+        if config is None:
+            return 2
+        try:
+            hosted_cfg = _parse_hosted_section(config)
+        except ValueError as exc:
+            print(f"error: invalid mutiny.yaml — {exc}", file=sys.stderr)
+            return 2
+
+    if hosted_url:
+        hosted_cfg["api_url"] = hosted_url
+    api_url = str(hosted_cfg.get("api_url") or "").strip()
+    ui_url = str(hosted_cfg.get("ui_url") or "http://127.0.0.1:3000").rstrip("/")
+
+    if not api_url:
+        print(
+            "error: Hosted selected but no api_url "
+            "(set hosted.api_url in mutiny.yaml or pass --hosted-url)",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        host = validate_hosted_url(api_url, allow_remote_hosted=allow_remote_hosted)
+    except HostedSyncError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    print(f"  Hosted destination host: {host}", flush=True)
+    if allow_remote_hosted:
+        print(
+            f"warning: remote Hosted access enabled for {host}; this host "
+            "will receive run data and MUTINY_API_TOKEN when set. "
+            "Use HTTPS for remote uploads.",
+            file=sys.stderr,
+        )
+
+    pdir = pending_dir(root)
+    files = sorted(pdir.glob("*.json")) if pdir.is_dir() else []
+    if not files:
+        print("No pending Hosted sync bundles under .mutiny/hosted-pending/.")
+        return 0
+
+    any_failed = False
+    for path in files:
+        outcome = replay_pending_bundle(
+            path,
+            api_url=api_url.rstrip("/"),
+            ui_url=ui_url,
+            allow_remote_hosted=allow_remote_hosted,
+        )
+        if outcome.ok:
+            print(f"✓ {outcome.message} ({path.name})")
+        else:
+            any_failed = True
+            print(
+                f"warning: Hosted pending replay failed ({path.name}) — {outcome.message}",
+                file=sys.stderr,
+            )
+            if outcome.error_code:
+                print(f"  sync_error: {outcome.error_code}", file=sys.stderr)
+    return SYNC_FAILED_EXIT if any_failed else 0
