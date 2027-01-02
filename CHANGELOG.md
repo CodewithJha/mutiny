@@ -101,6 +101,8 @@ source checkout for these changes until maintainers publish another release.
 
 ### Fixed
 
+- The Hosted campaign page stops its event stream and its polling once the
+  campaign is finished. Before, it reconnected and asked again forever (#395).
 - Correct sample/scaffold Hosted copy and system diagrams: Local CLI executes
   customer adapters; Hosted observes redacted ingest. `/api/meta` now advertises
   only `in_process_demo` as a Hosted execution target and marks `openai_agents`

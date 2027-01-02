@@ -8,7 +8,7 @@ import ts from "typescript";
 
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 
-function loadTypeScript(relativePath, { dependencies = {}, env = {}, fetch } = {}) {
+function loadTypeScript(relativePath, { dependencies = {}, env = {}, fetch, globals = {} } = {}) {
   const source = readFileSync(path.join(testDirectory, "..", relativePath), "utf8");
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
@@ -20,6 +20,7 @@ function loadTypeScript(relativePath, { dependencies = {}, env = {}, fetch } = {
   vm.runInNewContext(
     outputText,
     {
+      ...globals,
       exports,
       Headers,
       URLSearchParams,
@@ -158,4 +159,103 @@ test("api.ts surfaces helpful error when fetch rejects", async () => {
     () => mutinyApi.health(),
     /Cannot reach API \(\/api\/health\): .*fetch failed/
   );
+});
+
+function watchWithFakes(status) {
+  const campaign = { status };
+  const streams = [];
+  const timers = new Map();
+  const seen = { events: [], errors: [], refreshes: 0 };
+  class EventSource {
+    static CLOSED = 2;
+    readyState = 1;
+    constructor(url) {
+      this.url = url;
+      streams.push(this);
+    }
+    close() {
+      this.readyState = EventSource.CLOSED;
+    }
+    // Like a browser, it gives an event without an id the id of the one before.
+    lastEventId = "";
+    send(data) {
+      if (data.id) this.lastEventId = String(data.id);
+      this.onmessage({ data: JSON.stringify(data), lastEventId: this.lastEventId });
+    }
+    // The server ended the stream: a browser reports it and connects again.
+    end() {
+      this.readyState = 0;
+      this.onerror();
+    }
+  }
+  const { isFinishedCampaign } = loadTypeScript("src/lib/campaigns.ts");
+  const { watchCampaign } = loadTypeScript("src/lib/api.ts", {
+    globals: {
+      EventSource,
+      setInterval(run) {
+        timers.set(timers.size + 1, run);
+        return timers.size;
+      },
+      clearInterval: (id) => timers.delete(id),
+    },
+  });
+  const stop = watchCampaign("c1", {
+    afterId: 0,
+    isFinished: () => isFinishedCampaign(campaign),
+    onEvent: (ev) => seen.events.push(ev.type),
+    onError: (message) => seen.errors.push(message),
+    refresh: () => (seen.refreshes += 1),
+  });
+  const tick = () => [...timers.values()].forEach((run) => run());
+  return { campaign, stream: streams[0], timers, seen, stop, tick };
+}
+
+test("a finished campaign is replayed once, then its stream and polling stop", () => {
+  for (const status of ["completed", "violation", "failed"]) {
+    const { stream, timers, seen, tick } = watchWithFakes(status);
+    stream.send({ id: 1, type: "campaign.started" });
+    // A connection lost halfway through the replay is opened again.
+    stream.end();
+    assert.notEqual(stream.readyState, 2);
+    stream.send({ id: 1, type: "campaign.started" });
+    stream.send({ id: 2, type: "campaign.completed" });
+    stream.send({ type: "ready" });
+    stream.end();
+    assert.equal(stream.readyState, 2);
+    assert.deepEqual(seen.events, ["campaign.started", "campaign.completed"]);
+    assert.deepEqual(seen.errors, []);
+
+    tick();
+    tick();
+    assert.equal(seen.refreshes, 1);
+    assert.equal(timers.size, 0);
+  }
+});
+
+test("a running campaign keeps its stream and polling until it finishes", () => {
+  for (const status of ["created", "running"]) {
+    const { campaign, stream, timers, seen, stop, tick } = watchWithFakes(status);
+    stream.send({ type: "ready" });
+    stream.end();
+    tick();
+    tick();
+    assert.notEqual(stream.readyState, 2);
+    assert.equal(seen.refreshes, 2);
+
+    campaign.status = "completed";
+    tick();
+    stream.end();
+    assert.equal(seen.refreshes, 3);
+    assert.equal(timers.size, 0);
+    assert.equal(stream.readyState, 2);
+
+    stop();
+  }
+});
+
+test("leaving the page stops a running campaign's stream and polling", () => {
+  const { stream, timers, stop } = watchWithFakes("running");
+  stop();
+  assert.equal(stream.readyState, 2);
+  assert.equal(timers.size, 0);
 });
