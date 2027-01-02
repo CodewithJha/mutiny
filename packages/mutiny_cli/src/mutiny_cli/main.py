@@ -174,6 +174,38 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Write a JUnit XML report to PATH (CI test summaries)",
     )
+    test_p.add_argument(
+        "--hosted",
+        action="store_true",
+        help=(
+            "Local regression replay + redacted Hosted test-run ingest sync "
+            "(opt-in; skips SKIPPED cases)"
+        ),
+    )
+    test_p.add_argument(
+        "--hosted-url",
+        default=None,
+        help=(
+            "Hosted API base URL (implies --hosted sync; overrides mutiny.yaml). "
+            "Config alone never selects Hosted."
+        ),
+    )
+    test_p.add_argument(
+        "--allow-remote-hosted",
+        action="store_true",
+        help=(
+            "Allow Hosted uploads to non-loopback hosts you trust with test-run "
+            "data and MUTINY_API_TOKEN (requires --hosted / --hosted-url)"
+        ),
+    )
+    test_p.add_argument(
+        "--no-hosted",
+        action="store_true",
+        help=(
+            "Force local replay without Hosted upload (default behavior). "
+            "Mutually exclusive with --hosted / --hosted-url."
+        ),
+    )
 
     diff_p = sub.add_parser("diff", help="Compare two local test reports or run artifacts")
     diff_p.add_argument("baseline", type=Path)
@@ -242,6 +274,10 @@ def main(argv: list[str] | None = None) -> int:
             allow_skip=args.allow_skip,
             sarif_path=args.sarif,
             junit_path=args.junit,
+            hosted=args.hosted,
+            hosted_url=args.hosted_url,
+            allow_remote_hosted=args.allow_remote_hosted,
+            no_hosted=args.no_hosted,
         )
     if args.command == "diff":
         from mutiny_cli.diff_cmd import run_diff

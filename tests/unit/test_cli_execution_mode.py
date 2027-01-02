@@ -264,13 +264,16 @@ def test_d_local_run_without_hosted_url(
     assert "Execution mode: local" in out
 
 
-# —— Test E: mutiny test stays local (no --hosted in M-PR8C) ——
+# —— Test E: mutiny test defaults to local; --hosted / --hosted-url are opt-in ——
 
 
-def test_e_mutiny_test_has_no_hosted_mode() -> None:
-    """``mutiny test --hosted`` deferred; help must not advertise it yet."""
+def test_e_mutiny_test_hosted_is_opt_in_and_conflicts_with_no_hosted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``mutiny test`` stays local by default; Hosted flags are explicit opt-in."""
     import io
     from contextlib import redirect_stderr, redirect_stdout
+    from mutiny_cli import test_cmd
 
     buf = io.StringIO()
     with redirect_stdout(buf), redirect_stderr(buf):
@@ -279,8 +282,19 @@ def test_e_mutiny_test_has_no_hosted_mode() -> None:
         except SystemExit as exc:
             assert exc.code == 0
     text = buf.getvalue()
-    assert "--hosted" not in text
-    assert "--no-hosted" not in text
+    assert "--hosted" in text
+    assert "--hosted-url" in text
+    assert "--no-hosted" in text
+
+    _scaffold(tmp_path)
+    (tmp_path / ".mutiny" / "tests").mkdir(parents=True, exist_ok=True)
+    sync_calls: list[Any] = []
+    monkeypatch.setattr(test_cmd, "sync_local_test_runs", lambda *a, **k: sync_calls.append(1))
+    assert main(["test", "--path", str(tmp_path)]) == 0
+    assert sync_calls == []
+
+    assert main(["test", "--path", str(tmp_path), "--hosted", "--no-hosted"]) == 2
+    assert "conflict" in capsys.readouterr().err.lower()
 
 
 def test_e_mutiny_test_runs_local_adapter(
