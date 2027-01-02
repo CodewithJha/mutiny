@@ -36,6 +36,15 @@ type CampaignLike = {
   config?: Record<string, unknown> | null;
 };
 
+/** True once the API ends the campaign's event stream: nothing runs any more. */
+export function isFinishedCampaign(
+  campaign: CampaignLike | null | undefined
+): boolean {
+  return (
+    !!campaign?.status && !["created", "running"].includes(campaign.status)
+  );
+}
+
 function configString(
   campaign: CampaignLike | null | undefined,
   key: string

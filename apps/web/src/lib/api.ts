@@ -380,18 +380,23 @@ export function subscribeCampaignEvents(
   campaignId: string,
   onEvent: (ev: SseEvent) => void,
   afterId = 0,
-  onError?: (message: string) => void
+  onError?: (message: string) => void,
+  isFinished: () => boolean = () => false
 ): () => void {
   const es = new EventSource(
     `/api/campaigns/${campaignId}/events?after_id=${afterId}`
   );
   let reportedClose = false;
+  let replayed = false;
   let highWaterId = afterId;
   const seenIds = new Set<number>();
   es.onmessage = (msg) => {
     reportedClose = false;
     try {
       const data = JSON.parse(msg.data) as SseEvent;
+      // Before the check for repeats: a browser gives "ready", which has no id,
+      // the id of the event before it.
+      if (data.type === "ready") replayed = true;
       const frameId =
         typeof data.id === "number"
           ? data.id
@@ -412,6 +417,12 @@ export function subscribeCampaignEvents(
     }
   };
   es.onerror = () => {
+    // The API ends the stream of a finished campaign, and the browser would open
+    // it again and again. Every stored event comes before "ready".
+    if (replayed && isFinished()) {
+      es.close();
+      return;
+    }
     // Browser auto-reconnects while CONNECTING; only surface a hard close once.
     if (es.readyState === EventSource.CLOSED && !reportedClose) {
       reportedClose = true;
@@ -421,4 +432,37 @@ export function subscribeCampaignEvents(
     }
   };
   return () => es.close();
+}
+
+const POLL_MS = 2000;
+
+/**
+ * Follow a campaign: its events, and a refresh every two seconds. Both stop by
+ * themselves once it is finished, after the stored events and one last refresh.
+ */
+export function watchCampaign(
+  campaignId: string,
+  options: {
+    afterId: number;
+    isFinished: () => boolean;
+    onEvent: (ev: SseEvent) => void;
+    onError: (message: string) => void;
+    refresh: () => void;
+  }
+): () => void {
+  const unsubscribe = subscribeCampaignEvents(
+    campaignId,
+    options.onEvent,
+    options.afterId,
+    options.onError,
+    options.isFinished
+  );
+  const poll = setInterval(() => {
+    if (options.isFinished()) clearInterval(poll);
+    options.refresh();
+  }, POLL_MS);
+  return () => {
+    unsubscribe();
+    clearInterval(poll);
+  };
 }

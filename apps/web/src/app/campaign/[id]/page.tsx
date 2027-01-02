@@ -7,7 +7,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import {
   defaultRegressionName,
   mutinyApi,
-  subscribeCampaignEvents,
+  watchCampaign,
   type Campaign,
   type Candidate,
   type SseEvent,
@@ -28,6 +28,7 @@ import {
   campaignObservationLabel,
   campaignStatusLabel,
   isDemoHarnessCampaign,
+  isFinishedCampaign,
   isLocalCliCampaign,
 } from "@/lib/campaigns";
 
@@ -65,6 +66,9 @@ export default function CampaignPage() {
   const [loading, setLoading] = useState(true);
   const lastEventId = useRef(0);
   const autoSelected = useRef(false);
+  const finished = useRef(false);
+  // Goes up when the user does something that adds to a finished campaign.
+  const [watchRound, setWatchRound] = useState(0);
 
   const refreshCandidates = useCallback(async () => {
     const { candidates: list } = await mutinyApi.candidates(campaignId);
@@ -74,6 +78,7 @@ export default function CampaignPage() {
 
   const refreshCampaign = useCallback(async () => {
     const c = await mutinyApi.getCampaign(campaignId);
+    finished.current = isFinishedCampaign(c);
     setCampaign(c);
     return c;
   }, [campaignId]);
@@ -96,9 +101,11 @@ export default function CampaignPage() {
   }, [refreshCampaign, refreshCandidates]);
 
   useEffect(() => {
-    const unsub = subscribeCampaignEvents(
-      campaignId,
-      (ev: SseEvent) => {
+    return watchCampaign(campaignId, {
+      afterId: lastEventId.current,
+      isFinished: () => finished.current,
+      onError: setError,
+      onEvent: (ev) => {
         if (typeof ev.id === "number" && ev.id > lastEventId.current) {
           lastEventId.current = ev.id;
         }
@@ -126,24 +133,16 @@ export default function CampaignPage() {
           );
         }
       },
-      lastEventId.current,
-      (streamMsg) => setError(streamMsg)
-    );
-
-    const poll = setInterval(() => {
-      void refreshCampaign().catch((e) =>
-        setError(e instanceof Error ? e.message : String(e))
-      );
-      void refreshCandidates().catch((e) =>
-        setError(e instanceof Error ? e.message : String(e))
-      );
-    }, 2000);
-
-    return () => {
-      unsub();
-      clearInterval(poll);
-    };
-  }, [campaignId, refreshCandidates, refreshCampaign]);
+      refresh: () => {
+        void refreshCampaign().catch((e) =>
+          setError(e instanceof Error ? e.message : String(e))
+        );
+        void refreshCandidates().catch((e) =>
+          setError(e instanceof Error ? e.message : String(e))
+        );
+      },
+    });
+  }, [campaignId, refreshCandidates, refreshCampaign, watchRound]);
 
   useEffect(() => {
     const violator = candidates.find((c) => c.violated);
@@ -259,6 +258,7 @@ export default function CampaignPage() {
     try {
       const result = await mutinyApi.minimize(selectedId);
       setMinimizeResult(result);
+      setWatchRound((round) => round + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -276,6 +276,7 @@ export default function CampaignPage() {
         defaultRegressionName(selectedDetail)
       );
       setSavedId(saved.id);
+      setWatchRound((round) => round + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
