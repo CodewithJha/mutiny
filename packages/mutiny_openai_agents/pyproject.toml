@@ -2,6 +2,7 @@
 name = "mutiny-openai-agents"
 version = "0.2.0"
 description = "Mutiny Adapter #1 — OpenAI Agents SDK TargetAdapter"
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [
@@ -27,5 +28,6 @@ packages = ["src/mutiny_openai_agents"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/src",
+    "/README.md",
     "/pyproject.toml",
 ]
