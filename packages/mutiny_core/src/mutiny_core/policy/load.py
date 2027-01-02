@@ -138,7 +138,12 @@ def load_policy_file(path: Path | str) -> PolicySet:
     p = Path(path)
     if not p.is_file():
         raise PolicyValidationError(f"policy file not found: {p}", path=p)
-    return parse_policy_text(p.read_text(encoding="utf-8"), source=p)
+    try:
+        text = p.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        reason = exc.strerror if isinstance(exc, OSError) and exc.strerror else str(exc)
+        raise PolicyValidationError(f"could not read policy file: {reason}", path=p) from exc
+    return parse_policy_text(text, source=p)
 
 
 def load_project_policy(project_root: Path | str) -> tuple[PolicySet, Path]:
