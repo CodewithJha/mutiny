@@ -372,16 +372,20 @@ class IngestService:
                 f"artifact {art.kind} exceeds {limit} bytes",
             )
         if art.sha256:
-            body = redact_secrets(art.body or {})
-            computed = stable_json_hash(body)
-            # Preserve the redaction exception: Hosted may have changed bytes.
-            # Validate before any batch writes or SSE publication.
-            if art.sha256.lower() != computed and REDACTED not in json.dumps(body):
-                raise_api(
-                    409,
-                    "artifact_hash_mismatch",
-                    "artifact sha256 does not match its redacted body",
-                )
+            self._validate_artifact_hash(art.sha256, redact_secrets(art.body or {}))
+
+    @staticmethod
+    def _validate_artifact_hash(sha256: str | None, body: dict[str, Any]) -> None:
+        if not sha256:
+            return
+        computed = stable_json_hash(body)
+        # Preserve the redaction exception: Hosted may have changed bytes.
+        if sha256.lower() != computed and REDACTED not in json.dumps(body):
+            raise_api(
+                409,
+                "artifact_hash_mismatch",
+                "artifact sha256 does not match its redacted body",
+            )
 
     def _persist_event(
         self, campaign_id: str, ev: IngestEventItem, *, commit: bool
@@ -549,13 +553,15 @@ class IngestService:
                 "payload_too_large",
                 f"regression artifact exceeds {max_regression_bytes()} bytes",
             )
+        safe_artifact = redact_secrets(body.artifact)
+        self._validate_artifact_hash(body.sha256, safe_artifact)
         try:
             row, created = self.repo.upsert_regression_ingest(
                 body.regression_id,
                 campaign_id=body.campaign_id,
                 candidate_id=body.candidate_id,
                 path=body.path,  # opaque label only
-                artifact=redact_secrets(body.artifact),
+                artifact=safe_artifact,
             )
         except LookupError:
             raise_api(
