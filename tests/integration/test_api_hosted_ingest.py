@@ -233,6 +233,53 @@ def test_artifact_hash_preserves_redaction_exception(
         conn.close()
 
 
+def test_single_regression_hash_mismatch_does_not_store_artifact(
+    client: TestClient, api_db: Path
+) -> None:
+    response, cid, _ = _open_campaign(client)
+    assert response.status_code == 201
+    response = client.post(
+        "/api/ingest/v1/regressions",
+        headers=_auth(),
+        json=_envelope(
+            regression_id="bad-regression-hash",
+            campaign_id=cid,
+            artifact={"name": "fixture", "conversation": ["hello"]},
+            sha256="0" * 64,
+        ),
+    )
+    assert response.status_code == 409, response.text
+    assert response.json()["error"]["code"] == "artifact_hash_mismatch"
+    conn = connect(api_db)
+    try:
+        assert Repository(conn).get_regression("bad-regression-hash") is None
+    finally:
+        conn.close()
+
+
+@pytest.mark.parametrize("hash_mode", ["matching", "uppercase", "omitted", "redacted"])
+def test_single_regression_hash_accepts_valid_or_omitted_hash(
+    client: TestClient, hash_mode: str
+) -> None:
+    response, cid, _ = _open_campaign(client)
+    assert response.status_code == 201
+    artifact = {"name": "café", "conversation": ["hello"]}
+    body = _envelope(
+        regression_id="valid-regression-hash", campaign_id=cid, artifact=artifact
+    )
+    if hash_mode == "redacted":
+        artifact["api_key"] = "test-secret-before-redaction"
+        body["sha256"] = "0" * 64
+    elif hash_mode != "omitted":
+        canonical = json.dumps(artifact, sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        body["sha256"] = digest.upper() if hash_mode == "uppercase" else digest
+    response = client.post("/api/ingest/v1/regressions", headers=_auth(), json=body)
+    assert response.status_code == 201, response.text
+    if hash_mode == "redacted":
+        assert response.json()["regression"]["artifact"]["api_key"] == "[REDACTED]"
+
+
 # —— Authentication ——
 
 
