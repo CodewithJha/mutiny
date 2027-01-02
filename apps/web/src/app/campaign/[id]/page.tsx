@@ -104,7 +104,12 @@ export default function CampaignPage() {
         }
         if (ev.type === "ready") return;
 
-        setEvents((prev) => [ev, ...prev].slice(0, 80));
+        setEvents((prev) => {
+          if (typeof ev.id === "number" && prev.some((e) => e.id === ev.id)) {
+            return prev;
+          }
+          return [ev, ...prev].slice(0, 80);
+        });
 
         if (
           ev.type === "candidate.scored" ||

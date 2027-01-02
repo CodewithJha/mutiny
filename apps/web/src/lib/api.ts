@@ -379,10 +379,26 @@ export function subscribeCampaignEvents(
     `/api/campaigns/${campaignId}/events?after_id=${afterId}`
   );
   let reportedClose = false;
+  let highWaterId = afterId;
+  const seenIds = new Set<number>();
   es.onmessage = (msg) => {
     reportedClose = false;
     try {
       const data = JSON.parse(msg.data) as SseEvent;
+      const frameId =
+        typeof data.id === "number"
+          ? data.id
+          : msg.lastEventId && /^\d+$/.test(msg.lastEventId)
+            ? Number(msg.lastEventId)
+            : undefined;
+      if (typeof frameId === "number") {
+        if (frameId <= highWaterId || seenIds.has(frameId)) {
+          return;
+        }
+        seenIds.add(frameId);
+        highWaterId = frameId;
+        data.id = frameId;
+      }
       onEvent(data);
     } catch {
       /* ignore malformed frames; keep stream open */

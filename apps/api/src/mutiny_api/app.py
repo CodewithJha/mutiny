@@ -75,6 +75,12 @@ from mutiny_api.supervisor import (
 log = logging.getLogger("mutiny_api")
 
 
+def _format_sse_event(event: dict[str, Any]) -> str:
+    event_id = event.get("id")
+    id_line = f"id: {event_id}\n" if isinstance(event_id, int) else ""
+    return f"{id_line}data: {json.dumps(event)}\n\n"
+
+
 async def campaign_event_stream(
     repo: Repository,
     hub: EventHub,
@@ -83,6 +89,10 @@ async def campaign_event_stream(
     after_id: int,
 ) -> AsyncIterator[str]:
     """Replay persisted events, then stream live events without a handoff gap."""
+    header_last_id = request.headers.get("last-event-id", "").strip()
+    if header_last_id.isdigit():
+        after_id = max(after_id, int(header_last_id))
+
     queue = await hub.subscribe(campaign_id)
     try:
         last_event_id = after_id
@@ -90,7 +100,7 @@ async def campaign_event_stream(
             event_id = event.get("id")
             if isinstance(event_id, int):
                 last_event_id = max(last_event_id, event_id)
-            yield f"data: {json.dumps(event)}\n\n"
+            yield _format_sse_event(event)
         yield (
             "data: "
             + json.dumps({"type": "ready", "campaign_id": campaign_id})
@@ -106,7 +116,7 @@ async def campaign_event_stream(
                     continue
                 if isinstance(event_id, int):
                     last_event_id = event_id
-                yield f"data: {json.dumps(event)}\n\n"
+                yield _format_sse_event(event)
             except TimeoutError:
                 yield ": ping\n\n"
                 campaign = repo.get_campaign(campaign_id)
@@ -118,7 +128,7 @@ async def campaign_event_stream(
                             continue
                         if isinstance(event_id, int):
                             last_event_id = event_id
-                        yield f"data: {json.dumps(event)}\n\n"
+                        yield _format_sse_event(event)
                     break
     finally:
         await hub.unsubscribe(campaign_id, queue)
