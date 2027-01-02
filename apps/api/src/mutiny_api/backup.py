@@ -282,43 +282,72 @@ def restore_database(
     _remove_if_exists(tmp)
     rollback: Path | None = None
     moved_aside = False
+    moved_sidecars: list[tuple[Path, Path]] = []
+    sidecar_suffixes = ("-wal", "-shm")
 
     try:
         try:
             _online_backup(src, tmp)
             validate_database(tmp)
 
-            if dest.exists():
-                rollback = Path(str(dest) + ROLLBACK_SUFFIX)
-                if rollback.exists():
-                    rollback = Path(
+            has_sidecars = any(
+                Path(f"{dest}{suffix}").exists() for suffix in sidecar_suffixes
+            )
+            if dest.exists() or has_sidecars:
+                rb_base = Path(str(dest) + ROLLBACK_SUFFIX)
+                if rb_base.exists() or any(
+                    Path(f"{rb_base}{suffix}").exists()
+                    for suffix in sidecar_suffixes
+                ):
+                    rb_base = Path(
                         f"{dest}{ROLLBACK_SUFFIX}.{uuid.uuid4().hex[:8]}"
                     )
-                os.replace(str(dest), str(rollback))
-                moved_aside = True
+                if dest.exists():
+                    os.replace(str(dest), str(rb_base))
+                    rollback = rb_base
+                    moved_aside = True
+                for suffix in sidecar_suffixes:
+                    sidecar = Path(f"{dest}{suffix}")
+                    if sidecar.exists():
+                        rb_sidecar = Path(f"{rb_base}{suffix}")
+                        os.replace(str(sidecar), str(rb_sidecar))
+                        moved_sidecars.append((sidecar, rb_sidecar))
 
             os.replace(str(tmp), str(dest))
         except Exception:
             _remove_if_exists(tmp)
             if moved_aside and rollback is not None and rollback.exists():
-                # Best-effort: put the original DB back if replace failed.
+                # Best-effort: put the original DB and WAL/SHM sidecars back if replace failed.
                 try:
                     if not dest.exists():
                         os.replace(str(rollback), str(dest))
                         rollback = None
                 except OSError:
                     pass
+            if not dest.exists() or rollback is None:
+                for sidecar, rb_sidecar in moved_sidecars:
+                    try:
+                        if rb_sidecar.exists() and not sidecar.exists():
+                            os.replace(str(rb_sidecar), str(sidecar))
+                    except OSError:
+                        pass
             raise
 
         # Re-validate final destination; if this fails, attempt rollback.
         try:
             validate_database(dest)
         except BackupValidationError as exc:
-            if rollback is not None and rollback.exists():
+            if (rollback is not None and rollback.exists()) or moved_sidecars:
                 try:
+                    for suffix in sidecar_suffixes:
+                        _remove_if_exists(Path(f"{dest}{suffix}"))
                     _remove_if_exists(dest)
-                    os.replace(str(rollback), str(dest))
-                    rollback = None
+                    if rollback is not None and rollback.exists():
+                        os.replace(str(rollback), str(dest))
+                        rollback = None
+                    for sidecar, rb_sidecar in moved_sidecars:
+                        if rb_sidecar.exists():
+                            os.replace(str(rb_sidecar), str(sidecar))
                 except OSError as restore_exc:
                     raise RestoreError(
                         f"restored file failed validation ({exc}); also failed "
