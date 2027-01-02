@@ -50,14 +50,10 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const policy =
-    project.policies && "policy_set" in project.policies
-      ? project.policies
-      : null;
-  const policyError =
-    project.policies && "error" in project.policies
-      ? project.policies.error
-      : null;
+  const policyMeta = project.policies;
+  const policyNote =
+    policyMeta?.note ||
+    "Hosted does not load customer policy files. Edit policies locally and use mutiny run --hosted.";
   const lastRun = project.last_run;
 
   return (
@@ -73,11 +69,8 @@ export default function ProjectDetailPage() {
           <p className="page-sub font-mono !text-xs">{project.path}</p>
         </div>
         <div className="action-bar">
-          <Link
-            href={`/policies?project_path=${encodeURIComponent(project.path)}`}
-            className="btn btn-secondary"
-          >
-            Policies
+          <Link href="/policies" className="btn btn-secondary">
+            Policy guidance
           </Link>
           <Link href="/campaigns" className="btn btn-secondary">
             Observe campaigns
@@ -128,9 +121,9 @@ export default function ProjectDetailPage() {
         <div className="meta-strip-item">
           <div className="label">Policies</div>
           <div className="value text-sm">
-            {policy
-              ? `${policy.policy_set.rules.length} rules · v${policy.version || policy.policy_set.version}`
-              : "—"}
+            {policyMeta?.filesystem_access === "removed"
+              ? "Managed locally (CLI)"
+              : "Managed locally"}
           </div>
         </div>
       </div>
@@ -138,26 +131,13 @@ export default function ProjectDetailPage() {
       <section className="mt-8">
         <div className="flex items-center justify-between gap-3 mb-3">
           <h2 className="text-sm font-semibold text-text">Policies</h2>
-          <Link
-            href={`/policies?project_path=${encodeURIComponent(project.path)}`}
-            className="text-xs text-primary hover:underline"
-          >
-            Open editor
+          <Link href="/policies" className="text-xs text-primary hover:underline">
+            Policy guidance
           </Link>
         </div>
-        {policyError && <p className="alert alert-error">{policyError}</p>}
-        {policy && (
-          <div className="panel p-4">
-            <ul className="space-y-1.5">
-              {policy.policy_set.rules.slice(0, 8).map((r) => (
-                <li key={r.id} className="font-mono text-xs text-muted">
-                  <span className="text-dim">{r.id}</span>
-                  <span> — {r.description}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <div className="panel p-4">
+          <p className="text-sm text-muted">{policyNote}</p>
+        </div>
       </section>
 
       <section className="mt-8">
