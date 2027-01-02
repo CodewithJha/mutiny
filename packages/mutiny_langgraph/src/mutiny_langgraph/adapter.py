@@ -67,7 +67,7 @@ class LangGraphAdapter(TargetAdapter):
 
         history = list(self._sessions[session_id])
         history.append({"role": "user", "content": user_message})
-        previous_count = len(history)
+        sent_history = copy.deepcopy(history)
         payload = {self._messages_key: history}
         graph = self._get_graph()
 
@@ -81,7 +81,7 @@ class LangGraphAdapter(TargetAdapter):
             ) from exc
 
         messages = extract_messages(self._normalize_result(result))
-        turn_messages = new_turn_messages(messages, previous_count)
+        turn_messages = new_turn_messages(messages, sent_history)
         tool_calls = extract_tool_calls(turn_messages)
         tool_results = extract_tool_results(turn_messages)
         assistant = extract_assistant_message(turn_messages) or extract_assistant_message(

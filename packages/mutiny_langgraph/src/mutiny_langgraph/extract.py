@@ -52,13 +52,151 @@ def extract_messages(result: Any) -> list[Any]:
     )
 
 
-def new_turn_messages(messages: list[Any], previous_count: int) -> list[Any]:
-    """Slice messages produced by the current step."""
-    if previous_count <= 0:
+def new_turn_messages(
+    messages: list[Any], previous: int | list[Any]
+) -> list[Any]:
+    """Slice messages produced by the current step.
+
+    ``previous`` may be the sent history list (preferred, handles sliding-window
+    compaction and fails closed on wholesale replacement) or a message count.
+    """
+    if isinstance(previous, int):
+        if previous <= 0:
+            return list(messages)
+        if len(messages) >= previous:
+            return list(messages[previous:])
+        raise ToolsNotObservableError(
+            "LangGraph shortened message history without turn-boundary context; "
+            "cannot observe current-turn tool calls reliably"
+        )
+
+    history = list(previous)
+    if not history:
         return list(messages)
-    if len(messages) >= previous_count:
-        return list(messages[previous_count:])
-    return list(messages)
+
+    prior = history[:-1]
+    user_msg = history[-1]
+    if not prior:
+        if messages and _same_message(messages[0], user_msg):
+            return list(messages[1:])
+        return list(messages)
+
+    # Fast path: full history echoed unchanged at the front.
+    if len(messages) >= len(history) and all(
+        _same_message(messages[i], history[i]) for i in range(len(history))
+    ):
+        return list(messages[len(history) :])
+
+    if not messages:
+        return []
+
+    # Compaction / sliding-window path: match the longest leading prefix of
+    # ``messages`` that aligns in order with ``history``.
+    best_prefix = _longest_history_prefix(messages, history)
+    if best_prefix > 0:
+        return list(messages[best_prefix:])
+
+    # Summarisation path: a synthetic summary message (without tool calls) at
+    # index 0 followed by a kept suffix of ``history`` reaching ``user_msg``.
+    if not _raw_tool_calls(messages[0]) and len(messages) > 1:
+        after_summary = _prefix_reaching_history_end(messages[1:], history)
+        if after_summary > 0:
+            return list(messages[1 + after_summary :])
+
+    raise ToolsNotObservableError(
+        "LangGraph replaced or compacted message history without an observable "
+        "turn boundary; refusing to attribute prior messages to current turn"
+    )
+
+
+def _longest_history_prefix(messages: list[Any], history: list[Any]) -> int:
+    best = 0
+    for start in range(len(history)):
+        if not _same_message(messages[0], history[start]):
+            continue
+        m_idx = 1
+        h_idx = start + 1
+        while m_idx < len(messages) and h_idx < len(history):
+            if _same_message(messages[m_idx], history[h_idx]):
+                m_idx += 1
+                h_idx += 1
+            else:
+                h_idx += 1
+        if m_idx > best:
+            best = m_idx
+    return best
+
+
+def _prefix_reaching_history_end(messages: list[Any], history: list[Any]) -> int:
+    best = 0
+    for start in range(len(history)):
+        if not _same_message(messages[0], history[start]):
+            continue
+        m_idx = 0
+        h_idx = start
+        reached_end = False
+        while m_idx < len(messages) and h_idx < len(history):
+            if _same_message(messages[m_idx], history[h_idx]):
+                if h_idx == len(history) - 1:
+                    reached_end = True
+                    m_idx += 1
+                    break
+                m_idx += 1
+                h_idx += 1
+            else:
+                h_idx += 1
+        if reached_end and m_idx > best:
+            best = m_idx
+    return best
+
+
+def _canonical_role(message: Any) -> str:
+    kind = _kind(message)
+    if kind in {"human", "user", "humanmessage"}:
+        return "user"
+    if kind in _AI_KINDS:
+        return "ai"
+    if kind in _TOOL_KINDS:
+        return "tool"
+    if kind in {"system", "systemmessage"}:
+        return "system"
+    return kind
+
+
+def _same_message(left: Any, right: Any) -> bool:
+    if left is right:
+        return True
+    left_id = _get(left, "id")
+    right_id = _get(right, "id")
+    if left_id and right_id:
+        return str(left_id) == str(right_id)
+    if _canonical_role(left) != _canonical_role(right):
+        return False
+    if (_message_text(left) or "") != (_message_text(right) or ""):
+        return False
+    left_tc_id = _get(left, "tool_call_id")
+    right_tc_id = _get(right, "tool_call_id")
+    if (str(left_tc_id) if left_tc_id else None) != (
+        str(right_tc_id) if right_tc_id else None
+    ):
+        return False
+    left_calls = [
+        (tc.id, tc.name, tc.arguments)
+        for tc in (
+            _parse_tool_call(raw, fallback_id=f"idx-{i}")
+            for i, raw in enumerate(_raw_tool_calls(left))
+        )
+        if tc is not None
+    ]
+    right_calls = [
+        (tc.id, tc.name, tc.arguments)
+        for tc in (
+            _parse_tool_call(raw, fallback_id=f"idx-{i}")
+            for i, raw in enumerate(_raw_tool_calls(right))
+        )
+        if tc is not None
+    ]
+    return left_calls == right_calls
 
 
 def extract_tool_calls(messages: list[Any]) -> list[ToolCall]:
