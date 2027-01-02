@@ -1111,11 +1111,29 @@ class TestNumericStringConstraintMatching:
         )
         assert _hit_for(hits, "refund_limit").violated is violated
 
-    def test_context_references_and_equality_are_unchanged(self):
+    def test_context_references_and_string_equality(self):
         from mutiny_core.policy.constraints import matches_constraint
 
         assert matches_constraint("$250", ArgConstraint(eq="$context.amount"), context={"amount": "$250"})
-        assert not matches_constraint("$250", ArgConstraint(eq=250), context={})
+        assert matches_constraint("$250", ArgConstraint(eq=250), context={})
+        assert matches_constraint("250", ArgConstraint(eq="$context.amount"), context={"amount": 250})
+        assert not matches_constraint("250", ArgConstraint(eq="250.0"), context={})
+
+    @pytest.mark.parametrize("actual,expected,equal", [
+        ("250", 250, True), ("251", 250, False), ("10.0", 10, True),
+        ("  -2.5  ", -2.5, True), ("1e3", 1000, True),
+        ("$1,000.50", 1000.5, True), (250, "250", True),
+        ("250usd", 250, False), ("1,00", 100, False), ("2_50", 250, False),
+        ("nan", 0, False), ("", 0, False),
+        (True, 1, False), ("1", True, False), (False, "0", False),
+        ("0250", "250", False), (250, 250.0, True),
+        ("9007199254740993", 9007199254740992, False),
+    ])
+    def test_numeric_string_equality_and_inequality(self, actual, expected, equal):
+        from mutiny_core.policy.constraints import matches_constraint
+
+        assert matches_constraint(actual, ArgConstraint(eq=expected), context={}) is equal
+        assert matches_constraint(actual, ArgConstraint(ne=expected), context={}) is not equal
 
     @pytest.mark.parametrize(
         ("actual", "constraint", "expected"),

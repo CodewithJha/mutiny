@@ -115,9 +115,11 @@ argument are combined with **AND**.
 | `startswith` | String starts with the prefix | `https://` URLs |
 | `endswith` | String ends with the suffix | `@corp.example.com` |
 
-Numeric operators coerce numeric-looking strings (`"210"`, `"$250"`,
+Numeric inequalities coerce numeric-looking strings (`"210"`, `"$250"`,
 `"1,000.50"`). Non-numeric strings, booleans, `nan`, and `inf` fail closed.
-`eq` / `ne` do **not** coerce `"$250"` to `250`.
+`eq` / `ne` use the same coercion when exactly one side is a number and the
+other is a string (`"$250"` equals `250`). Two strings still compare exactly,
+non-numeric strings do not equal numbers, and booleans do not equal 0 or 1.
 
 String operators fail closed when the argument is missing or not a string.
 
