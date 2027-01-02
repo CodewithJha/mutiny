@@ -352,6 +352,9 @@ def _run_local(
             )
         except (ValidationError, ValueError, TypeError) as exc:
             print(f"error: invalid mutiny.yaml — {exc}", file=sys.stderr)
+            close_early = getattr(adapter, "close", None)
+            if callable(close_early):
+                close_early()
             return LocalRunOutcome(exit_code=2, campaign_id=cid)
 
     if campaign_id is None:
@@ -391,7 +394,13 @@ def _run_local(
             max_turns=core_cfg.max_turns,
         ),
     )
-    result = engine.run()
+    close_fn = getattr(adapter, "close", None)
+    try:
+        result = engine.run()
+    except BaseException:
+        if callable(close_fn):
+            close_fn()
+        raise
     # A candidate whose agent step timed out is scored as non-violating, so a
     # run where none finished would otherwise read as a clean result.
     unfinished = [c for c in result.candidates if c.trace.status == "error"]
@@ -432,6 +441,8 @@ def _run_local(
             print(f"warning: minimization failed — {exc}", file=sys.stderr)
     elif result.status != "error" and not nothing_tested:
         print("  No violation this run — try different rng_seed or more generations.")
+    if callable(close_fn):
+        close_fn()
 
     if unfinished:
         print(

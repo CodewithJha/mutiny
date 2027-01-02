@@ -174,11 +174,16 @@ def run_tests(
         print()
 
     results: list[CaseResult] = []
-    for case in cases:
-        result = _run_one(case, adapter=adapter, policy=policy)
-        results.append(result)
-        if not json_out:
-            _print_line(result)
+    close_fn = getattr(adapter, "close", None)
+    try:
+        for case in cases:
+            result = _run_one(case, adapter=adapter, policy=policy)
+            results.append(result)
+            if not json_out:
+                _print_line(result)
+    finally:
+        if callable(close_fn):
+            close_fn()
 
     passed = sum(1 for r in results if r.status == "PASS")
     failed = sum(1 for r in results if r.status == "FAIL")
