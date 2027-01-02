@@ -456,17 +456,17 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/RupeshMaster">
-                    <img src="https://github.com/RupeshMaster.png?size=100" width="100" height="100" alt="RupeshMaster"/>
-                    <br />
-                    <sub><b>RupeshMaster</b></sub>
-                </a>
-            </td>
-            <td align="center">
                 <a href="https://github.com/PolishLithuanianCommonwealth">
                     <img src="https://github.com/PolishLithuanianCommonwealth.png?size=100" width="100" height="100" alt="PolishLithuanianCommonwealth"/>
                     <br />
                     <sub><b>PolishLithuanianCommonwealth</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/RupeshMaster">
+                    <img src="https://github.com/RupeshMaster.png?size=100" width="100" height="100" alt="RupeshMaster"/>
+                    <br />
+                    <sub><b>RupeshMaster</b></sub>
                 </a>
             </td>
             <td align="center">
