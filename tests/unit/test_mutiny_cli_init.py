@@ -135,6 +135,19 @@ def test_mutiny_init_unknown_adapter_fails(tmp_path: Path, capsys) -> None:
     assert not (tmp_path / "policy.yaml").exists()
 
 
+def test_mutiny_init_cli_rejects_existing_file(tmp_path: Path, capsys) -> None:
+    path = tmp_path / "project.txt"
+    path.write_text("original")
+
+    assert main(["init", "--path", str(path)]) == 2
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == f"error: project path is not a directory: {path}\n"
+    assert path.read_text() == "original"
+    assert list(tmp_path.iterdir()) == [path]
+
+
 def test_mutiny_init_cli_unknown_adapter_fails(tmp_path: Path, capsys) -> None:
     assert main(["init", "--path", str(tmp_path), "--adapter", "unknown-framework"]) == 2
     assert "unknown adapter" in capsys.readouterr().out
