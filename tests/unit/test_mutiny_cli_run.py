@@ -127,6 +127,30 @@ def test_init_then_run_in_empty_project_exits_2_with_adapter_hint(
     assert "ModuleNotFoundError" not in captured.err or "error: could not load adapter" in captured.err
 
 
+@pytest.mark.parametrize("failure", ["invalid encoding", "permission denied"])
+def test_unreadable_mutiny_yaml_exits_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    _scaffold(tmp_path)
+    config = tmp_path / "mutiny.yaml"
+    if failure == "invalid encoding":
+        config.write_bytes(b"population_size: \xff\n")
+    else:
+        read_text = Path.read_text
+
+        def deny_config(path: Path, *args, **kwargs) -> str:
+            if path == config:
+                raise PermissionError("permission denied")
+            return read_text(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "read_text", deny_config)
+
+    assert main(["run", "--path", str(tmp_path)]) == 2
+    captured = capsys.readouterr()
+    assert "error: invalid mutiny.yaml" in captured.err
+    assert "Traceback" not in captured.err
+
+
 def test_invalid_population_size_exits_2_before_search_banner(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
