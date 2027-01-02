@@ -360,18 +360,21 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         repo: Repository = app.state.repo
         db_ok = True
         latency_ms: float | None = None
+        running = 0
         try:
             t0 = time.perf_counter()
             repo.ping()
             latency_ms = round((time.perf_counter() - t0) * 1000, 3)
+            running = len(repo.list_running_campaigns())
         except Exception:  # noqa: BLE001
             db_ok = False
+            latency_ms = None
+            running = 0
         cfg = load_llm_config_from_env()
         llm_ok = bool(cfg.configured)
         model = cfg.model if llm_ok else f"unconfigured:{DEFAULT_MUTATION_MODEL}"
         mutator_mode = "featherless" if llm_ok else "template"
         max_concurrent_campaigns = 1
-        running = len(repo.list_running_campaigns())
         status = "ok" if db_ok else "degraded"
         if running >= max_concurrent_campaigns:
             status = "degraded"
