@@ -544,6 +544,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/yug2814">
+                    <img src="https://github.com/yug2814.png?size=100" width="100" height="100" alt="yug2814"/>
+                    <br />
+                    <sub><b>yug2814</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/GudavalliAchyuth">
                     <img src="https://github.com/GudavalliAchyuth.png?size=100" width="100" height="100" alt="GudavalliAchyuth"/>
                     <br />
@@ -557,6 +564,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>maddeladineshkumar</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/greenman9909-cmd">
                     <img src="https://github.com/greenman9909-cmd.png?size=100" width="100" height="100" alt="greenman9909-cmd"/>
@@ -564,8 +573,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>greenman9909-cmd</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/quantai1314">
                     <img src="https://github.com/quantai1314.png?size=100" width="100" height="100" alt="quantai1314"/>
@@ -601,6 +608,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Song-d-s</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/Faizan-Ahmed07">
                     <img src="https://github.com/Faizan-Ahmed07.png?size=100" width="100" height="100" alt="Faizan-Ahmed07"/>
@@ -608,8 +617,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Faizan-Ahmed07</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/Sinchu-xD">
                     <img src="https://github.com/Sinchu-xD.png?size=100" width="100" height="100" alt="Sinchu-xD"/>
@@ -645,6 +652,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Nomee-123</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/Mr-Neutr0n">
                     <img src="https://github.com/Mr-Neutr0n.png?size=100" width="100" height="100" alt="Mr-Neutr0n"/>
@@ -652,8 +661,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Mr-Neutr0n</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/kkkhs">
                     <img src="https://github.com/kkkhs.png?size=100" width="100" height="100" alt="kkkhs"/>
