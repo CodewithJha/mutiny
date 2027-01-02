@@ -507,6 +507,41 @@ def test_02_hosted_executes_locally(
     assert "local + Hosted sync" in out
 
 
+@pytest.mark.parametrize(
+    "module, expected",
+    [
+        ("mutiny_anthropic.adapter", "anthropic"),
+        ("mutiny_mcp.adapter", "mcp"),
+        ("mutiny_langgraph.adapter", "langgraph"),
+        ("mutiny_pydantic_ai.adapter", "pydantic_ai"),
+        ("mutiny_custom.adapter", "openai_agents"),
+    ],
+)
+def test_hosted_reports_local_adapter(tmp_path, monkeypatch, module, expected):
+    adapter = type("StubAdapter", (), {"__module__": module})()
+    monkeypatch.setattr(run_cmd, "load_adapter_factory", lambda root: lambda: adapter)
+    engine = MagicMock()
+    engine.return_value.run.return_value = CampaignResult(
+        status="completed", reason="gmax", generations_completed=1
+    )
+    monkeypatch.setattr(run_cmd, "CampaignEngine", engine)
+    sync = MagicMock(return_value=SyncOutcome(ok=True, message="ok"))
+    monkeypatch.setattr(run_cmd, "sync_local_campaign", sync)
+
+    assert run_cmd._run_local_with_hosted_sync(
+        root=tmp_path,
+        config={},
+        policy=MagicMock(version="1", target="t"),
+        api_url="http://127.0.0.1:8000",
+        ui_url="http://127.0.0.1:3000",
+    ) == 0
+    payload = build_campaign_open_payload(sync.call_args.args[0])
+    assert payload["adapter"] == payload["config"]["adapter"] == expected
+    assert payload["local_project_key"] == local_project_key(tmp_path, adapter=expected)
+    if expected != "openai_agents":
+        assert payload["local_project_key"] != local_project_key(tmp_path)
+
+
 def test_03_hosted_url_respected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

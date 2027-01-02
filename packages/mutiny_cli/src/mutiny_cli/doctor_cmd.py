@@ -20,6 +20,7 @@ from mutiny_core import (
     PolicyValidationError,
     load_project_policy,
 )
+from mutiny_cli.adapter_packages import ADAPTER_PACKAGES
 from mutiny_cli.hosted_sync import (
     HostedIngestClient,
     HostedSyncError,
@@ -28,20 +29,6 @@ from mutiny_cli.hosted_sync import (
 from mutiny_openai_agents.loader import ensure_project_on_path, load_adapter_factory
 
 REQUIRED_PACKAGES = ("mutiny-core", "mutiny-ai", "mutiny-openai-agents")
-ADAPTER_PACKAGES = (
-    ("mutiny_anthropic", "mutiny-anthropic"),
-    ("mutiny_autogen", "mutiny-autogen"),
-    ("mutiny_crewai", "mutiny-crewai"),
-    ("mutiny_google_adk", "mutiny-google-adk"),
-    ("mutiny_http", "mutiny-http"),
-    ("mutiny_langgraph", "mutiny-langgraph"),
-    ("mutiny_llamaindex", "mutiny-llamaindex"),
-    ("mutiny_mcp", "mutiny-mcp"),
-    ("mutiny_openai_agents", "mutiny-openai-agents"),
-    ("mutiny_pydantic_ai", "mutiny-pydantic-ai"),
-    ("mutiny_smolagents", "mutiny-smolagents"),
-    ("mutiny_strands", "mutiny-strands"),
-)
 OPTIONAL_ADAPTERS = tuple(
     (module, dist) for module, dist in ADAPTER_PACKAGES if dist not in REQUIRED_PACKAGES
 )
