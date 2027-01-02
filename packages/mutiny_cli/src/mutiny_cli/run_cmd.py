@@ -33,6 +33,7 @@ from mutiny_core.redact import redact_secrets
 from mutiny_core.regress import RegressionNotReproducibleError
 from mutiny_openai_agents.loader import ensure_project_on_path, load_adapter_factory
 
+from mutiny_cli.adapter_packages import adapter_name
 from mutiny_cli.hosted_sync import (
     SYNC_FAILED_EXIT,
     HostedSyncError,
@@ -56,6 +57,7 @@ class LocalRunOutcome:
     minimize_body: dict[str, Any] | None = None
     started_at: str | None = None
     completed_at: str | None = None
+    adapter: str = "openai_agents"
 
 
 def run_campaign(
@@ -262,6 +264,7 @@ def _run_local_with_hosted_sync(
         minimize_body=outcome.minimize_body,
         started_at=outcome.started_at,
         completed_at=outcome.completed_at,
+        adapter=outcome.adapter,
     )
 
     print()
@@ -460,6 +463,7 @@ def _run_local(
         minimize_body=minimize_body,
         started_at=started_at,
         completed_at=completed_at,
+        adapter=adapter_name(adapter),
     )
 
 

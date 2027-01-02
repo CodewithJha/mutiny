@@ -86,6 +86,7 @@ class LocalRunBundle:
     minimize_body: dict[str, Any] | None = None
     started_at: str | None = None
     completed_at: str | None = None
+    adapter: str = "openai_agents"
 
 
 def auth_headers_from_env() -> dict[str, str]:
@@ -355,7 +356,7 @@ def terminal_status(result: CampaignResult) -> Literal["completed", "failed", "v
 
 def build_campaign_open_payload(bundle: LocalRunBundle) -> dict[str, Any]:
     ensure_redaction_allowed_for_upload()
-    adapter = "openai_agents"
+    adapter = bundle.adapter
     cfg = {
         "population_size": int(bundle.config.get("population_size", 8)),
         "max_generations": int(bundle.config.get("max_generations", 6)),
