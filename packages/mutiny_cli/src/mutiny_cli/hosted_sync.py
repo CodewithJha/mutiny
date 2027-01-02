@@ -550,7 +550,7 @@ def write_pending_bundle(bundle: LocalRunBundle, payloads: dict[str, Any]) -> Pa
         "kind": "hosted_pending_sync",
         "campaign_id": bundle.campaign_id,
         "created_at": _utcnow(),
-        "note": "Sanitized ingest payloads; not executable. Pending-file replay is future work.",
+        "note": "Sanitized ingest payloads; not executable. Replay with `mutiny run --hosted-retry-pending`.",
         "payloads": payloads,
     }
     path.write_text(json.dumps(doc, indent=2), encoding="utf-8")
@@ -748,6 +748,131 @@ def sync_local_campaign(
     if ui_url:
         dash = f"{ui_url.rstrip('/')}/campaign/{bundle.campaign_id}"
     msg = f"Hosted sync ok · campaign {bundle.campaign_id}"
+    if dash:
+        msg = f"{msg}\n  dashboard   {dash}"
+    return SyncOutcome(ok=True, message=msg)
+
+
+def replay_pending_bundle(
+    pending_path: Path,
+    *,
+    api_url: str,
+    ui_url: str | None = None,
+    allow_remote_hosted: bool = False,
+    client: HostedIngestClient | None = None,
+    remove_on_success: bool = True,
+) -> SyncOutcome:
+    """Replay a sanitized ``.mutiny/hosted-pending/<campaign_id>.json`` bundle."""
+    try:
+        validate_hosted_url(api_url, allow_remote_hosted=allow_remote_hosted)
+    except HostedSyncError as exc:
+        return SyncOutcome(
+            ok=False,
+            message=str(exc),
+            error_code=exc.error_code,
+            pending_path=pending_path,
+        )
+    try:
+        ensure_redaction_allowed_for_upload()
+    except RedactionDisabledError as exc:
+        return SyncOutcome(
+            ok=False,
+            message=str(exc),
+            error_code="redaction_disabled",
+            pending_path=pending_path,
+        )
+
+    try:
+        raw = json.loads(pending_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return SyncOutcome(
+            ok=False,
+            message=f"Could not read pending bundle {pending_path.name}: {exc}",
+            error_code="invalid_pending_bundle",
+            pending_path=pending_path,
+        )
+
+    if (
+        not isinstance(raw, dict)
+        or raw.get("kind") != "hosted_pending_sync"
+        or raw.get("schema_version") != INGEST_SCHEMA_VERSION
+        or not isinstance(raw.get("campaign_id"), str)
+        or not raw["campaign_id"].strip()
+        or not isinstance(raw.get("payloads"), dict)
+    ):
+        return SyncOutcome(
+            ok=False,
+            message=f"Invalid pending bundle format in {pending_path.name}",
+            error_code="invalid_pending_bundle",
+            pending_path=pending_path,
+        )
+
+    campaign_id = raw["campaign_id"].strip()
+    payloads = raw["payloads"]
+    open_body = payloads.get("open")
+    batch_body = payloads.get("batch")
+    complete_body = payloads.get("complete")
+    regression_body = payloads.get("regression")
+
+    required_bodies = [open_body, batch_body, complete_body]
+    if not all(isinstance(b, dict) for b in required_bodies) or (
+        regression_body is not None and not isinstance(regression_body, dict)
+    ):
+        return SyncOutcome(
+            ok=False,
+            message=f"Pending bundle {pending_path.name} is missing required ingest payloads",
+            error_code="invalid_pending_bundle",
+            pending_path=pending_path,
+        )
+
+    check_bodies = [*required_bodies]
+    if isinstance(regression_body, dict):
+        check_bodies.append(regression_body)
+    for body in check_bodies:
+        red = body.get("redaction")
+        if not isinstance(red, dict) or red.get("applied") is not True:
+            return SyncOutcome(
+                ok=False,
+                message=f"Pending bundle {pending_path.name} lacks redaction.applied=true",
+                error_code="redaction_required",
+                pending_path=pending_path,
+            )
+
+    ingest = client or HostedIngestClient(
+        api_url,
+        headers=auth_headers_from_env(),
+        allow_remote_hosted=allow_remote_hosted,
+    )
+    try:
+        ingest.open_campaign(open_body)
+        ingest.post_batch(campaign_id, batch_body)
+        if regression_body is not None:
+            ingest.post_regression(regression_body)
+        ingest.complete_campaign(campaign_id, complete_body)
+    except HostedSyncError as exc:
+        return SyncOutcome(
+            ok=False,
+            message=str(exc),
+            error_code=exc.error_code,
+            http_status=exc.http_status,
+            pending_path=pending_path,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return SyncOutcome(
+            ok=False,
+            message=f"Hosted unreachable ({exc})",
+            error_code="hosted_unavailable",
+            pending_path=pending_path,
+        )
+
+    if remove_on_success:
+        try:
+            pending_path.unlink(missing_ok=True)
+        except OSError as ose:  # noqa: BLE001
+            log.debug("could not remove replayed hosted-pending %s: %s", pending_path, ose)
+
+    dash = f"{ui_url.rstrip('/')}/campaign/{campaign_id}" if ui_url else None
+    msg = f"Hosted pending replay ok · campaign {campaign_id}"
     if dash:
         msg = f"{msg}\n  dashboard   {dash}"
     return SyncOutcome(ok=True, message=msg)

@@ -100,11 +100,19 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     run_p.add_argument(
+        "--hosted-retry-pending",
+        action="store_true",
+        help=(
+            "Replay sanitized .mutiny/hosted-pending/*.json bundles to Hosted "
+            "without re-running the local campaign"
+        ),
+    )
+    run_p.add_argument(
         "--no-hosted",
         action="store_true",
         help=(
             "Force local execution (default behavior; kept for compatibility). "
-            "Mutually exclusive with --hosted / --hosted-url."
+            "Mutually exclusive with --hosted / --hosted-url / --hosted-retry-pending."
         ),
     )
     run_p.add_argument(
@@ -252,6 +260,7 @@ def main(argv: list[str] | None = None) -> int:
             allow_remote_hosted=args.allow_remote_hosted,
             no_hosted=args.no_hosted,
             attestation=args.attestation,
+            hosted_retry_pending=args.hosted_retry_pending,
         )
     if args.command == "test":
         from mutiny_cli.test_cmd import run_tests

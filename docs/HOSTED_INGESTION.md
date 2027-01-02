@@ -250,7 +250,7 @@ CLI still reports local success/failure as today
         ↓
 warn on stderr; write .mutiny/hosted-pending/<campaign_id>.json (sanitized)
         ↓
-manual recovery after bounded 429 retries; `mutiny sync` does not exist
+replay later with `mutiny run --hosted-retry-pending` after bounded 429 retries
 ```
 
 **Rules:**
@@ -278,8 +278,9 @@ occurs after the last failed attempt.
 Non-429 responses and transport errors are not retried. Exhausted 429s use the
 existing failure path: local results remain authoritative, local success plus
 sync failure exits `3`, and sanitized pending JSON is saved when enabled.
-Replaying pending files and a `mutiny sync` command remain future work; these
-immediate retries do not add a background sync queue. Redaction, destination
+Saved pending bundles can be replayed explicitly with `mutiny run --hosted-retry-pending`
+(which removes each file on success and preserves it on failure); immediate retries do not
+add a background sync queue. Redaction, destination
 validation, bearer authentication, and redirect refusal remain required.
 
 ---

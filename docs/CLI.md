@@ -101,7 +101,8 @@ regression, so the printed finding is the only record of it.
 | `--hosted` | off | Explicit opt-in: **local Core exec + redacted Hosted ingest sync** (ADR-019 / M-PR8C — does **not** execute the adapter on Hosted; see [HOSTED_INGESTION.md](./HOSTED_INGESTION.md)) |
 | `--hosted-url HOSTED_URL` | from `mutiny.yaml` | Hosted API base URL (implies `--hosted` sync; overrides `mutiny.yaml`) |
 | `--allow-remote-hosted` | off | Permit uploads to a non-loopback host you trust with run data and `MUTINY_API_TOKEN`; requires `--hosted` or `--hosted-url` |
-| `--no-hosted` | off | Force local (default behavior; kept for compatibility; conflicts with `--hosted` / `--hosted-url`) |
+| `--hosted-retry-pending` | off | Replay sanitized `.mutiny/hosted-pending/*.json` bundles to Hosted without re-running the adapter; removes each bundle on success and leaves failed bundles intact |
+| `--no-hosted` | off | Force local (default behavior; kept for compatibility; conflicts with `--hosted` / `--hosted-url` / `--hosted-retry-pending`) |
 | `--attestation` / `--no-attestation` | attestation on | Confirm authorized testing (`--no-attestation` fails closed) |
 
 **Untested runs:** A policy with no rules exits **2** before the adapter runs.
@@ -144,6 +145,7 @@ mutiny run --hosted
 MUTINY_API_TOKEN=… mutiny run --hosted
 mutiny run --path . --hosted-url http://127.0.0.1:8000
 mutiny run --hosted-url https://your-trusted-host.example --allow-remote-hosted
+mutiny run --hosted-retry-pending
 mutiny run --no-hosted   # same as default local
 ```
 
