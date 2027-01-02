@@ -544,6 +544,13 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/maddeladineshkumar">
+                    <img src="https://github.com/maddeladineshkumar.png?size=100" width="100" height="100" alt="maddeladineshkumar"/>
+                    <br />
+                    <sub><b>maddeladineshkumar</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/greenman9909-cmd">
                     <img src="https://github.com/greenman9909-cmd.png?size=100" width="100" height="100" alt="greenman9909-cmd"/>
                     <br />
@@ -557,6 +564,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>quantai1314</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/ningyixi">
                     <img src="https://github.com/ningyixi.png?size=100" width="100" height="100" alt="ningyixi"/>
@@ -564,8 +573,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>ningyixi</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/gavloz-dev">
                     <img src="https://github.com/gavloz-dev.png?size=100" width="100" height="100" alt="gavloz-dev"/>
@@ -601,6 +608,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Sinchu-xD</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/rajatkolhapure">
                     <img src="https://github.com/rajatkolhapure.png?size=100" width="100" height="100" alt="rajatkolhapure"/>
@@ -608,8 +617,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>rajatkolhapure</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/maxlongartist">
                     <img src="https://github.com/maxlongartist.png?size=100" width="100" height="100" alt="maxlongartist"/>
