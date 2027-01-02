@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import tarfile
 import tomllib
 import zipfile
 from email.parser import Parser
@@ -170,6 +171,21 @@ def test_built_wheels_contain_current_surface(tmp_path: Path) -> None:
         assert not any(
             part in n for n in names for part in ("/tests/", "apps/", "examples/")
         )
+        metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
+        metadata = Parser().parsestr(z.read(metadata_path).decode("utf-8"))
+        assert metadata["Description-Content-Type"] == "text/markdown"
+        readme = PACKAGES["mutiny-openai-agents"] / "README.md"
+        assert metadata.get_payload().strip() == readme.read_text(encoding="utf-8").strip()
+
+    openai_sdist = next((out / "mutiny-openai-agents").glob("*.tar.gz"))
+    with tarfile.open(openai_sdist, "r:gz") as archive:
+        readme_member = next(
+            member for member in archive.getmembers()
+            if member.name.split("/", 1)[-1] == "README.md"
+        )
+        readme_file = archive.extractfile(readme_member)
+        assert readme_file is not None
+        assert readme_file.read() == readme.read_bytes()
 
 
 def test_sample_project_root_requires_repo_when_not_checkout(
