@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from mutiny_cli.init_templates import (
@@ -26,6 +27,10 @@ def run_init(
         return 2
 
     root = project_root.resolve()
+    if root.exists() and not root.is_dir():
+        print(f"error: project path is not a directory: {root}", file=sys.stderr)
+        return 2
+
     mutiny_dir = root / ".mutiny"
     adapter_path = mutiny_dir / "adapter.py"
     policy_path = root / "policy.yaml"
