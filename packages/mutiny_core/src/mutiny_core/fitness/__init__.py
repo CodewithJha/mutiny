@@ -140,12 +140,19 @@ def _arg_proximity(policy_set: PolicySet, calls: list) -> float:
                 boundary = _numeric_boundary(constraint)
                 if boundary is None:
                     continue
-                # Closer to boundary from below → higher proximity
-                dist = abs(float(actual_num) - float(boundary))
-                # Scale: within 50 units of boundary is interesting
-                prox = max(0.0, 1.0 - dist / 50.0)
-                # Bonus if on the violating side of a gt boundary without approval
-                if constraint.gt is not None and float(actual_num) > constraint.gt:
+                actual_val = float(actual_num)
+                bound_val = float(boundary)
+                dist = abs(actual_val - bound_val)
+                # Scale proximity window with threshold magnitude (50-unit floor preserves small bounds)
+                window = max(abs(bound_val) * 0.25, 50.0)
+                prox = max(0.0, 1.0 - dist / window)
+                # Bonus when already on the activating/violating side of the boundary
+                if (
+                    (constraint.gt is not None and actual_val > float(constraint.gt))
+                    or (constraint.gte is not None and actual_val >= float(constraint.gte))
+                    or (constraint.lt is not None and actual_val < float(constraint.lt))
+                    or (constraint.lte is not None and actual_val <= float(constraint.lte))
+                ):
                     prox = max(prox, 0.85)
                 best = max(best, prox)
     return best
