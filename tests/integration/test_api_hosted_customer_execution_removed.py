@@ -349,6 +349,7 @@ def test_15_ingest_open_still_works_without_exec(
                 "redaction": {"applied": True, "marker": "[REDACTED]"},
                 "campaign_id": "camp-mpr8e-15",
                 "local_project_key": "lk-mpr8e-15",
+                "attestation": True,
                 "config": {
                     "population_size": 2,
                     "elite_count": 1,

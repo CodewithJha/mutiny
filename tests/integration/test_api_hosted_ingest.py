@@ -133,6 +133,37 @@ def test_attestation_timestamp_is_server_owned_and_stable(client, api_db, caplog
     assert FAKE_TOKEN not in caplog.text
 
 
+def test_ingest_campaign_open_requires_explicit_attestation(
+    client: TestClient,
+) -> None:
+    omitted = _envelope(
+        campaign_id="no-attestation-field",
+        local_project_key="proj-no-att",
+        config={},
+    )
+    assert "attestation" not in omitted
+    r_omitted = client.post(
+        "/api/ingest/v1/campaigns", headers=_auth(), json=omitted
+    )
+    assert r_omitted.status_code == 400
+    assert r_omitted.json()["error"]["code"] == "attestation_required"
+
+    r_false = client.post(
+        "/api/ingest/v1/campaigns",
+        headers=_auth(),
+        json={**omitted, "attestation": False},
+    )
+    assert r_false.status_code == 400
+    assert r_false.json()["error"]["code"] == "attestation_required"
+
+    r_true = client.post(
+        "/api/ingest/v1/campaigns",
+        headers=_auth(),
+        json={**omitted, "attestation": True},
+    )
+    assert r_true.status_code == 201, r_true.text
+
+
 @pytest.mark.parametrize("kind", ["candidate", "trace", "regression"])
 def test_artifact_hash_mismatch_rejects_batch_before_writes(
     client: TestClient, api_db: Path, kind: str

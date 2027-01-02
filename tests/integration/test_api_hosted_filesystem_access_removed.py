@@ -379,6 +379,7 @@ def test_14_ingest_does_not_open_local_project_key(
                 "campaign_id": "camp-p03-14",
                 "local_project_key": str(project),
                 "project_label": str(project),
+                "attestation": True,
                 "config": {
                     "population_size": 2,
                     "elite_count": 1,
