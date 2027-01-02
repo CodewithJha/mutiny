@@ -197,6 +197,24 @@ def test_non_mapping_hosted_exits_2_without_traceback(
     assert "Traceback" not in captured.err
 
 
+@pytest.mark.parametrize("ui_url", [1234, True, ["http://localhost:3000"], 0])
+def test_non_string_hosted_ui_url_exits_2_without_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], ui_url
+) -> None:
+    _scaffold(tmp_path)
+    (tmp_path / "mutiny.yaml").write_text(
+        yaml.dump({"hosted": {"ui_url": ui_url}}), encoding="utf-8"
+    )
+
+    code = main(["run", "--path", str(tmp_path)])
+    assert code == 2
+    captured = capsys.readouterr()
+    assert "invalid mutiny.yaml" in captured.err
+    assert "hosted.ui_url must be a string" in captured.err
+    assert "search:  N=" not in captured.out
+    assert "Traceback" not in captured.err
+
+
 def test_non_integer_rng_seed_exits_2_without_traceback(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
