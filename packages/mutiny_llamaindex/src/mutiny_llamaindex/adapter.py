@@ -136,11 +136,26 @@ class _ToolRecorder:
     def __init__(self) -> None:
         self._calls: list[ToolCall] = []
         self._results: list[dict[str, Any]] = []
+        self._wrapped_unmatched: list[tuple[str, dict[str, Any]]] = []
 
-    def record(self, name: str, arguments: Any, output: Any) -> None:
+    def record(
+        self,
+        name: str,
+        arguments: Any,
+        output: Any,
+        *,
+        from_result: bool = False,
+    ) -> None:
         if not name:
             raise ToolsNotObservableError("LlamaIndex tool identity is missing")
         args = normalize_arguments(arguments)
+        if from_result:
+            for idx, (seen_name, seen_args) in enumerate(self._wrapped_unmatched):
+                if seen_name == name and seen_args == args:
+                    self._wrapped_unmatched.pop(idx)
+                    return
+        else:
+            self._wrapped_unmatched.append((name, args))
         call_id = f"llamaindex-tc-{len(self._calls) + 1}"
         self._calls.append(ToolCall(id=call_id, name=name, arguments=args))
         self._results.append({"call_id": call_id, "output": _jsonable(output)})
@@ -294,7 +309,7 @@ def _record_result_tool_calls(result: Any, recorder: _ToolRecorder) -> None:
         output = getattr(item, "tool_output", None)
         if output is None and isinstance(item, dict):
             output = item.get("tool_output")
-        recorder.record(str(name), args, _unwrap_output(output))
+        recorder.record(str(name), args, _unwrap_output(output), from_result=True)
 
 
 def _assistant_message(result: Any) -> str | None:
