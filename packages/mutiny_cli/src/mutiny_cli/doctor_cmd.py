@@ -28,7 +28,23 @@ from mutiny_cli.hosted_sync import (
 from mutiny_openai_agents.loader import ensure_project_on_path, load_adapter_factory
 
 REQUIRED_PACKAGES = ("mutiny-core", "mutiny-ai", "mutiny-openai-agents")
-OPTIONAL_ADAPTERS = (("mutiny_pydantic_ai", "mutiny-pydantic-ai"),)
+ADAPTER_PACKAGES = (
+    ("mutiny_anthropic", "mutiny-anthropic"),
+    ("mutiny_autogen", "mutiny-autogen"),
+    ("mutiny_crewai", "mutiny-crewai"),
+    ("mutiny_google_adk", "mutiny-google-adk"),
+    ("mutiny_http", "mutiny-http"),
+    ("mutiny_langgraph", "mutiny-langgraph"),
+    ("mutiny_llamaindex", "mutiny-llamaindex"),
+    ("mutiny_mcp", "mutiny-mcp"),
+    ("mutiny_openai_agents", "mutiny-openai-agents"),
+    ("mutiny_pydantic_ai", "mutiny-pydantic-ai"),
+    ("mutiny_smolagents", "mutiny-smolagents"),
+    ("mutiny_strands", "mutiny-strands"),
+)
+OPTIONAL_ADAPTERS = tuple(
+    (module, dist) for module, dist in ADAPTER_PACKAGES if dist not in REQUIRED_PACKAGES
+)
 _COLORS = {"ok": "\033[32m", "warn": "\033[33m", "fail": "\033[31m"}
 _RESET = "\033[0m"
 _LABELS = {"ok": "OK", "warn": "WARN", "fail": "FAIL"}
@@ -75,15 +91,27 @@ def _check_packages() -> DoctorCheck:
             f"missing required package(s): {', '.join(missing)}",
             "run `uv sync --group dev` in a source checkout or reinstall `mutiny-ai`",
         )
-    optional = [
+    installed = [
         dist_name
         for module_name, dist_name in OPTIONAL_ADAPTERS
         if util.find_spec(module_name) is not None
     ]
     detail = ", ".join(versions)
-    if optional:
-        detail += f"; optional adapter(s): {', '.join(optional)}"
+    if installed:
+        detail += f"; optional adapters: {len(installed)}/{len(OPTIONAL_ADAPTERS)} installed"
     return DoctorCheck("packages", "ok", detail)
+
+
+def _adapter_status_lines() -> list[str]:
+    """Group every in-workspace adapter package by installed / not installed."""
+    installed: list[str] = []
+    missing: list[str] = []
+    for module_name, dist_name in ADAPTER_PACKAGES:
+        (installed if util.find_spec(module_name) is not None else missing).append(dist_name)
+    lines = ["Adapter packages (installed / not installed):"]
+    lines.append(f"  installed: {', '.join(installed) if installed else 'none'}")
+    lines.append(f"  not installed: {', '.join(missing) if missing else 'none'}")
+    return lines
 
 
 def _check_policy(root: Path) -> DoctorCheck:
@@ -284,6 +312,8 @@ def run_doctor(
         print(f"{tag} {check.name}: {check.detail}")
         if check.hint:
             print(f"       hint: {check.hint}")
+    for line in _adapter_status_lines():
+        print(line)
 
     failed = sum(1 for check in checks if check.status == "fail")
     warned = sum(1 for check in checks if check.status == "warn")

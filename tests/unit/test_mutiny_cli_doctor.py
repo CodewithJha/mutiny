@@ -260,3 +260,29 @@ def test_doctor_check_hosted_rejects_remote_without_flag(
     assert code == 0
     assert "[WARN] hosted: invalid hosted.api_url" in out
     assert "not loopback" in out
+
+
+def test_doctor_lists_every_adapter_package_with_installed_status(tmp_path: Path, capsys, monkeypatch) -> None:
+    from mutiny_cli import doctor_cmd
+
+    _healthy_project(tmp_path)
+    installed = {"mutiny_pydantic_ai", "mutiny_http", "mutiny_openai_agents"}
+    monkeypatch.setattr(
+        doctor_cmd.util,
+        "find_spec",
+        lambda module: object() if module in installed else None,
+    )
+    monkeypatch.setattr(doctor_cmd.metadata, "version", lambda dist: "0.0.0")
+    code = main(["doctor", "--path", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "Adapter packages (installed / not installed):" in out
+    section = out.split("  installed: ", 1)[1].split("  not installed: ", 1)[0]
+    rest = out.split("  not installed: ", 1)[1].split("Summary:", 1)[0]
+    for module, dist in doctor_cmd.ADAPTER_PACKAGES:
+        assert dist in out
+        if module in installed:
+            assert dist in section and dist not in rest
+        else:
+            assert dist in rest and dist not in section
+    assert "optional adapters: 2/11 installed" in out
