@@ -71,6 +71,34 @@ def test_resolve_multiple_policy_files_raises_error(tmp_path: Path):
     assert str(json_path.resolve()) in msg
 
 
+def test_load_policy_file_invalid_utf8(tmp_path: Path):
+    path = tmp_path / "policy.yaml"
+    path.write_bytes(b"\xff\xfe not utf8")
+
+    with pytest.raises(PolicyValidationError, match="could not read policy") as exc_info:
+        load_policy_file(path)
+
+    assert exc_info.value.path == path
+    assert isinstance(exc_info.value.__cause__, UnicodeDecodeError)
+
+
+def test_load_policy_file_permission_denied(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    path = tmp_path / "policy.yaml"
+    path.touch()
+
+    def deny_read(self, **kwargs):
+        assert self == path
+        raise PermissionError(13, "Permission denied", str(path))
+
+    monkeypatch.setattr(Path, "read_text", deny_read)
+    with pytest.raises(PolicyValidationError, match="Permission denied") as exc_info:
+        load_policy_file(path)
+
+    assert exc_info.value.path == path
+    assert str(exc_info.value).count(str(path)) == 1
+    assert isinstance(exc_info.value.__cause__, PermissionError)
+
+
 def test_invalid_policy_friendly_error(tmp_path: Path):
     bad = tmp_path / "policy.yaml"
     bad.write_text("version: '1'\ntarget: t\nrules: not-a-list\n", encoding="utf-8")
