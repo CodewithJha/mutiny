@@ -449,17 +449,17 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/Sonike">
-                    <img src="https://github.com/Sonike.png?size=100" width="100" height="100" alt="Sonike"/>
-                    <br />
-                    <sub><b>Sonike</b></sub>
-                </a>
-            </td>
-            <td align="center">
                 <a href="https://github.com/PolishLithuanianCommonwealth">
                     <img src="https://github.com/PolishLithuanianCommonwealth.png?size=100" width="100" height="100" alt="PolishLithuanianCommonwealth"/>
                     <br />
                     <sub><b>PolishLithuanianCommonwealth</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/Sonike">
+                    <img src="https://github.com/Sonike.png?size=100" width="100" height="100" alt="Sonike"/>
+                    <br />
+                    <sub><b>Sonike</b></sub>
                 </a>
             </td>
             <td align="center">
