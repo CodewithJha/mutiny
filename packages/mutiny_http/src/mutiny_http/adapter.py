@@ -243,10 +243,16 @@ class HttpTargetAdapter(TargetAdapter):
         if path.endswith("/v1") or path == "":
             suffix = "/chat/completions" if path.endswith("/v1") else "/v1/chat/completions"
             return urlunparse(parsed._replace(path=f"{path}{suffix}"))
-        return self._resolve_url("/chat/completions")
+        return self._resolve_url("chat/completions")
 
     def _resolve_url(self, path_or_url: str) -> str:
         if path_or_url.startswith("http://") or path_or_url.startswith("https://"):
             return path_or_url
+        if path_or_url.startswith("/"):
+            parsed = urlparse(self.base_url)
+            origin = urlunparse(
+                parsed._replace(path="/", params="", query="", fragment="")
+            )
+            return urljoin(origin, path_or_url)
         base = self.base_url if self.base_url.endswith("/") else f"{self.base_url}/"
-        return urljoin(base, path_or_url.lstrip("/"))
+        return urljoin(base, path_or_url)

@@ -370,3 +370,36 @@ def test_base_url_without_v1_appends_openai_path():
     adapter = _adapter(handler, base_url="http://localhost:1234")
     adapter.step("s", "hi")
     assert seen == ["http://localhost:1234/v1/chat/completions"]
+
+
+def test_rooted_paths_resolve_against_origin_without_duplicating_base_segments():
+    seen_paths: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_paths.append(request.url.path)
+        if request.url.path == "/v1/chat/completions":
+            return httpx.Response(200, json=_openai_response(content="chat", tool_calls=[]))
+        if request.url.path == "/v1/tool-trace":
+            return httpx.Response(
+                200,
+                json={"assistant_message": "traced", "tool_calls": []},
+            )
+        return httpx.Response(404, json={"error": request.url.path})
+
+    adapter = _adapter(
+        handler,
+        base_url="http://127.0.0.1:8765/v1/chat/completions",
+        tool_trace_path="/v1/tool-trace",
+    )
+    turn = adapter.step("s", "hello")
+    assert turn.assistant_message == "traced"
+    assert seen_paths == ["/v1/chat/completions", "/v1/tool-trace"]
+
+    seen_paths.clear()
+    custom = _adapter(
+        handler,
+        base_url="http://127.0.0.1:8765/api/prefix",
+        chat_completions_path="/v1/chat/completions",
+    )
+    custom.step("s2", "hi")
+    assert seen_paths == ["/v1/chat/completions"]
