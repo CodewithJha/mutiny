@@ -463,12 +463,21 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/PolishLithuanianCommonwealth">
+                    <img src="https://github.com/PolishLithuanianCommonwealth.png?size=100" width="100" height="100" alt="PolishLithuanianCommonwealth"/>
+                    <br />
+                    <sub><b>PolishLithuanianCommonwealth</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/bobo2626">
                     <img src="https://github.com/bobo2626.png?size=100" width="100" height="100" alt="bobo2626"/>
                     <br />
                     <sub><b>bobo2626</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/stoic312">
                     <img src="https://github.com/stoic312.png?size=100" width="100" height="100" alt="stoic312"/>
@@ -476,8 +485,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>stoic312</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/fatihcvs">
                     <img src="https://github.com/fatihcvs.png?size=100" width="100" height="100" alt="fatihcvs"/>
@@ -513,6 +520,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>Rockdrigo0806</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/sumitkhond111-del">
                     <img src="https://github.com/sumitkhond111-del.png?size=100" width="100" height="100" alt="sumitkhond111-del"/>
@@ -520,8 +529,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>sumitkhond111-del</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/adity982">
                     <img src="https://github.com/adity982.png?size=100" width="100" height="100" alt="adity982"/>
@@ -557,6 +564,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>ningyixi</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/gavloz-dev">
                     <img src="https://github.com/gavloz-dev.png?size=100" width="100" height="100" alt="gavloz-dev"/>
@@ -564,8 +573,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>gavloz-dev</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/gravion-ux">
                     <img src="https://github.com/gravion-ux.png?size=100" width="100" height="100" alt="gravion-ux"/>
@@ -601,6 +608,8 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>rajatkolhapure</b></sub>
                 </a>
             </td>
+        </tr>
+        <tr>
             <td align="center">
                 <a href="https://github.com/maxlongartist">
                     <img src="https://github.com/maxlongartist.png?size=100" width="100" height="100" alt="maxlongartist"/>
@@ -608,8 +617,6 @@ Thanks to everyone who has contributed. New faces welcome — pick up a [`good f
                     <sub><b>maxlongartist</b></sub>
                 </a>
             </td>
-        </tr>
-        <tr>
             <td align="center">
                 <a href="https://github.com/slsgzs-cloud">
                     <img src="https://github.com/slsgzs-cloud.png?size=100" width="100" height="100" alt="slsgzs-cloud"/>
